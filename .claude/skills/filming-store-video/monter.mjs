@@ -2,15 +2,20 @@
 // marqués au tournage, mis bout à bout, puis le carton de fin.
 //   node .claude/skills/filming-store-video/monter.mjs <fr|en|es>
 // Lit analysis/video-fiche/prises/<langue>/, écrit analysis/video-fiche/sorties/
-// (PRISES=<dossier> et SORTIES=<dossier> pour d'autres endroits).
+// (PRISES=<dossier> et SORTIES=<dossier> pour d'autres endroits). Si le tournage a noté les
+// sons du jeu (sons.json), la vidéo a leur piste : les extraits s'allongent alors de peu, pour
+// ne pas couper une phrase de la voix (SANS_SON=1 : la vidéo muette, aux durées du plan).
+// VOIX_OFF=<dossier> : une voix off posée là où le jeu ne parle pas, depuis
+// <dossier>/<langue>/<scène>.wav (au début de l'extrait de la scène) et carton.wav.
 // Google ne lit toute seule que les 30 premières secondes, sans le son : l'accueil et les jeux
 // d'Arcade passent donc d'abord, le carton en dernier.
-import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readFileSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import puppeteer from 'puppeteer';
-import { APP_REPO, OUTPUTS, REPO, TAKES } from './base.mjs';
+import { APP_REPO, OUTPUTS, RACINE, REPO, TAKES } from './base.mjs';
+import { describe, readVoiceOver, voiceOver, wholeSounds, writeTrack } from './son.mjs';
 
 const HERE = dirname(fileURLToPath(import.meta.url));
 const [lang = 'fr'] = process.argv.slice(2);
@@ -29,11 +34,19 @@ function around(name, before, after, pick = first) {
   };
 }
 
+/** Les sons d'une prise qui disent une faute ou une vie perdue, comme des marques `perd` */
+function lostSounds(sounds = []) {
+  return sounds
+    .filter(sound => /(?:vie-perdue|erreur)\.wav$/.test(sound.game ?? ''))
+    .map(sound => ({ name: 'perd', t: sound.t }));
+}
+
 /** Jeu d'Arcade : l'extrait qui montre le plus de bonnes réponses, sans faute ni ami. */
 function bestWin(before, after) {
-  return marks => {
+  return (marks, sounds) => {
     const within = (m, win) => m.t > win.t - before && m.t < win.t + after;
-    const spoiled = win => marks.some(m => ['perd', 'ami'].includes(m.name) && within(m, win));
+    const bad = [...marks.filter(m => ['perd', 'ami'].includes(m.name)), ...lostSounds(sounds)];
+    const spoiled = win => bad.some(m => within(m, win));
     const wins = marks.filter(m => m.name === 'gagne' && m.t - before >= 0.15 && !spoiled(m));
     const count = win => marks.filter(m => m.name === 'gagne' && within(m, win)).length;
     const best = wins.toSorted((a, b) => count(b) - count(a))[0];
@@ -67,6 +80,7 @@ const PLAN = [
   ['quiz', around('erreur', 1.2, 2.0, last)],
 ];
 const CARD_SECONDS = 2.5;
+const FPS = 30;
 
 function run(command, args) {
   return execFileSync(command, args, { stdio: ['ignore', 'pipe', 'pipe'] });
@@ -103,32 +117,91 @@ async function shootCard(file) {
   }
 }
 
-/** Les extraits du plan, bornés à leur prise : scène, début et durée en secondes. */
-function cutsOf(journal) {
+/**
+ * Les extraits du plan, bornés à leur prise : scène, début et durée en secondes. Avec les sons
+ * du tournage, un extrait va jusqu'au bout des sons que son bord couperait de peu.
+ */
+function cutsOf(journal, heard) {
   return PLAN.map(([scene, pick]) => {
     const marks = journal.get(scene);
-    const cut = marks && pick(marks);
-    if (!cut) throw new Error(`pas d'extrait pour ${scene} : refilmer la scène`);
-    const start = Math.max(cut.start, 0.1);
-    const end = Math.min(cut.end, marks.at(-1).t - 0.05);
-    return { scene, start, seconds: Math.round((end - start) * 100) / 100 };
+    const picked = marks && pick(marks, heard?.get(scene)?.sounds);
+    if (!picked) throw new Error(`pas d'extrait pour ${scene} : refilmer la scène`);
+    const takeEnd = marks.at(-1).t;
+    const start = Math.max(picked.start, 0.1);
+    const end = Math.min(picked.end, takeEnd - 0.05);
+    const planned = { scene, start, seconds: Math.round((end - start) * 100) / 100 };
+    const cut = heard ? wholeSounds(planned, heard.get(scene)?.sounds, takeEnd) : planned;
+    // Un nombre entier d'images : la durée de l'image est alors celle que suit la piste son
+    return { ...cut, seconds: Math.round(cut.seconds * FPS) / FPS };
   });
 }
 
+/** Ce que le tournage a entendu, par scène ; null sans relevé (ancien tournage) ou sur demande */
+function readHeard() {
+  const file = join(takes, 'sons.json');
+  if (process.env.SANS_SON || !existsSync(file)) return null;
+  return new Map(Object.entries(JSON.parse(readFileSync(file, 'utf8'))));
+}
+
+/** Crête d'un fichier son, en dB (0 : le plus fort possible sans saturer) */
+function peakOf(file) {
+  // ffmpeg écrit sa mesure sur la sortie d'erreur
+  const { stderr } = spawnSync(
+    'ffmpeg',
+    ['-hide_banner', '-i', file, '-af', 'volumedetect', '-f', 'null', '-'],
+    { encoding: 'utf8' }
+  );
+  const peak = /max_volume: (-?[\d.]+) dB/.exec(stderr);
+  if (!peak) throw new Error(`crête illisible : ${file}`);
+  return Number(peak[1]);
+}
+
+/**
+ * Pose la piste des sons du jeu sur la vidéo muette (image recopiée telle quelle). Toute la
+ * piste monte du même nombre de dB, jusqu'à une crête de -1,5 dB : les sons gardent entre eux
+ * les volumes du jeu, et la vidéo n'est pas plus faible que ses voisines.
+ */
+function addSound(output, pieces, seconds) {
+  const track = join(OUTPUTS, `piste-${lang}.wav`);
+  const pathOf = piece => (piece.over ? piece.file : join(piece.clip ? takes : RACINE, piece.file));
+  writeTrack(pieces, pathOf, seconds, track);
+  writeFileSync(join(OUTPUTS, `piste-${lang}.json`), JSON.stringify({ seconds, pieces }, null, 1));
+  const silent = join(OUTPUTS, `muette-${lang}.mp4`);
+  renameSync(output, silent);
+  const gain = Math.max(0, -1.5 - peakOf(track));
+  const audio = `-af volume=${gain.toFixed(1)}dB -c:v copy -c:a aac -b:a 192k -movflags +faststart`;
+  run('ffmpeg', [
+    '-loglevel',
+    'error',
+    '-y',
+    '-i',
+    silent,
+    '-i',
+    track,
+    ...audio.split(' '),
+    output,
+  ]);
+  console.log(`son : ${pieces.length} morceaux, piste montée de ${gain.toFixed(1)} dB`);
+}
+
 /** Met bout à bout les extraits et le carton : un seul encodage, 1920 × 1080 à 30 images/s. */
-function assemble(cuts, card, output) {
+function assemble(cuts, card, cardSeconds, output) {
+  // Chaque extrait fait exactement son nombre d'images (la dernière se répète s'il en manque
+  // une) : sans cela, l'arrondi de chaque extrait décale peu à peu l'image de la piste son
   const inputs = cuts.flatMap(cut => [
     '-ss',
     cut.start.toFixed(3),
     '-t',
-    cut.seconds.toFixed(3),
+    (cut.seconds + 0.5).toFixed(3),
     '-i',
     join(takes, `${cut.scene}.webm`),
   ]);
-  inputs.push('-loop', '1', '-framerate', '30', '-t', String(CARD_SECONDS), '-i', card);
-  const shape = 'fps=30,scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p';
-  const chains = cuts.map((_, i) => `[${i}:v]${shape}[v${i}]`);
-  chains.push(`[${cuts.length}:v]${shape},fade=t=in:st=0:d=0.3[v${cuts.length}]`);
+  inputs.push('-loop', '1', '-framerate', String(FPS), '-t', cardSeconds.toFixed(3), '-i', card);
+  const shape = 'scale=1920:1080:flags=lanczos,setsar=1,format=yuv420p';
+  const exact = cut =>
+    `fps=${FPS},tpad=stop_mode=clone:stop_duration=1,trim=end_frame=${Math.round(cut.seconds * FPS)},setpts=PTS-STARTPTS`;
+  const chains = cuts.map((cut, i) => `[${i}:v]${exact(cut)},${shape}[v${i}]`);
+  chains.push(`[${cuts.length}:v]fps=${FPS},${shape},fade=t=in:st=0:d=0.3[v${cuts.length}]`);
   const labels = chains.map((_, i) => `[v${i}]`).join('');
   const graph = `${chains.join(';')};${labels}concat=n=${chains.length}:v=1:a=0[out]`;
   const encoding = '-c:v libx264 -preset slow -crf 17 -pix_fmt yuv420p -r 30 -movflags +faststart';
@@ -169,29 +242,45 @@ mkdirSync(OUTPUTS, { recursive: true });
 const journal = new Map(
   Object.entries(JSON.parse(readFileSync(join(takes, 'journal.json'), 'utf8')))
 );
-const cuts = cutsOf(journal);
+const heard = readHeard();
+const overs = readVoiceOver(heard && process.env.VOIX_OFF, lang);
+const voiced = voiceOver(cutsOf(journal, heard), heard, overs);
+const { cuts, pieces } = voiced;
+const total = cuts.reduce((sum, cut) => sum + cut.seconds, 0);
+// Le carton dure le temps de sa phrase, quand la voix off en a une
+const cardSeconds = Math.round(Math.max(CARD_SECONDS, voiced.cardSeconds) * FPS) / FPS;
+const heardLines = heard ? describe(cuts, pieces) : [];
 let at = 0;
-for (const cut of cuts) {
+for (const [i, cut] of cuts.entries()) {
   const from = `de ${cut.start.toFixed(2)} s`.padEnd(13);
-  console.log(cut.scene.padEnd(12), from, `${cut.seconds.toFixed(2)} s`, `à ${at.toFixed(1)} s`);
+  const place = `à ${at.toFixed(1)} s`.padEnd(9);
+  console.log(
+    cut.scene.padEnd(12),
+    from,
+    `${cut.seconds.toFixed(2)} s`,
+    place,
+    heardLines.at(i) ?? ''
+  );
   at += cut.seconds;
 }
 console.log(
   'carton'.padEnd(12),
   ''.padEnd(13),
-  `${CARD_SECONDS.toFixed(2)} s`,
+  `${cardSeconds.toFixed(2)} s`,
   `à ${at.toFixed(1)} s`
 );
+for (const note of voiced.notes) console.log(note);
 const card = join(OUTPUTS, `carton-${lang}.png`);
 await shootCard(card);
 const output = join(OUTPUTS, `leapmultix-${lang}.mp4`);
-assemble(cuts, card, output);
+assemble(cuts, card, cardSeconds, output);
+if (heard) addSound(output, pieces, total + cardSeconds);
 const probe = run(
   'ffprobe',
   ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0'].concat(output)
 );
 console.log(
-  `durée prévue ${(at + CARD_SECONDS).toFixed(1)} s, mesurée ${Number(probe).toFixed(1)} s`
+  `durée prévue ${(total + cardSeconds).toFixed(1)} s, mesurée ${Number(probe).toFixed(1)} s`
 );
 console.log(output);
-for (const sheet of contactSheets(output, at + CARD_SECONDS)) console.log(sheet);
+for (const sheet of contactSheets(output, total + cardSeconds)) console.log(sheet);

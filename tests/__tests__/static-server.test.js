@@ -61,6 +61,19 @@ function get(server, rawPath, host) {
   });
 }
 
+/** Type annoncé pour un fichier (en-tête Content-Type) */
+function typeOf(server, rawPath) {
+  const { port } = new URL(server.url);
+  return new Promise((resolve, reject) => {
+    http
+      .get({ host: '127.0.0.1', port, path: rawPath }, res => {
+        res.resume();
+        res.on('end', () => resolve(res.headers['content-type']));
+      })
+      .on('error', reject);
+  });
+}
+
 describe('serveur statique des tests', () => {
   let tmp;
   let withVoice;
@@ -78,6 +91,7 @@ describe('serveur statique des tests', () => {
       new Map([
         ['index.json', VOICE_INDEX],
         ['fr/v1/clip.mp3', TEST_CLIP],
+        ['fr/v1/clip.ogg', TEST_CLIP],
       ])
     );
     // Comme npm run voice:publish -- local : le dossier d'une version est un lien vers les
@@ -126,6 +140,15 @@ describe('serveur statique des tests', () => {
       expect(await get(withVoice, rawPath)).toEqual({ status: 200, body: TEST_CLIP });
     }
   );
+
+  // Le jeu refuse un clip qui ne s'annonce pas comme du son : l'Opus de l'appli Android (.ogg)
+  // doit partir en « audio/ogg », pas en fichier quelconque
+  test.each([
+    ['/voice/fr/v1/clip.mp3', 'audio/mpeg'],
+    ['/voice/fr/v1/clip.ogg', 'audio/ogg'],
+  ])('%s est annoncé %s', async (rawPath, type) => {
+    expect(await typeOf(withVoice, rawPath)).toBe(type);
+  });
 
   test('index des voix, et clip d’une version reliée au dépôt des voix', async () => {
     expect(await get(withVoice, '/voice/index.json')).toEqual({ status: 200, body: VOICE_INDEX });

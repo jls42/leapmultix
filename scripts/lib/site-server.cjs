@@ -30,6 +30,7 @@ const MIME_TYPES = {
   '.webm': 'video/webm',
   '.mp3': 'audio/mpeg',
   '.wav': 'audio/wav',
+  '.ogg': 'audio/ogg',
 };
 
 function contentType(filePath) {
@@ -89,7 +90,7 @@ async function readInside(dir, filePath) {
 
 /**
  * Fichier de /voice/ et dossier qui doit le contenir : l'index, ou un clip
- * <langue>/<version>/<clé>.mp3 dans le dossier de sa version, qui peut être un lien vers le
+ * <langue>/<version>/<clé>.mp3 (ou .ogg) dans le dossier de sa version, qui peut être un lien vers le
  * dépôt des voix (npm run voice:publish -- local). Tout autre chemin : null.
  */
 function voiceTarget(voiceDir, pathname) {

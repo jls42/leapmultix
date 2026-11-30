@@ -3,7 +3,8 @@
 // écrivent et dessinent sur leur plateau (pour jouer juste, sans toucher au code du jeu) et un
 // rond qui montre où le doigt touche.
 import puppeteer from 'puppeteer';
-import { existsSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { existsSync, mkdirSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -123,6 +124,73 @@ function installRipple() {
   };
 }
 
+// Sons joués : chaque lecture d'un élément audio (bruitage ou voix), son heure, son volume, où
+// elle commence dans le fichier et quand elle s'arrête ; les phrases laissées à la voix de
+// l'appareil (muette ici) et les lectures refusées. Le son de la vidéo se refait de ce relevé.
+function recordSounds() {
+  const heard = (window.__heard = { sounds: [], spoken: [], refused: 0 });
+  const now = () => performance.timeOrigin + performance.now();
+  const running = new WeakMap();
+  const stop = (element, why) => {
+    const entry = running.get(element);
+    if (!entry) return;
+    entry.end = now();
+    // « fini » : le son est allé au bout ; sinon le jeu l'a arrêté (pause, autre phrase…)
+    entry.why = element.ended ? 'fini' : why;
+    running.delete(element);
+  };
+  const follow = element => {
+    element.addEventListener('playing', () => {
+      stop(element, 'relance');
+      const entry = {
+        src: element.currentSrc || element.src,
+        at: now(),
+        from: element.currentTime,
+        volume: element.muted ? 0 : element.volume,
+        loop: element.loop,
+        rate: element.playbackRate,
+      };
+      running.set(element, entry);
+      heard.sounds.push(entry);
+    });
+    for (const type of ['pause', 'ended', 'emptied', 'error']) {
+      element.addEventListener(type, () => stop(element, type));
+    }
+  };
+  const followed = new WeakSet();
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function recorded() {
+    if (!followed.has(this)) {
+      followed.add(this);
+      follow(this);
+    }
+    const asked = play.call(this);
+    asked?.catch(() => {
+      heard.refused += 1;
+    });
+    return asked;
+  };
+  // Un clip de voix arrive en mémoire (blob) : son contenu part au tournage, qui le range
+  const createObjectURL = URL.createObjectURL;
+  URL.createObjectURL = function kept(blob) {
+    const url = createObjectURL.call(URL, blob);
+    if (blob instanceof Blob && blob.size < 2e6 && typeof window.__keepClip === 'function') {
+      const reader = new FileReader();
+      reader.onload = () => window.__keepClip(url, String(reader.result));
+      reader.readAsDataURL(blob);
+    }
+    return url;
+  };
+  const synthesis = window.speechSynthesis;
+  if (synthesis) {
+    const speak = synthesis.speak;
+    synthesis.speak = function recorded(utterance) {
+      heard.spoken.push({ text: String(utterance?.text ?? ''), at: now() });
+      return speak.call(this, utterance);
+    };
+  }
+}
+
 /* --- Ouverture du jeu --- */
 
 async function createPlayer(page, name) {
@@ -150,9 +218,37 @@ async function enterAsFirstPlayer(page) {
   );
 }
 
+const CLIP_TYPES = new Map([
+  ['audio/ogg', 'ogg'],
+  ['application/ogg', 'ogg'],
+  ['audio/mpeg', 'mp3'],
+  ['audio/wav', 'wav'],
+  ['audio/x-wav', 'wav'],
+]);
+/** Par page : le dossier des clips reçus et, par adresse de blob, le fichier rangé */
+const CLIPS = new WeakMap();
+/** Par page : les sons de la dernière prise */
+const HEARD = new WeakMap();
+
+/** Range un clip reçu en mémoire dans `<prises>/<langue>/voix/`, sous l'empreinte de son contenu */
+function keepClip(page, url, dataUrl) {
+  const m = /^data:([^;,]*)[^,]*;base64,(.*)$/s.exec(dataUrl);
+  const ext = m && CLIP_TYPES.get(m[1]);
+  if (!ext) return;
+  const { dir, files } = CLIPS.get(page);
+  const bytes = Buffer.from(m[2], 'base64');
+  const name = `voix/${createHash('sha256').update(bytes).digest('hex').slice(0, 16)}.${ext}`;
+  mkdirSync(join(dir, 'voix'), { recursive: true });
+  writeFileSync(join(dir, name), bytes);
+  files.set(url, name);
+}
+
 /** Ouvre le jeu, crée le joueur de la langue, choisit la langue. */
 export async function open(lang, view = VIEW) {
-  const server = await startStaticServer('networkidle0', { rootDir: RACINE });
+  // La voix enregistrée du jeu filmé (l'appli embarque ses clips dans voice/) : sans ce dossier,
+  // le serveur répond 404 à /voice/ et le jeu reste sans voix
+  const voiceDir = existsSync(join(RACINE, 'voice/index.json')) ? join(RACINE, 'voice') : undefined;
+  const server = await startStaticServer('networkidle0', { rootDir: RACINE, voiceDir });
   // Sans cette densité forcée, l'enregistrement sort à la taille en points (960 × 540)
   const browser = await puppeteer.launch({
     headless: true,
@@ -172,6 +268,9 @@ export async function open(lang, view = VIEW) {
   await page.evaluateOnNewDocument(recordTexts);
   await page.evaluateOnNewDocument(recordImages);
   await page.evaluateOnNewDocument(installRipple);
+  CLIPS.set(page, { dir: join(TAKES, lang), files: new Map() });
+  await page.exposeFunction('__keepClip', (address, dataUrl) => keepClip(page, address, dataUrl));
+  await page.evaluateOnNewDocument(recordSounds);
   // Aucune fête : la fiche ne montre rien de daté
   const url = `${server.url}?saison=aucune`;
   await page.goto(url, server.gotoOptions);
@@ -363,6 +462,56 @@ export function arcadeScore(page) {
 
 /* --- Enregistrement --- */
 
+const seconds = ms => Math.round(ms) / 1000;
+
+/** Le fichier d'un son : un clip rangé avec la prise, ou un fichier du jeu filmé */
+function soundFile(page, src) {
+  if (src.startsWith('blob:')) {
+    const clip = CLIPS.get(page)?.files.get(src);
+    return clip ? { clip } : { unknown: src };
+  }
+  return { game: decodeURIComponent(new URL(src).pathname).replace(/^\//, '') };
+}
+
+/** Ce que la page a joué depuis son chargement, en secondes de la prise commencée à `t0`. */
+async function listen(page, t0) {
+  // Les clips partent au tournage par un message : lui laisser le temps d'arriver
+  await wait(150);
+  const heard = await page.evaluate(() => ({
+    ...window.__heard,
+    now: performance.timeOrigin + performance.now(),
+  }));
+  return {
+    sounds: heard.sounds.map(sound => ({
+      t: seconds(sound.at - t0),
+      seconds: seconds((sound.end ?? heard.now) - sound.at),
+      from: Math.round(sound.from * 1000) / 1000,
+      volume: Math.round(sound.volume * 100) / 100,
+      ...(sound.loop && { loop: true }),
+      ...(sound.rate !== 1 && { rate: sound.rate }),
+      end: sound.why ?? 'en cours',
+      ...soundFile(page, sound.src),
+    })),
+    // Une phrase vide ne sert qu'à débloquer la synthèse au premier geste : elle ne dit rien
+    spoken: heard.spoken
+      .filter(said => said.text.trim())
+      .map(said => ({ t: seconds(said.at - t0), text: said.text })),
+    refused: heard.refused,
+  };
+}
+
+/** Attend que la voix du jeu ait fini sa phrase (au plus `limit` ms) : un clip coupé s'entend. */
+export async function voiceQuiet(page, limit = 3000) {
+  const speaking = () =>
+    page.evaluate(() =>
+      window.__heard.sounds.some(sound => sound.end === undefined && sound.src.startsWith('blob:'))
+    );
+  for (const until = Date.now() + limit; Date.now() < until && (await speaking()); ) await wait(60);
+}
+
+/** Les sons de la dernière prise de cette page : `{ sounds, spoken, refused }`. */
+export const heardBy = page => HEARD.get(page) ?? { sounds: [], spoken: [], refused: 0 };
+
 /** Enregistre ce que fait `play` ; rend le journal des moments marqués (en secondes). */
 export async function film(page, path, play) {
   const recorder = await page.screencast({ path });
@@ -374,7 +523,12 @@ export async function film(page, path, play) {
     await play(mark);
   } finally {
     mark('fin');
-    await recorder.stop();
+    HEARD.delete(page);
+    try {
+      HEARD.set(page, await listen(page, t0));
+    } finally {
+      await recorder.stop();
+    }
   }
   return marks;
 }
