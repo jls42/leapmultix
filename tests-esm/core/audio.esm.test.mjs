@@ -254,6 +254,13 @@ describe('AudioManager : lecture d’un son', () => {
     expect(sonsCrees.at(-1).volume).toBeCloseTo(0.8, 5);
   });
 
+  test('le turbo de MultiTurbo revient souvent : il part à la moitié du volume général', () => {
+    AudioManager.setVolume(0.8);
+    AudioManager.playSound('turbo');
+    expect(globalThis.Audio).toHaveBeenLastCalledWith('assets/sounds/turbo.wav');
+    expect(sonsCrees.at(-1).volume).toBeCloseTo(0.8 * 0.5, 5);
+  });
+
   test('l’option de répétition est transmise', () => {
     AudioManager.playSound('good', { loop: true });
     expect(sonsCrees.at(-1).loop).toBe(true);

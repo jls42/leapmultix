@@ -286,6 +286,62 @@ describe('MultiTurbo : le turbo', () => {
     expect(game.score).toBe(GATE_POINTS);
   });
 
+  test('le bruit du turbo part dans le geste du joueur, une fois par turbo', () => {
+    const lane = game.race.lane;
+    pointer('pointerdown', lane);
+    expect(sounds('turbo')).toBe(0);
+    pointer('pointerup', lane);
+    // Avant toute image du jeu : c'est le geste qui demande le son, pas la boucle
+    expect(sounds('turbo')).toBe(1);
+    // Déjà lancé : ni un second toucher ni une touche ne le rejouent
+    tapLane(lane);
+    press('ArrowUp');
+    expect(sounds('turbo')).toBe(1);
+    game.step(BOOST_MS);
+    expect(sounds('turbo')).toBe(1);
+  });
+
+  test('le bruit du turbo au clavier : flèche haut, Entrée et Espace', () => {
+    for (const key of ['ArrowUp', 'Enter', ' ']) {
+      playSound.mockClear();
+      game.race.steer(rightLane());
+      press(key);
+      expect(sounds('turbo')).toBe(1);
+      game.step(BOOST_MS);
+      game.step(SOLVED_MS);
+    }
+  });
+
+  test('pas de bruit de turbo en glissant, ni sur un geste interrompu', () => {
+    const from = game.race.lane;
+    pointer('pointerdown', from);
+    pointer('pointermove', 2);
+    pointer('pointermove', from);
+    pointer('pointerup', from);
+    pointer('pointerdown', from);
+    pointer('pointercancel', from);
+    pointer('pointerup', from);
+    expect(game.race.phase).toBe('approach');
+    expect(sounds('turbo')).toBe(0);
+  });
+
+  test('pas de bruit de turbo après une erreur, ni en pause', () => {
+    missOne();
+    const lane = rightLane();
+    driveTo(lane);
+    tapLane(lane);
+    press('ArrowUp');
+    expect(game.race.phase).toBe('approach');
+    expect(sounds('turbo')).toBe(0);
+    winOne();
+    playSound.mockClear();
+    pauseArcadeGame();
+    tapLane(game.race.lane);
+    press('Enter');
+    expect(game.race.phase).not.toBe('boost');
+    expect(sounds('turbo')).toBe(0);
+  });
+
   test('pendant le turbo, la voie est verrouillée', () => {
     const lane = game.race.lane;
     tapLane(lane);

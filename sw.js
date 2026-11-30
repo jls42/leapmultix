@@ -124,6 +124,7 @@ const PRECACHE_CORE = [
   '/assets/sounds/tic-tac.wav',
   '/assets/sounds/tir-bulle.wav',
   '/assets/sounds/tir-laser.wav',
+  '/assets/sounds/turbo.wav',
   '/assets/sounds/vie-perdue.wav',
   '/assets/translations/en.json',
   '/assets/translations/es.json',

@@ -17,6 +17,7 @@ import { gameState } from './game.js';
 import { getTranslation, showArcadePoints } from './utils-es6.js';
 import { showArcadePenalty } from './arcade-points.js';
 import { eventBus } from './core/eventBus.js';
+import { AudioManager } from './core/audio.js';
 import { noteArcadePlay } from './arcade-session.js';
 import { recordArcadeAnswer, SOLVED_PAUSE_MS, showSolvedQuestion } from './arcade-learning.js';
 import { drawArcadeQuestion, arcadeAnswers } from './arcade-answers.js';
@@ -280,9 +281,13 @@ export class TurboGame extends ArcadeBoardGame {
     if (this.keyboardCursor) this.announceLane();
   }
 
-  /** Turbo ; rien en pause, ni pour un calcul déjà raté */
+  /**
+   * Turbo ; rien en pause, ni pour un calcul déjà raté. Son bruit part ici, dans le geste du
+   * joueur : lancé plus tard par la boucle du jeu, un navigateur peut le refuser
+   */
   boost() {
     if (!this.canPlay() || !this.race.boost()) return;
+    AudioManager.playSound('turbo');
     noteArcadePlay();
   }
 

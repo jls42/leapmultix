@@ -31,6 +31,9 @@ const MUNCH_SOUND_VOLUME = 0.7;
 const KICK_SOUND_VOLUME = 0.7;
 const CARD_SOUND_VOLUME = 0.5;
 const SHOT_SOUND_VOLUME = 0.5;
+// Le turbo de MultiTurbo (ElevenLabs, choisi par le propriétaire le 30/11/2026) : il part à
+// chaque turbo, juste avant le son de la réponse, au niveau du tir
+const TURBO_SOUND_VOLUME = 0.5;
 // Les moments qui n'avaient pas leur son (ElevenLabs, choisis par le propriétaire le 19/11/2026) :
 // le tic-tac revient chaque seconde, il reste le plus discret
 const MOMENT_SOUND_VOLUME = 0.6;
@@ -86,6 +89,8 @@ const AudioManager = {
     ['tick', 'assets/sounds/tic-tac.wav'],
     // MultiMemory : une paire trouvée, avec le son de la bonne réponse
     ['pairFound', 'assets/sounds/paire.wav'],
+    // MultiTurbo : le turbo, quand la voiture fonce vers les portes
+    ['turbo', 'assets/sounds/turbo.wav'],
   ]),
 
   // Volume propre à un son, en part du volume général (sinon tout le volume)
@@ -104,6 +109,7 @@ const AudioManager = {
     ['lifeLost', MOMENT_SOUND_VOLUME],
     ['tick', TICK_SOUND_VOLUME],
     ['pairFound', CARD_SOUND_VOLUME],
+    ['turbo', TURBO_SOUND_VOLUME],
   ]),
 
   // État audio interne
