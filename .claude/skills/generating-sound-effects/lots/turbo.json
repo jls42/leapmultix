@@ -1,0 +1,35 @@
+{
+  "lot": "turbo",
+  "date": "2026-11-30",
+  "note": "Turbo de MultiTurbo, demandé par le propriétaire le 30/11/2026 (accord pour environ 50 crédits). Le son part dans le geste du joueur (toucher sur la voie de la voiture, flèche haut, Entrée ou Espace), la rangée de portes arrive 350 ms plus tard. Durée imposée de 0,6 s pour tenir le budget : le turbo lui-même est bref.",
+  "title": "MultiTurbo : le turbo",
+  "intro": "Dans MultiTurbo, ce bruit sonne quand tu lances le turbo : la voiture fonce et les portes arrivent tout de suite. Il reviendra souvent : choisis celui qu'on a plaisir à réentendre. Les sons sont ramenés à la même force. Ton choix s'enregistre tout seul.",
+  "ceiling": 60,
+  "sounds": [
+    {
+      "name": "nitro",
+      "prompt": "Arcade racing game nitro boost, one fast rising whoosh",
+      "model": "eleven_text_to_sound_v3",
+      "promptInfluence": 0.7,
+      "duration": 0.6,
+      "variations": 2
+    },
+    {
+      "name": "kart",
+      "prompt": "Cartoon go-kart turbo boost, quick engine rev and whoosh",
+      "model": "eleven_text_to_sound_v3",
+      "promptInfluence": 0.7,
+      "duration": 0.6,
+      "variations": 2
+    },
+    {
+      "name": "fusee",
+      "prompt": "Toy rocket booster firing, short airy swoosh",
+      "model": "eleven_text_to_sound_v3",
+      "promptInfluence": 0.7,
+      "duration": 0.6,
+      "variations": 2
+    }
+  ],
+  "chosen": "nitro-1"
+}
