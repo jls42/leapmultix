@@ -52,17 +52,30 @@ export function wholeSounds(cut, sounds, takeEnd) {
   return { ...cut, start, seconds: Math.round((stop - start) * 100) / 100 };
 }
 
-/** Le morceau d'un son qui tombe dans un extrait, placé dans la vidéo ; null s'il n'y est pas */
-function pieceOf(sound, cut, offset) {
-  const end = cut.start + cut.seconds;
+/** Ce qu'un extrait garde d'un son : son début et sa fin dans la prise, et les bords qui le coupent */
+function partOf(sound, cut) {
   const from = Math.max(sound.t, cut.start);
-  const to = Math.min(endOf(sound), end);
+  const to = Math.min(endOf(sound), cut.start + cut.seconds);
   const cutIn = from > sound.t + 0.01;
   const cutOut = to < endOf(sound) - 0.01;
-  if (to - from <= 0.02 || ((cutIn || cutOut) && to - from < TOO_SHORT)) return null;
+  return { from, to, cutIn, cutOut };
+}
+
+/** Ce morceau ne s'entend pas : hors de l'extrait, trop court, ou phrase coupée par un bord */
+function isDropped(sound, { from, to, cutIn, cutOut }) {
+  const cutByEdge = cutIn || cutOut;
+  if (to - from <= 0.02) return true;
+  if (cutByEdge && to - from < TOO_SHORT) return true;
   // Un bout de phrase (« …saie encore ! ») est pire qu'un silence : une phrase que le bord de
   // l'extrait couperait, et qu'il n'a pas pu rattraper, ne s'entend pas du tout
-  if (sound.clip && (cutIn || cutOut)) return null;
+  return cutByEdge && Boolean(sound.clip);
+}
+
+/** Le morceau d'un son qui tombe dans un extrait, placé dans la vidéo ; null s'il n'y est pas */
+function pieceOf(sound, cut, offset) {
+  const part = partOf(sound, cut);
+  if (isDropped(sound, part)) return null;
+  const { from, to, cutIn, cutOut } = part;
   return {
     scene: cut.scene,
     file: sound.clip ?? sound.game,
