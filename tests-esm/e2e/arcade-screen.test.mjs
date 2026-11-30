@@ -42,6 +42,7 @@ const ARCADE_GAMES = [
   'multisnake',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 
 // Dessins des canevas, en unités du jeu, avec la transformation du dessin (t : échelle et
@@ -421,7 +422,7 @@ describe('Écran des jeux d’Arcade (E2E)', () => {
   // Les jeux dont le plateau suit l'écran (les autres gardent des cases carrées ou leurs
   // proportions) : avec « Abandonner » dans le bandeau, ils prennent toute la largeur
   // (811 px sur 844 ; 571 quand une colonne de côté portait le bouton)
-  const FULL_WIDTH_GAMES = new Set(['multimemory', 'multipop', 'multigoal']);
+  const FULL_WIDTH_GAMES = new Set(['multimemory', 'multipop', 'multigoal', 'multiturbo']);
   test('téléphone tourné : chaque plateau prend la largeur, sans faire défiler la page', async () => {
     await openArcade(LANDSCAPE);
     for (const game of ARCADE_GAMES) {
@@ -587,8 +588,9 @@ describe('Écran des jeux d’Arcade (E2E)', () => {
 
   // Le plateau garde sa taille du premier au dernier instant : la consigne, posée dessus, ne
   // lui prend pas de place et part sans rien déplacer. Elle laisse passer le doigt au plateau.
-  // Les six jeux sur chaque écran : chacun pose sa consigne à sa place (MultiMemory sur
-  // ordinateur a trois rangées, consigne en bas), et chacun a montré le défaut sur ordinateur.
+  // Tous les jeux sur chaque écran : chacun pose sa consigne à sa place (MultiMemory sur
+  // ordinateur a trois rangées, consigne en bas), et les six premiers ont montré le défaut sur
+  // ordinateur.
   // Sous le plateau, « Abandonner » reste en bas de l'écran dès le lancement, et le dessin du
   // jeu couvre le plateau (à une case près) : tous les plateaux prennent la place, MultiMiam
   // compris (avant : 346 px vides sous le bouton dans MultiMemory, puis un labyrinthe de

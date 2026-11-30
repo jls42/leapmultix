@@ -14,7 +14,8 @@ export const INSTRUCTIONS_GAMES = 3;
 
 /**
  * Le joueur a-t-il déjà joué assez de parties de ce jeu pour se passer de la consigne ?
- * @param {string} game - invasion, multimiam, multimemory, multisnake, multipop, multigoal
+ * @param {string} game - invasion, multimiam, multimemory, multisnake, multipop, multigoal,
+ *   multiturbo
  * @returns {boolean}
  */
 function knowsGame(game) {

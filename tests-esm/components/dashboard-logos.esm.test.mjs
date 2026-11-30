@@ -24,6 +24,7 @@ const LOGOS = [
   'logo_multisnake',
   'logo_multipop',
   'logo_multigoal',
+  'logo_multiturbo',
 ];
 
 /** Candidats d'un srcset, dans l'ordre */

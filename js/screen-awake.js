@@ -1,6 +1,6 @@
 /**
  * Écran allumé pendant une partie (Screen Wake Lock) : tant que l'écran de jeu est affiché
- * (slide4 : les modes, la carte de l'Aventure, le menu et les six jeux de l'Arcade), le
+ * (slide4 : les modes, la carte de l'Aventure, le menu et les jeux de l'Arcade), le
  * téléphone ou la tablette ne s'assombrit pas pendant que l'enfant réfléchit.
  *
  * - Après IDLE_MS sans toucher ni touche, la veille habituelle revient : une partie oubliée

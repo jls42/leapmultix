@@ -15,6 +15,7 @@ import { createRequire } from 'node:module';
 import {
   VARIANT_WIDTHS,
   arcadeSpriteSpecs,
+  headSpriteSpecs,
   seasonalSpriteSpecs,
   OFFLINE_VARIANT_WIDTH,
 } from '../../js/arcade-sprite-catalog.js';
@@ -63,6 +64,22 @@ describe('variantes des images d’Arcade produites par le générateur', () => 
       }
     }
     expect(absent).toEqual([]);
+  });
+
+  test('tête du héros au volant (MultiTurbo) : chaque largeur demandable est générée', () => {
+    const heads = headSpriteSpecs();
+    expect(heads).toHaveLength(5);
+    for (const head of heads) {
+      const file = path.join(ARCADE_DIR, `${head.source}.png`);
+      expect(fs.existsSync(file)).toBe(true);
+      expect(head.fallbacks.every(name => fs.existsSync(path.join(ARCADE_DIR, name)))).toBe(true);
+      const produced = Object.keys(generator.getTargetResolutions(file, pngSize(file))).map(Number);
+      const wanted = VARIANT_WIDTHS.filter(
+        width => width >= head.minWidth && width <= head.maxWidth
+      );
+      expect(wanted).toEqual([128, 256, 512]);
+      expect(produced).toEqual(expect.arrayContaining(wanted));
+    }
   });
 
   test('logos des jeux au menu de l’Arcade : 128, 256 et 512, comme ceux de l’accueil', () => {

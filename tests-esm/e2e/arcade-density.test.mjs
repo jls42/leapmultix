@@ -40,6 +40,7 @@ const ARCADE_GAMES = [
   'multimemory',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 
 // Ce que dessinent les jeux, en coordonnées de la fenêtre (transformation du contexte et

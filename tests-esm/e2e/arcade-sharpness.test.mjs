@@ -50,6 +50,7 @@ const ARCADE_GAMES = [
   'multimemory',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 // Mur et couloirs de MultiMiam : ils suivent ses cases, presque carrées (au plus 1,25 fois plus
 // hautes que larges ou l'inverse : MAX_CELL_STRETCH de js/multimiam-layout.js). Ailleurs (dos
@@ -188,6 +189,15 @@ describe('Images des jeux d’Arcade (E2E)', () => {
         expect({ game, blurry: sprites.filter(isBlurry) }).toEqual({ game, blurry: [] });
         const notWebp = sprites.filter(s => !s.src.startsWith('/assets/generated-images/arcade/'));
         expect({ game, notWebp }).toEqual({ game, notWebp: [] });
+        if (game !== 'multiturbo') continue;
+        // Le kart du héros est arrivé : c'est lui qui roule, plus la voiture de repli (dont la
+        // tête du héros était la seule image)
+        const karts = sprites.filter(s => /_voiture-\d+\.webp$/.test(s.src));
+        expect({ game, karts: karts.length > 0 }).toEqual({ game, karts: true });
+        expect({ game, heads: sprites.filter(s => /head_avatar/.test(s.src)) }).toEqual({
+          game,
+          heads: [],
+        });
       }
     },
     120000
@@ -227,7 +237,7 @@ describe('Images des jeux d’Arcade (E2E)', () => {
             screen: [contentWidth(img) * devicePixelRatio, contentWidth(img) * devicePixelRatio],
           }));
         }, shown);
-        expect(images).toHaveLength(8);
+        expect(images).toHaveLength(9);
         expect(images.filter(img => !img.src.endsWith('.webp'))).toEqual([]);
         expect(images.filter(isBlurry)).toEqual([]);
       },

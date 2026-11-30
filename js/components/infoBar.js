@@ -28,6 +28,7 @@ const ARCADE_MODES = new Set([
   'multiinvaders',
   'multipop',
   'multigoal',
+  'multiturbo',
 ]);
 const MAX_LIVES = 3;
 
@@ -83,6 +84,7 @@ const ARCADE_TITLES = new Map([
   ['multimemory', ['arcade.multiMemory.title', 'MultiMemory']],
   ['multipop', ['arcade_pop_title', 'MultiPop']],
   ['multigoal', ['arcade_goal_title', 'MultiGoal']],
+  ['multiturbo', ['arcade_turbo_title', 'MultiTurbo']],
 ]);
 
 export const InfoBar = {
@@ -204,6 +206,7 @@ export const InfoBar = {
     multimemory: ['score', 'lives'],
     multipop: ['score'],
     multigoal: ['score'],
+    multiturbo: ['score'],
     multiinvaders: ['score', 'lives', 'time'],
   },
 

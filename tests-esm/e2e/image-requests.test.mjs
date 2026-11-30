@@ -42,6 +42,7 @@ const ARCADE_GAMES = [
   'multisnake',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 
 /** Une partie lancée depuis le menu de l'Arcade, puis abandonnée */

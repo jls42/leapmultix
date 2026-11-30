@@ -19,6 +19,7 @@ const {
   arcadeSpriteSpecs,
   avatarSpec,
   heroPoseSpecs,
+  kartSpec,
   monsterSpec,
   seasonalSpriteSpecs,
   snakeHeadSpec,
@@ -66,6 +67,7 @@ const FAMILY_FILES = new Map([
         return [arcade(poses.kick.source), arcade(poses.joy.source)];
       }),
   ],
+  ['karts', () => AVATAR_IDS.map(avatar => arcade(kartSpec(avatar).source))],
   [
     'monsters',
     () => Array.from({ length: MONSTER_COUNT }, (_, i) => arcade(monsterSpec(i + 1).source)),
@@ -181,12 +183,13 @@ describe('Arcade', () => {
 
   test('les images costumées ont leurs variantes, mais restent hors du préchargement', () => {
     const seasonal = seasonalSpriteSpecs().map(item => item.source);
-    // Corps (5), poses du tireur (10), fusées pilotées (10), herbe, pomme et têtes (5) du
+    // Corps (5), poses du tireur (10), karts (5), fusées pilotées (10), herbe, pomme et têtes (5) du
     // serpent de MultiSnake, murs et réponses de MultiMiam, 155 monstres : pour chaque fête,
     // les familles qu'elle costume
     const spritesOf = new Map([
       ['bodies', AVATAR_IDS.length],
       ['poses', 2 * AVATAR_IDS.length],
+      ['karts', AVATAR_IDS.length],
       ['ships', 2 * AVATAR_IDS.length],
       ['snake', 2 + AVATAR_IDS.length],
       ['miam', 2],

@@ -174,6 +174,9 @@ async function restartArcadeGame(mode) {
     } else if (mode === 'multigoal') {
       const mod = await import('./arcade-multigoal.js');
       return mod.startGoalArcade?.();
+    } else if (mode === 'multiturbo') {
+      const mod = await import('./arcade-multiturbo.js');
+      return mod.startTurboArcade?.();
     }
     const mod = await import('./arcade-invasion.js');
     return mod.startMultiplicationInvasion?.();
@@ -204,6 +207,7 @@ const GAME_TITLES = new Map([
   ['multimemory', ['arcade.multiMemory.title', 'MultiMemory']],
   ['multipop', ['arcade_pop_title', 'MultiPop']],
   ['multigoal', ['arcade_goal_title', 'MultiGoal']],
+  ['multiturbo', ['arcade_turbo_title', 'MultiTurbo']],
   ['invasion', ['arcade_invasion_title', 'MultiInvaders']],
 ]);
 

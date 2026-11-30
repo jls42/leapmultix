@@ -65,6 +65,14 @@
   .arcade-games-list > .arcade-game-card.expanded {
     grid-column: 1 / -1;
   }
+
+  /* Un nombre impair de jeux : la dernière tuile se centre sous les autres au lieu de laisser
+     un trou à sa droite (tant qu'aucune tuile n'est ouverte : l'ordre des rangées change alors) */
+  .arcade-games-list:not(:has(.expanded)) > .arcade-game-card:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+    justify-self: center;
+    width: calc(50% - var(--space-5) / 2);
+  }
 }
 
 .arcade-game-card {

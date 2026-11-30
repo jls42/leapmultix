@@ -8,12 +8,19 @@
  */
 import { UserState } from './core/userState.js';
 
-const GAMES = new Set(['multimiam', 'multimemory', 'multisnake', 'multipop', 'multigoal']);
+const GAMES = new Set([
+  'multimiam',
+  'multimemory',
+  'multisnake',
+  'multipop',
+  'multigoal',
+  'multiturbo',
+]);
 let session = null;
 
 /**
- * Jeu d'Arcade d'un gameMode : multimiam, multimemory, multisnake, multipop, multigoal, sinon
- * invasion
+ * Jeu d'Arcade d'un gameMode : multimiam, multimemory, multisnake, multipop, multigoal,
+ * multiturbo, sinon invasion
  * @param {string} mode
  * @returns {string}
  */

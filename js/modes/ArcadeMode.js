@@ -56,6 +56,7 @@ const GAMES_WITH_CONTROLS = [
   'multisnake',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 /**
  * Lignes d'aide de chaque jeu : type de commande et clé de traduction
@@ -87,6 +88,7 @@ const TITRES_DE_JEU = {
   multimemory: () => getTranslation('arcade.multiMemory.title'),
   multipop: () => getTranslation('arcade_pop_title'),
   multigoal: () => getTranslation('arcade_goal_title'),
+  multiturbo: () => getTranslation('arcade_turbo_title'),
 };
 
 // Éléments de réglage d'une tuile : un clic dedans ne referme pas la tuile
@@ -113,6 +115,10 @@ const ARCADE_LOADERS = {
   multigoal: {
     charger: () => import('../arcade-multigoal.js'),
     demarrer: 'startGoalArcade',
+  },
+  multiturbo: {
+    charger: () => import('../arcade-multiturbo.js'),
+    demarrer: 'startTurboArcade',
   },
 };
 
@@ -215,6 +221,13 @@ export class ArcadeMode extends GameMode {
         descKey: 'arcade_goal_desc',
         logo: 'logo_multigoal.png',
         startFunction: 'startGoalArcade',
+      },
+      {
+        id: 'multiturbo',
+        nameKey: 'arcade_turbo_title',
+        descKey: 'arcade_turbo_desc',
+        logo: 'logo_multiturbo.png',
+        startFunction: 'startTurboArcade',
       },
     ];
 
@@ -335,6 +348,8 @@ export class ArcadeMode extends GameMode {
         return getTranslation('arcade_pop_desc');
       case 'multigoal':
         return getTranslation('arcade_goal_desc');
+      case 'multiturbo':
+        return getTranslation('arcade_turbo_desc');
       default:
         return '';
     }

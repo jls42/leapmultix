@@ -54,7 +54,8 @@ export class ArcadeSprite {
    */
   request(needWidth, needHeight) {
     if (this.fallbackIndex >= 0) return;
-    const width = variantWidth(this.spec.maxWidth, needWidth, needHeight, this.aspect);
+    const { maxWidth, minWidth } = this.spec;
+    const width = variantWidth(maxWidth, needWidth, needHeight, this.aspect, minWidth);
     if (width <= this.requested) return;
     this.requested = width;
     this.load(variantUrl(this.spec.source, width), () => this.variantFailed());

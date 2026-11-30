@@ -31,6 +31,7 @@ const ARCADE_GAMES = [
   'multisnake',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 
 /** Haut de la barre du haut de l'écran affiché, en pixels de la fenêtre */

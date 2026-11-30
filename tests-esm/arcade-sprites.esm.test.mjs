@@ -101,6 +101,14 @@ describe('variante choisie d’après la taille à l’écran', () => {
     expect(catalog.variantWidth(1024, 2442, 1776)).toBe(1024);
   });
 
+  test('jamais en dessous de la plus petite, pour une source qui n’a pas les 64 px', () => {
+    expect(catalog.variantWidth(512, 40, 40, 1, 128)).toBe(128);
+    expect(catalog.variantWidth(512, 200, 200, 1, 128)).toBe(256);
+    expect(catalog.variantWidth(512, 900, 900, 1, 128)).toBe(512);
+    // Sans précision : toute la série, à partir de 64 px
+    expect(catalog.variantWidth(512, 40, 40)).toBe(64);
+  });
+
   test('adresse d’une variante : le WebP produit par le générateur', () => {
     expect(catalog.variantUrl('renard_vaisseau_2', 256)).toBe(
       'assets/generated-images/arcade/renard_vaisseau_2-256.webp'
@@ -168,6 +176,42 @@ describe('source haute définition de chaque image', () => {
     }
   });
 
+  test('kart du héros dans MultiTurbo : un par avatar, en 1024, sans repli', async () => {
+    const { wearSeason, SEASONS } = await import('../js/core/seasons.js');
+    expect(catalog.kartSpec('panda')).toEqual({
+      source: 'panda_voiture',
+      maxWidth: 1024,
+      fallbacks: [],
+      facing: 'right',
+    });
+    expect(catalog.kartSpec('licorne-inconnue').source).toBe('fox_voiture');
+    const sources = catalog.arcadeSpriteSpecs().map(item => item.source);
+    expect(sources).toEqual(
+      expect.arrayContaining([
+        'fox_voiture',
+        'panda_voiture',
+        'unicorn_voiture',
+        'dragon_voiture',
+        'astronaut_voiture',
+      ])
+    );
+    try {
+      // Fête qui a ses karts : le kart costumé
+      wearSeason(SEASONS.find(season => season.costumes.includes('karts')));
+      expect(catalog.kartSpec('dragon').source).toMatch(/^dragon_voiture_\w+$/);
+      expect(catalog.kartSpec('inconnu').source).toMatch(/^fox_voiture_\w+$/);
+      // Fête qui costume les têtes sans les karts (une fête à venir, pas encore dessinée) :
+      // aucun kart, le jeu dessine sa voiture avec la tête costumée au volant
+      wearSeason({ id: 'feteavenir', costumes: ['heads', 'bodies'] });
+      expect(catalog.kartSpec('dragon')).toBeNull();
+      // Fête qui ne costume ni les têtes ni les karts : le kart de tous les jours
+      wearSeason({ id: 'feteavenir', costumes: ['logos'] });
+      expect(catalog.kartSpec('dragon').source).toBe('dragon_voiture');
+    } finally {
+      wearSeason(null);
+    }
+  });
+
   test('poses du tireur pendant une fête qui les costume : les deux, même côté', async () => {
     const { wearSeason, SEASONS } = await import('../js/core/seasons.js');
     const classic = catalog.heroPoseSpecs('dragon');
@@ -195,6 +239,40 @@ describe('source haute définition de chaque image', () => {
     const sources = new Set(catalog.arcadeSpriteSpecs().map(spec => spec.source));
     for (const id of ['fox', 'panda', 'unicorn', 'dragon', 'astronaut']) {
       expect(sources.has(`${id}_snake_head`)).toBe(true);
+    }
+  });
+
+  test('tête du héros au volant (MultiTurbo) : ses variantes de 128 à 512, son petit PNG', () => {
+    expect(catalog.headSpec('panda')).toEqual({
+      source: 'panda_head_avatar',
+      maxWidth: 512,
+      minWidth: 128,
+      fallbacks: ['panda_head_avatar_128x128.png'],
+      facing: 'right',
+    });
+    expect(catalog.headSpec('licorne-inconnue').source).toBe('fox_head_avatar');
+    expect(catalog.headSpriteSpecs().map(spec => spec.source)).toEqual([
+      'fox_head_avatar',
+      'panda_head_avatar',
+      'unicorn_head_avatar',
+      'dragon_head_avatar',
+      'astronaut_head_avatar',
+    ]);
+    // Déjà gardées et générées avec les têtes du reste du jeu : pas une seconde fois ici
+    const sources = new Set(catalog.arcadeSpriteSpecs().map(spec => spec.source));
+    expect(sources.has('panda_head_avatar')).toBe(false);
+  });
+
+  test('tête du héros pendant une fête : la tête costumée, le PNG classique en repli', async () => {
+    const { wearSeason, SEASONS } = await import('../js/core/seasons.js');
+    try {
+      wearSeason(SEASONS.find(season => season.id === 'christmas'));
+      expect(catalog.headSpec('dragon')).toMatchObject({
+        source: 'dragon_christmas_head_avatar',
+        fallbacks: ['dragon_head_avatar_128x128.png'],
+      });
+    } finally {
+      wearSeason(null);
     }
   });
 
@@ -232,6 +310,14 @@ describe('chargement à la taille voulue, puis au-dessus si la partie grandit', 
     expect(sprite.image).toBe(FakeImage.made[0]);
     FakeImage.made[1].load(512);
     expect(sprite.image).toBe(FakeImage.made[1]);
+  });
+
+  test('une tête dessinée toute petite demande sa variante de 128 px, jamais une de 64', () => {
+    const sprite = new ArcadeSprite(catalog.headSpec('fox'));
+    sprite.request(40, 40);
+    expect(FakeImage.made.map(urlOf)).toEqual([
+      'assets/generated-images/arcade/fox_head_avatar-128.webp',
+    ]);
   });
 
   test('une taille déjà demandée ou plus petite ne recharge rien', () => {

@@ -28,13 +28,16 @@ const HD_MAX_WIDTH = 1024;
  * @typedef {Object} SpriteSpec
  * @property {string} source - Nom de la source haute définition, sans extension
  * @property {number} maxWidth - Plus grande variante produite pour cette source
+ * @property {number} [minWidth] - Plus petite variante produite (64 px sans précision)
  * @property {string[]} fallbacks - Petits PNG du dépôt, essayés dans l'ordre sans variantes
  * @property {'left'|'right'} facing - Côté vers lequel regarde la source
  */
 
 /** @returns {SpriteSpec} */
-function spec(source, fallbacks, { maxWidth = HD_MAX_WIDTH, facing = 'right' } = {}) {
-  return { source, maxWidth, fallbacks, facing };
+function spec(source, fallbacks, { maxWidth = HD_MAX_WIDTH, minWidth, facing = 'right' } = {}) {
+  return minWidth
+    ? { source, maxWidth, minWidth, fallbacks, facing }
+    : { source, maxWidth, fallbacks, facing };
 }
 
 /**
@@ -44,10 +47,11 @@ function spec(source, fallbacks, { maxWidth = HD_MAX_WIDTH, facing = 'right' } =
  * @param {number} needWidth - Largeur à l'écran (pixels de l'appareil)
  * @param {number} needHeight - Hauteur à l'écran (pixels de l'appareil)
  * @param {number} [aspect=1] - Hauteur / largeur de l'image (1 tant qu'elle n'est pas chargée)
+ * @param {number} [minWidth=0] - Plus petite variante de la source, quand elle n'a pas les 64 px
  * @returns {number}
  */
-export function variantWidth(maxWidth, needWidth, needHeight, aspect = 1) {
-  const available = VARIANT_WIDTHS.filter(width => width <= maxWidth);
+export function variantWidth(maxWidth, needWidth, needHeight, aspect = 1, minWidth = 0) {
+  const available = VARIANT_WIDTHS.filter(width => width >= minWidth && width <= maxWidth);
   const enough = available.find(width => width >= needWidth && width * aspect >= needHeight);
   return enough ?? available.at(-1);
 }
@@ -155,6 +159,56 @@ export function heroPoseSpecs(name) {
   if (kick !== poses.kick) return { kick, joy: wornSpec(poses.joy, 'poses') };
   if (avatarSpec(avatar) !== AVATARS.get(avatar)) return null;
   return poses;
+}
+
+/* --- Têtes des héros (au volant de la voiture de MultiTurbo) --- */
+
+// Les têtes que le jeu montre partout (js/avatar-heads.js), dessinées ici sur un canevas : leurs
+// variantes de 128, 256 et 512 px sortent déjà du générateur avec les illustrations, et leur
+// petit PNG est gardé hors ligne. Elles restent donc hors d'arcadeSpriteSpecs.
+const HEAD_WIDTHS = Object.freeze({ minWidth: 128, maxWidth: 512 });
+
+/**
+ * @param {string} name - Avatar du joueur (fox, panda, unicorn, dragon, astronaut)
+ * @returns {SpriteSpec} Le renard pour un nom inconnu ; costumée pendant une fête (famille
+ *   heads : « fox_christmas_head_avatar »), la tête classique en repli
+ */
+export function headSpec(name) {
+  const id = AVATARS.has(name) ? name : 'fox';
+  return spec(
+    `${costumed(id, 'heads')}_head_avatar`,
+    [`${id}_head_avatar_128x128.png`],
+    HEAD_WIDTHS
+  );
+}
+
+/** Têtes classiques des héros, pour le contrôle de leurs variantes (test) */
+export function headSpriteSpecs() {
+  return [...AVATARS.keys()].map(id =>
+    spec(`${id}_head_avatar`, [`${id}_head_avatar_128x128.png`], HEAD_WIDTHS)
+  );
+}
+
+/* --- Karts des héros (MultiTurbo) --- */
+
+// Le héros au volant de son kart, vu un peu de dessus et de l'arrière, la tête tournée vers
+// nous (validés par le propriétaire le 30/11/2026). Sans repli : tant que l'image n'est pas
+// là, le jeu dessine lui-même une voiture.
+const HERO_KARTS = new Map([...AVATARS.keys()].map(id => [id, spec(`${id}_voiture`, [])]));
+
+/**
+ * Kart du héros dans MultiTurbo, costumé pendant une fête qui a les siens (famille karts) ;
+ * aucun pendant une fête qui costume les têtes sans eux : le jeu dessine alors sa voiture, la
+ * tête costumée au volant, et le héros garde son costume
+ * @param {string} name - Avatar du joueur (fox, panda, unicorn, dragon, astronaut)
+ * @returns {SpriteSpec|null} Le kart du renard pour un nom inconnu
+ */
+export function kartSpec(name) {
+  const avatar = AVATARS.has(name) ? name : 'fox';
+  const kart = HERO_KARTS.get(avatar);
+  const worn = wornSpec(kart, 'karts');
+  if (worn !== kart) return worn;
+  return costumed(avatar, 'heads') === avatar ? kart : null;
 }
 
 /* --- Fusées de MultiInvaders --- */
@@ -280,6 +334,7 @@ export function arcadeSpriteSpecs() {
     ...monsters,
     ...AVATARS.values(),
     ...[...HERO_POSES.values()].flatMap(poses => [poses.kick, poses.joy]),
+    ...HERO_KARTS.values(),
     ...SNAKE_HEADS.values(),
     ...ships,
     ...TEXTURES.values(),
@@ -291,6 +346,7 @@ const COSTUMED_SPRITES = new Map([
   ['monsters', () => Array.from({ length: MONSTER_COUNT }, (_, i) => classicMonster(i + 1))],
   ['bodies', () => [...AVATARS.values()]],
   ['poses', () => [...HERO_POSES.values()].flatMap(poses => [poses.kick, poses.joy])],
+  ['karts', () => [...HERO_KARTS.values()]],
   ['ships', () => PILOTED_SHIPS.map(source => spec(source, []))],
   [
     'snake',
@@ -301,7 +357,7 @@ const COSTUMED_SPRITES = new Map([
 
 /**
  * Images costumées des fêtes dans les jeux d'Arcade (corps des personnages, poses du tireur de
- * MultiGoal, fusées pilotées, herbe, pomme et têtes du serpent de MultiSnake, murs et réponses
+ * MultiGoal, karts de MultiTurbo, fusées pilotées, herbe, pomme et têtes du serpent de MultiSnake, murs et réponses
  * de MultiMiam), d'après les familles
  * de chaque fête : leurs variantes se génèrent comme
  * celles des images classiques, mais elles restent hors du préchargement (absentes
@@ -318,7 +374,7 @@ export function seasonalSpriteSpecs() {
 
 /**
  * Variantes à garder pour jouer hors ligne (scripts/precache-list.mjs) : une par image de
- * 1024 px (monstres, personnages, têtes du serpent, fusées). Les textures sont gardées par leur nom de fichier,
+ * 1024 px (monstres, personnages, karts, têtes du serpent, fusées). Les textures sont gardées par leur nom de fichier,
  * avec toutes leurs variantes, légères.
  * @returns {string[]} Chemins du site
  */

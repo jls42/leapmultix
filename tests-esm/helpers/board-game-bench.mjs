@@ -1,6 +1,6 @@
 /* eslint-env jest, node */
 /**
- * Banc des tests de partie de MultiPop et de MultiGoal : l'Arcade autour du jeu est simulée
+ * Banc des tests de partie de MultiPop, MultiGoal et MultiTurbo : l'Arcade autour du jeu est simulée
  * (minuteur, écran de fin, session, apprentissage), le bandeau et le plateau du jeu sont
  * posés dans la page, et l'horloge du jeu s'avance à la main (step). À importer avant le
  * module du jeu : les modules simulés se déclarent ici.
@@ -49,7 +49,7 @@ export const FR = JSON.parse(fs.readFileSync('assets/translations/fr.json', 'utf
 
 /**
  * Page d'une partie : textes français, bandeau du jeu (score, sans vies) et son plateau
- * @param {string} mode - multipop ou multigoal
+ * @param {string} mode - multipop, multigoal ou multiturbo
  * @returns {HTMLCanvasElement} le plateau, qui peut prendre le focus
  */
 export function mountBoard(mode) {

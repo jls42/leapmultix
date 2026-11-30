@@ -1,6 +1,6 @@
 /* eslint-env jest, node */
 /**
- * MultiPop et MultiGoal sont connus de chaque registre des jeux d'Arcade. Plusieurs retombent
+ * MultiPop, MultiGoal et MultiTurbo sont connus de chaque registre des jeux d'Arcade. Plusieurs retombent
  * en silence sur MultiInvaders pour un jeu inconnu : statistiques et meilleurs scores mis au
  * compte d'un autre jeu, partie laissée tourner en quittant l'écran.
  */
@@ -19,6 +19,7 @@ const { gameState } = await import('../js/game.js');
 describe.each([
   ['MultiPop', 'multipop', 'arcade_pop_title'],
   ['MultiGoal', 'multigoal', 'arcade_goal_title'],
+  ['MultiTurbo', 'multiturbo', 'arcade_turbo_title'],
 ])('%s dans les registres de l’Arcade', (_name, game, titleKey) => {
   test('une partie compte pour ce jeu, pas pour MultiInvaders', () => {
     expect(arcadeGameOf(game)).toBe(game);
