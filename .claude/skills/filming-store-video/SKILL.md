@@ -3,8 +3,9 @@ name: filming-store-video
 description: >-
   Tourne et monte la vidéo de présentation de LeapMultix pour sa fiche Google Play : Chrome
   sans fenêtre joue au jeu (accueil, six modes, menu Arcade, six jeux d'Arcade) en lisant ce
-  que chaque plateau dessine, filme une scène par écran en 1920 × 1080, puis le montage coupe
-  autour des moments marqués et ajoute un carton de fin, une vidéo par langue (fr, en, es). À
+  que chaque plateau dessine, filme une scène par écran en 1920 × 1080 en notant chaque son du
+  jeu (voix et bruitages), puis le montage coupe autour des moments marqués, refait la piste son
+  et ajoute un carton de fin, une vidéo par langue (fr, en, es). À
   utiliser quand le propriétaire demande une vidéo du jeu, une « preview » de la fiche, de la
   refaire après un changement d'écran ou de jeu, d'en changer l'ordre ou les durées, d'ajouter
   une scène ou un jeu au tournage, ou de filmer une vraie partie pour une annonce. Pas pour une
@@ -15,7 +16,8 @@ description: >-
 
 Tout est dans ce dossier : `base.mjs` (ouvrir le jeu, toucher, lire un plateau, enregistrer),
 `modes.mjs` (questions des modes), `arcade.mjs` (les six jeux), `filmer.mjs` (les scènes),
-`monter.mjs` et `carton.html` (le montage), `sonde-jeu.mjs` (repérage). Il faut `ffmpeg` et le
+`monter.mjs`, `son.mjs` et `carton.html` (le montage et sa piste son), `sonde-jeu.mjs`
+(repérage). Il faut `ffmpeg` et le
 Chrome de Puppeteer (`npm install`). Prises et vidéos vont dans `analysis/video-fiche/`, que git
 ignore.
 
@@ -66,13 +68,14 @@ ignore.
    `node .claude/skills/filming-store-video/filmer.mjs fr`, ou seulement des scènes :
    `… filmer.mjs fr quiz multimiam`. Scènes : `accueil quiz decouverte defi chrono aventure
 arcade-menu multipop multigoal invasion multimiam multisnake multimemory`. Chaque scène écrit
-   `analysis/video-fiche/prises/<langue>/<scène>.webm` et ses moments dans `journal.json`. Une
+   `analysis/video-fiche/prises/<langue>/<scène>.webm`, ses moments dans `journal.json` et ses
+   sons dans `sons.json` (la ligne du compte rendu dit combien de sons et de phrases). Une
    prise où le montage ne trouverait pas son extrait est refaite toute seule, trois fois au
    plus ; la ligne dit `bonne` ou `à refaire`, et la commande sort en erreur s'il en reste.
 2. **Monter** : `node .claude/skills/filming-store-video/monter.mjs fr` écrit
-   `analysis/video-fiche/sorties/leapmultix-fr.mp4` (H.264, sans son) et des planches
+   `analysis/video-fiche/sorties/leapmultix-fr.mp4` (H.264, avec le son du jeu) et des planches
    `planche-fr-N.jpg`, deux images par seconde. **Regarder chaque planche** : c'est la seule
-   vraie vérification. Y chercher un extrait qui ne montre pas ce qu'il doit (pas de bonne
+   vraie vérification de l'image ; le son, lui, s'écoute : c'est le propriétaire qui l'entend. Y chercher un extrait qui ne montre pas ce qu'il doit (pas de bonne
    réponse, écran de transition), une faute, une image à écarter, une langue qui n'est pas la
    bonne, une fête.
 3. **Régler** : l'ordre et les durées sont le tableau `PLAN` de `monter.mjs` (secondes avant et
@@ -81,6 +84,26 @@ arcade-menu multipop multigoal invasion multimiam multisnake multimemory`. Chaqu
 4. **Envoyer** les MP4 au propriétaire. Dire ce qui reste à lui : l'ordre, les durées, un mot à
    l'écran par scène ou non (Google le recommande, la vidéo se lisant sans le son), puis
    YouTube et la fiche (une modification de fiche repart en examen).
+
+## Le son
+
+Chrome sans fenêtre ne s'enregistre pas. Le tournage note donc chaque son que le jeu joue
+(fichier, instant, volume, arrêt ; les clips de voix sont rangés dans `prises/<langue>/voix/`),
+et le montage refait la piste avec ces mêmes fichiers, aux mêmes instants. Rien d'autre n'est
+ajouté.
+
+- **La voix vient du jeu filmé** : `base.mjs` sert son dossier `voice/` (l'appli l'embarque).
+  Compte rendu à « 0 voix » dans les modes : le dossier manque, ou le serveur local n'annonce
+  pas le bon type (`scripts/lib/site-server.cjs`).
+- **Une phrase ne se coupe pas** : un extrait s'allonge jusqu'au bout de la phrase que son bord
+  couperait (1,3 s avant, 2 s après, réglage `REACH` de `son.mjs`) ; une phrase qu'il ne peut
+  pas rattraper ne s'entend pas du tout. La vidéo dure donc plus que la somme du `PLAN`.
+- **Le script attend la fin de la question** avant de répondre (`voiceQuiet`).
+- `SANS_SON=1` monte la vidéo muette. `VOIX_OFF=<dossier>` pose une voix off, seulement si le
+  propriétaire la demande : `<dossier>/<langue>/<scène>.wav` au début de l'extrait de la scène,
+  `carton.wav` sur le carton, qui dure alors le temps de sa phrase.
+- Le montage écrit `piste-<langue>.json` (chaque morceau de son et sa place) : s'en servir pour
+  contrôler que chaque son tombe à sa place, et pour lire ce que dit la voix.
 
 ## Comment le script joue juste
 

@@ -1,8 +1,9 @@
 // Tournage de la vidéo de la fiche Play Store : une scène par écran ou par jeu, chacune dans
 // son fichier, avec le journal de ce qui s'y passe (pour couper au montage).
 //   node .claude/skills/filming-store-video/filmer.mjs <fr|en|es> [scène…]
-// Sorties : analysis/video-fiche/prises/<langue>/<scène>.webm et journal.json (PRISES=<dossier>
-// pour un autre endroit). Sans scène nommée, toutes sont filmées.
+// Sorties : analysis/video-fiche/prises/<langue>/<scène>.webm, journal.json (les moments) et
+// sons.json (ce que le jeu a joué : bruitages et voix, dont les clips rangés dans voix/).
+// PRISES=<dossier> pour un autre endroit. Sans scène nommée, toutes sont filmées.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import {
@@ -10,11 +11,13 @@ import {
   TAKES,
   clickNow,
   film,
+  heardBy,
   home,
   launchArcade,
   open,
   tap,
   tapAt,
+  voiceQuiet,
   wait,
 } from './base.mjs';
 import { explained, readQuestion, tapOption } from './modes.mjs';
@@ -45,6 +48,7 @@ async function quizTurn(page, mark, need) {
   if (!q.options.length) return null;
   mark('question', { q: q.text, kind: q.kind });
   await wait(1300);
+  await voiceQuiet(page);
   await tapOption(page, quizPick(q, need));
   await wait(450);
   const wrong = await explained(page);
@@ -149,6 +153,7 @@ const SCENES = new Map([
         if (!q.options.length) break;
         mark('question', { q: q.text });
         await wait(900);
+        await voiceQuiet(page);
         await tapOption(page, q.answer ?? q.options[0]);
         mark('reponse');
         await wait(1500);
@@ -175,6 +180,7 @@ const SCENES = new Map([
       await wait(1700);
       const q = await readQuestion(page);
       if (!q.options.length) return;
+      await voiceQuiet(page);
       await tapOption(page, q.answer ?? q.options[0]);
       mark('reponse', { q: q.text });
       await wait(1800);
@@ -285,23 +291,37 @@ function summary(marks) {
 /** Filme une scène ; une prise sans extrait pour le montage se refait, trois essais au plus. */
 async function shoot(session, name, play) {
   for (let attempt = 1; attempt <= 3; attempt++) {
-    const marks = await takeOf(session, name, play);
-    if (marks) return marks;
+    const take = await takeOf(session, name, play);
+    if (take) return take;
   }
   return null;
 }
 
-/** Une prise : ses marques si le montage peut s'en servir, sinon null. */
+/** Ce qu'une prise a fait entendre : sons du jeu, phrases de la voix, phrases restées muettes */
+function heardSummary(heard) {
+  const voices = heard.sounds.filter(sound => sound.clip && sound.seconds > 0.05).length;
+  const lost = heard.sounds.filter(sound => sound.unknown).length + heard.refused;
+  const effects = heard.sounds.filter(sound => sound.game && sound.volume > 0).length;
+  const parts = [`${effects} sons`, `${voices} voix`];
+  // La voix de l'appareil ne s'entend pas dans Chrome sans fenêtre : un repli fait un silence
+  if (heard.spoken.length) parts.push(`${heard.spoken.length} phrases muettes`);
+  if (lost) parts.push(`${lost} sons perdus`);
+  return parts.join(', ');
+}
+
+/** Une prise : ses marques et ses sons si le montage peut s'en servir, sinon null. */
 async function takeOf(session, name, play) {
   try {
     await enter(session, name);
     const marks = await film(session.page, join(out, `${name}.webm`), mark =>
       play(session.page, mark)
     );
+    const heard = heardBy(session.page);
     const good = usable(name, marks);
     const seconds = `${String(marks.at(-1).t).padStart(6)} s`;
     console.log(name.padEnd(12), seconds, good ? 'bonne    ' : 'à refaire', summary(marks));
-    return good ? marks : null;
+    console.log(''.padEnd(12), heardSummary(heard));
+    return good ? { marks, heard } : null;
   } catch (error) {
     // Un écran qui n'arrive pas (bouton absent, délai dépassé) ne doit pas arrêter les autres
     // scènes : la prise compte comme ratée, et l'erreur se lit ici
@@ -320,10 +340,10 @@ function readJournal(file) {
   }
 }
 
-/** Range les marques d'une scène ; une scène sans bonne prise sort du journal, comme son fichier */
-function recordScene(file, name, marks) {
+/** Range ce qu'on sait d'une scène ; une scène sans bonne prise sort du journal, comme son fichier */
+function recordScene(file, name, entry) {
   const journal = readJournal(file);
-  if (marks) journal.set(name, marks);
+  if (entry) journal.set(name, entry);
   else journal.delete(name);
   writeFileSync(file, JSON.stringify(Object.fromEntries(journal), null, 1));
 }
@@ -332,13 +352,15 @@ mkdirSync(out, { recursive: true });
 console.log(`jeu filmé : ${RACINE}`);
 const session = await open(lang);
 const journalFile = join(out, 'journal.json');
+const soundsFile = join(out, 'sons.json');
 const failed = [];
 try {
   for (const [name, play] of SCENES) {
     if (wanted.length && !wanted.includes(name)) continue;
-    const marks = await shoot(session, name, play);
-    if (!marks) failed.push(name);
-    recordScene(journalFile, name, marks);
+    const take = await shoot(session, name, play);
+    if (!take) failed.push(name);
+    recordScene(journalFile, name, take?.marks);
+    recordScene(soundsFile, name, take?.heard);
   }
 } finally {
   await session.close();
