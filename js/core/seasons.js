@@ -13,12 +13,15 @@
  */
 
 /**
- * @typedef {'heads'|'bodies'|'poses'|'monsters'|'ships'|'snake'|'miam'|'logos'|'gifts'|'backgrounds'|'hero'} CostumeFamily
+ * @typedef {'heads'|'bodies'|'poses'|'karts'|'monsters'|'ships'|'snake'|'miam'|'logos'|'gifts'|'backgrounds'|'hero'} CostumeFamily
  * heads : assets/images/arcade/<avatar>_<fête>_head_avatar.png ;
  * bodies : assets/images/arcade/<avatar>_<fête>.png (MultiMiam) ;
  * poses : assets/images/arcade/<avatar>_frappe_<fête>.png et <avatar>_joie_<fête>.png, les deux
  *   poses du tireur de MultiGoal ; une fête qui costume les corps sans elles garde le tireur
  *   costumé, immobile ;
+ * karts : assets/images/arcade/<avatar>_voiture_<fête>.png, le héros dans son kart de MultiTurbo ;
+ *   une fête qui costumerait les têtes sans eux garderait la voiture dessinée par le jeu, la
+ *   tête costumée au volant ;
  * monsters : assets/images/arcade/monstre<NN>_right_<fête>.png, les 155 monstres des jeux
  *   d'Arcade (MultiMiam, MultiInvaders, MultiMemory), tournés à droite comme les classiques ;
  * ships : assets/images/arcade/<fusée>_<fête>.png (MultiInvaders) ;
@@ -28,7 +31,7 @@
  * miam : MultiMiam, dans assets/images/arcade : les murs du labyrinthe (mur_<fête>.png) et
  *   l'image posée sous les réponses (multimiam_reponse_<fête>.png) ;
  * logos : assets/images/arcade/logo_mode_<mode>_<fête>.png (six modes : cartes de l'accueil)
- *   et logo_multi<jeu>_<fête>.png (six jeux : menu de l'Arcade), repris au tableau de bord ;
+ *   et logo_multi<jeu>_<fête>.png (sept jeux : menu de l'Arcade), repris au tableau de bord ;
  * gifts : assets/images/arcade/cadeau_ferme_<fête>.png et cadeau_ouvert_<fête>.png (mode
  *   Aventure : le trésor de la scène, puis celui de la victoire) ;
  * backgrounds : img/background_<avatar>_<fête>_<NNN>.png, de 001 à `worlds` ;
@@ -65,6 +68,7 @@
 const EVERY_COSTUME = Object.freeze([
   'heads',
   'bodies',
+  'karts',
   'monsters',
   'ships',
   'snake',

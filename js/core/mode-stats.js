@@ -32,8 +32,13 @@ export const LEGACY_ARCADE_GAMES = Object.freeze([
   'multimemory',
   'multisnake',
 ]);
-/** Jeux d'Arcade (MultiPop depuis la v75, MultiGoal depuis la v77) */
-export const ARCADE_GAMES = Object.freeze([...LEGACY_ARCADE_GAMES, 'multipop', 'multigoal']);
+/** Jeux d'Arcade (MultiPop depuis la v75, MultiGoal depuis la v77, MultiTurbo depuis la v116) */
+export const ARCADE_GAMES = Object.freeze([
+  ...LEGACY_ARCADE_GAMES,
+  'multipop',
+  'multigoal',
+  'multiturbo',
+]);
 export const CHALLENGE_DIFFICULTIES = Object.freeze(['easy', 'medium', 'hard']);
 /** Records du Défi par difficulté : ceux d'avant la v108, puis ceux de la règle actuelle */
 const CHALLENGE_RECORDS = Object.freeze(['best', 'best2']);

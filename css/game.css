@@ -669,3 +669,11 @@ body:has(.chrono-container) {
   --accent-edge: var(--mode-adventure-edge);
   --accent-tint: var(--mode-adventure-tint);
 }
+
+/* Septième jeu : les six teintes sont prises, il reprend celle du Défi, comme MultiMiam, loin
+   de lui dans le menu */
+.arcade-game-card[data-game='multiturbo'] {
+  --accent: var(--mode-challenge);
+  --accent-edge: var(--mode-challenge-edge);
+  --accent-tint: var(--mode-challenge-tint);
+}

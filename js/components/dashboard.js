@@ -868,6 +868,7 @@ export const Dashboard = {
       ['multisnake', 'logo_multisnake.png', 'arcade_snake_title', 'MultiSnake'],
       ['multipop', 'logo_multipop.png', 'arcade_pop_title', 'MultiPop'],
       ['multigoal', 'logo_multigoal.png', 'arcade_goal_title', 'MultiGoal'],
+      ['multiturbo', 'logo_multiturbo.png', 'arcade_turbo_title', 'MultiTurbo'],
     ];
     return games.map(([game, logo, nameKey, fallback]) =>
       this._buildScoreRow({

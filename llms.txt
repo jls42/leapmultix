@@ -5,7 +5,7 @@
 > Spanish. No ads, no account, works offline.
 
 LeapMultix runs in the browser and can be installed as an app. It offers six
-game modes and six arcade mini-games, with a recorded voice that reads the
+game modes and seven arcade mini-games, with a recorded voice that reads the
 questions. Each player's progress stays on their own device.
 
 ## Pages

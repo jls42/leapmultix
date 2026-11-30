@@ -35,6 +35,7 @@ async function stopActiveModes(targetSlideId = null) {
     ['multisnake', () => import('./arcade.js').then(m => m.stopArcadeMode?.())],
     ['multipop', () => import('./arcade.js').then(m => m.stopArcadeMode?.())],
     ['multigoal', () => import('./arcade.js').then(m => m.stopArcadeMode?.())],
+    ['multiturbo', () => import('./arcade.js').then(m => m.stopArcadeMode?.())],
     ['quiz', () => import('./modes/QuizMode.js').then(m => m.stopQuizMode?.())],
     ['challenge', () => import('./modes/ChallengeMode.js').then(m => m.stopChallengeMode?.())],
     ['adventure', () => import('./modes/AdventureMode.js').then(m => m.stopAdventureMode?.())],

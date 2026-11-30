@@ -18,7 +18,7 @@ export const MODE_LOGOS = new Map([
   ['chrono', 'logo_mode_chrono.png'],
   ['arcade', 'logo_mode_arcade.png'],
 ]);
-/** Logos des six jeux d'Arcade */
+/** Logos des sept jeux d'Arcade */
 export const ARCADE_LOGOS = Object.freeze([
   'logo_multiinvaders.png',
   'logo_multimiam.png',
@@ -26,6 +26,7 @@ export const ARCADE_LOGOS = Object.freeze([
   'logo_multisnake.png',
   'logo_multipop.png',
   'logo_multigoal.png',
+  'logo_multiturbo.png',
 ]);
 const LOGO_FILES = new Set([...MODE_LOGOS.values(), ...ARCADE_LOGOS]);
 

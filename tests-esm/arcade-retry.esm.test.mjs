@@ -63,6 +63,10 @@ const goalStartMock = jest.fn();
 jest.unstable_mockModule('../js/arcade-multigoal.js', () => ({
   startGoalArcade: goalStartMock,
 }));
+const turboStartMock = jest.fn();
+jest.unstable_mockModule('../js/arcade-multiturbo.js', () => ({
+  startTurboArcade: turboStartMock,
+}));
 jest.unstable_mockModule('../js/arcade-invasion.js', () => ({
   startMultiplicationInvasion: jest.fn(),
 }));
@@ -122,6 +126,15 @@ describe('ESM: Arcade retry button', () => {
     document.getElementById('arcade-retry-btn').click();
     await new Promise(r => setTimeout(r, 100));
     expect(goalStartMock).toHaveBeenCalled();
+  });
+
+  test('relance MultiTurbo, pas MultiInvaders', async () => {
+    game.gameState.gameMode = 'multiturbo';
+    arcade.showArcadeGameOver(0);
+    await new Promise(r => setTimeout(r, 100));
+    document.getElementById('arcade-retry-btn').click();
+    await new Promise(r => setTimeout(r, 100));
+    expect(turboStartMock).toHaveBeenCalled();
   });
 });
 /* eslint-env jest, node */

@@ -1,6 +1,6 @@
 /**
  * Socle des jeux d'Arcade à un plateau dessiné où l'on choisit une réponse (MultiPop,
- * MultiGoal) : le canevas et ses écouteurs, la boucle d'images sur l'horloge du jeu (arrêtée
+ * MultiGoal, MultiTurbo) : le canevas et ses écouteurs, la boucle d'images sur l'horloge du jeu (arrêtée
  * en pause), l'annonce aux lecteurs d'écran et l'aide du clavier, le score du bandeau, et
  * l'écran du jeu avec son minuteur et son bouton « Abandonner ». Chaque jeu garde ses
  * règles : resize(), step(dt), draw(), handlePointer(event) et handleKeyDown(event).

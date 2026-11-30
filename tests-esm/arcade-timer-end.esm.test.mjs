@@ -1,6 +1,6 @@
 /* eslint-env jest, node */
 /**
- * Fin au temps d'une partie d'Arcade (la seule fin de MultiPop et de MultiGoal en dehors de
+ * Fin au temps d'une partie d'Arcade (la seule fin de MultiPop, MultiGoal et MultiTurbo hors
  * « Abandonner ») : quand le compte à rebours arrive à zéro, le score enregistré et montré à
  * l'écran de fin est celui que le bandeau affiche, une seule fois.
  */
@@ -44,6 +44,7 @@ describe('Arcade : la fin au temps', () => {
   test.each([
     ['multipop', 260],
     ['multigoal', 1150],
+    ['multiturbo', 700],
   ])('%s : à zéro, le score affiché est enregistré et montré', (mode, score) => {
     game.gameState.gameMode = mode;
     const scoreEl = showBoard(mode, 0);

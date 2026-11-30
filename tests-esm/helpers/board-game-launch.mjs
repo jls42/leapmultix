@@ -1,6 +1,6 @@
 /* eslint-env jest, node */
 /**
- * Banc des tests de lancement de MultiPop et de MultiGoal depuis le menu de l'Arcade :
+ * Banc des tests de lancement de MultiPop, MultiGoal et MultiTurbo depuis le menu de l'Arcade :
  * l'Arcade autour du jeu est simulée (minuteur, écran de fin, changement d'écran), la page
  * n'a que l'écran du jeu, et le temps est celui des minuteries simulées. La partie lancée est
  * la vraie : elle se joue au clavier, et ce qu'elle montre se lit dans l'annonce du plateau.
@@ -36,7 +36,7 @@ export const FR = JSON.parse(fs.readFileSync('assets/translations/fr.json', 'utf
 /**
  * Prépare chaque test : textes français, joueur qui a choisi l'addition, niveau Difficile,
  * écran du jeu vide ; après le test, la partie est rendue (Accueil)
- * @param {string} mode - multipop ou multigoal
+ * @param {string} mode - multipop, multigoal ou multiturbo
  * @returns {{board: () => HTMLCanvasElement, press: (key: string) => void,
  *   status: () => string, banner: () => string, instructions: () => string}} de quoi lire et
  *   jouer la partie lancée

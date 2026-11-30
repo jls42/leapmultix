@@ -232,7 +232,7 @@ describe('Téléphone tourné (E2E)', () => {
     expect({ x: Math.max(0, scroll.x), y: Math.max(0, scroll.y) }).toEqual({ x: 0, y: 0 });
   }, 60000);
 
-  test('menu de l’Arcade : les six jeux sur un écran', async () => {
+  test('menu de l’Arcade : les sept jeux sur un écran, en deux rangées', async () => {
     const page = await openHome(TURNED);
     await pressButton(page, '.mode-btn[data-mode="arcade"]');
     await page.waitForSelector(`${GAME} .arcade-game-card`, { visible: true, timeout: 10000 });
@@ -241,14 +241,44 @@ describe('Téléphone tourné (E2E)', () => {
       cards: `${GAME} .arcade-game-card`,
       names: `${GAME} .arcade-game-toggle`,
     });
-    expect(boxes.cards).toHaveLength(6);
+    expect(boxes.cards).toHaveLength(7);
     expect(lowest(boxes.cards)).toBeLessThanOrEqual(view.height);
+    // Quatre tuiles, puis trois : la dernière garde sa case, sous la troisième
+    const rows = [...new Set(boxes.cards.map(card => Math.round(card.top)))];
+    expect(rows).toHaveLength(2);
+    expect(boxes.cards.filter(card => Math.round(card.top) === rows[0])).toHaveLength(4);
+    expect(Math.round(boxes.cards[6].left)).toBe(Math.round(boxes.cards[2].left));
+    expect(Math.round(boxes.cards[6].width)).toBe(Math.round(boxes.cards[2].width));
     // Chaque nom tient dans sa tuile
     const cut = boxes.names.filter(
       name => !boxes.cards.some(card => card.left <= name.left && name.right <= card.right)
     );
     expect(cut).toEqual([]);
     expect(Math.max(0, scroll.x)).toBe(0);
+  }, 60000);
+
+  // Ailleurs, les jeux vont par deux : avec un nombre impair de jeux, le dernier restait seul
+  // à gauche, une case vide à sa droite
+  test('menu de l’Arcade sur tablette : la septième tuile se centre sous les autres', async () => {
+    const page = await openHome(TABLET);
+    await pressButton(page, '.mode-btn[data-mode="arcade"]');
+    const cards = `${GAME} .arcade-game-card`;
+    await page.waitForSelector(cards, { visible: true, timeout: 10000 });
+    await settled(page);
+    const { boxes } = await measure(page, { cards, list: `${GAME} .arcade-games-list` });
+    const [list] = boxes.list;
+    const last = boxes.cards[6];
+    expect(Math.round(last.width)).toBe(Math.round(boxes.cards[0].width));
+    expect(Math.abs((last.left + last.right - list.left - list.right) / 2)).toBeLessThan(1);
+    expect(last.top).toBeGreaterThanOrEqual(lowest(boxes.cards.slice(0, 6)));
+    // Une tuile ouverte prend toute la largeur : les rangées se décalent, la dernière tuile
+    // reprend une case, à droite de MultiGoal
+    await pressButton(page, `${cards}[data-game="invasion"] .arcade-game-toggle`);
+    await settled(page);
+    const opened = (await measure(page, { cards })).boxes.cards;
+    expect(Math.round(opened[6].left)).toBe(Math.round(opened[2].left));
+    expect(Math.round(opened[6].top)).toBe(Math.round(opened[5].top));
+    expect(Math.round(opened[6].width)).toBe(Math.round(opened[5].width));
   }, 60000);
 
   // Au-delà de 992 px de large, la barre du haut montre tous ses boutons : les infos de la

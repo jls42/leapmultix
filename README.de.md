@@ -56,7 +56,7 @@
 
 ## Beschreibung
 
-LeapMultix ist eine interaktive Lern-Webanwendung für Kinder im Alter von 6 bis 12 Jahren, mit der sie die vier Grundrechenarten beherrschen lernen: Multiplikation (×), Addition (+), Subtraktion (−) und Division (÷). Sie bietet **6 Spielmodi** und **6 Arcade-Minispiele** in einer intuitiven, barrierefreien und mehrsprachigen Benutzeroberfläche.
+LeapMultix ist eine interaktive Lern-Webanwendung für Kinder im Alter von 6 bis 12 Jahren, mit der sie die vier Grundrechenarten beherrschen lernen: Multiplikation (×), Addition (+), Subtraktion (−) und Division (÷). Sie bietet **6 Spielmodi** und **7 Arcade-Minispiele** in einer intuitiven, barrierefreien und mehrsprachigen Benutzeroberfläche.
 
 **Unterstützung mehrerer Rechenarten:** Alle Modi unterstützen die vier Rechenarten. Die Auswahl erfolgt auf dem Startbildschirm und gilt für den gesamten Spielverlauf.
 
@@ -76,14 +76,14 @@ LeapMultix ist eine interaktive Lern-Webanwendung für Kinder im Alter von 6 bis
 |           **Entdeckung** — jede Gleichung wird als Punkte, Sprünge oder Zählvorgang dargestellt, zusammen mit dem Trick für die Reihe.            | **Quiz** — die Auswahl des Kindes bleibt neben der richtigen Antwort sichtbar, und die Erklärung erläutert die Berechnung. |
 |                                  ![Herausforderungsmodus: Countdown und aktuelle Serie](docs/media/05-defi.webp)                                  |              ![Abenteuermodus: Karte der zehn Level, die nächsten sind gesperrt](docs/media/06-aventure.webp)              |
 | **Herausforderung** — ein Wettlauf gegen die Zeit. Bei einem Fehler wird die Stoppuhr angehalten, damit die richtige Antwort gelesen werden kann. |                      **Abenteuer** — zehn Level, die nacheinander gegen Sterne freigeschaltet werden.                      |
-|                          ![Zeitmodus: ein Subtraktionslauf, die Stoppuhr und der Fortschritt](docs/media/14-chrono.webp)                          |                              ![Arcade-Menü: die sechs Minispiele](docs/media/07-arcade.webp)                               |
-| **Zeitmodus** — zehn richtige Antworten gegen die Zeit in der ausgewählten Rechenart; falsch gelöste Aufgaben kommen auf eine Wiederholungsliste. |                 **Arcade** — sechs Minispiele mit einstellbarem Schwierigkeitsgrad und Raumschiffauswahl.                  |
+|                          ![Zeitmodus: ein Subtraktionslauf, die Stoppuhr und der Fortschritt](docs/media/14-chrono.webp)                          |                              ![Arcade-Menü: die sieben Minispiele](docs/media/07-arcade.webp)                              |
+| **Zeitmodus** — zehn richtige Antworten gegen die Zeit in der ausgewählten Rechenart; falsch gelöste Aufgaben kommen auf eine Wiederholungsliste. |                 **Arcade** — sieben Minispiele mit einstellbarem Schwierigkeitsgrad und Raumschiffauswahl.                 |
 |            ![Dashboard: Spiele, Rekorde und Antworten jedes Modus, nach Rechenart aufgeschlüsselt](docs/media/08-tableau-de-bord.webp)            |                ![Personalisierung: Avatare, Designs, Barrierefreiheit](docs/media/09-personnalisation.webp)                |
 |    **Dashboard** — Spiele und Rekorde jedes Modus, nach Rechenart aufgeschlüsselt; Sterne und zu wiederholende Reihen bei der Multiplikation.     |            **Personalisierung** — mit Münzen freischaltbare Avatare, Farbschema, Textgröße und hoher Kontrast.             |
 
 ### Die Arcade-Minispiele
 
-Sechs Spiele, die dieselbe Frage stellen – diejenige, die über dem Spielbereich
+Sieben Spiele, die dieselbe Frage stellen – diejenige, die über dem Spielbereich
 zusammen mit der verbleibenden Zeit und den Leben angezeigt wird –, aber jedes
 Mal eine andere Aktion erfordern.
 
@@ -95,6 +95,8 @@ Mal eine andere Aktion erfordern.
 |                                **MultiMemory** — sich merken, welche Karte das Ergebnis der aufgedeckten Aufgabe trägt.                                 |                                            **MultiSnake** — durch das Fressen der richtigen Zahlen wachsen und alle anderen vermeiden.                                            |
 | ![MultiPop: Monster tauchen aus ihren Löchern auf, jedes mit einer Zahl auf seinem Schild, dazu ein Freund mit einem Herz](docs/media/15-multipop.webp) | ![MultiGoal: ein Fußballtor mit Zielscheiben, die jeweils eine Zahl tragen, davor ein Monster als Torwart, der Ball und der Fuchs am Elfmeterpunkt](docs/media/16-multigoal.webp) |
 |        **MultiPop** — das Monster mit der richtigen Antwort treffen, bevor es wieder in seinem Loch verschwindet, ohne die Freunde zu berühren.         |                                **MultiGoal** — auf die Zielscheibe mit der richtigen Antwort schießen, wenn der Monster-Torwart nicht davorsteht.                                 |
+|  ![MultiTurbo: eine dreispurige Straße von oben gesehen, pro Spur ein Tor mit einer Zahl und unten das Auto des Helden](docs/media/17-multiturbo.webp)  |                                                                                                                                                                                   |
+|    **MultiTurbo** — das Auto auf die Spur mit der richtigen Antwort lenken, bevor die Tore ankommen, und den Turbo zünden, wenn man sich sicher ist.    |                                                                                                                                                                                   |
 
 ## ✨ Funktionen
 
@@ -114,6 +116,7 @@ Mal eine andere Aktion erfordern.
 - **MultiSnake**: Lernspiel im Stil von Snake – durch das Fressen der richtigen Zahlen wachsen
 - **MultiPop**: Reaktionsspiel – Das Monster mit der richtigen Antwort treffen, niemals einen Freund
 - **MultiGoal**: Elfmeterschießen – Auf die Zielscheibe mit der richtigen Antwort schießen, wenn der Torwart nicht davorsteht
+- **MultiTurbo**: Rennen auf drei Spuren – Durch das Tor mit der richtigen Antwort fahren, mit einem Turbo für mehr Tempo
 
 ### ➕ Unterstützung mehrerer Rechenarten
 
@@ -268,6 +271,7 @@ leapmultix/
 │   ├── multisnake.js       # Mini-jeu Snake
 │   ├── multipop-*.js       # Mini-jeu des monstres qui surgissent (moteur, rendu ; partie : arcade-multipop.js)
 │   ├── multigoal-*.js      # Mini-jeu des tirs au but (moteur, rendu ; partie : arcade-multigoal.js)
+│   ├── multiturbo-*.js     # Mini-jeu de la course à voies (moteur, rendu ; partie : arcade-multiturbo.js)
 │   ├── i18n.js, i18n-store.js                # Internationalisation
 │   ├── security-utils.js, error-handlers.js, logger.js
 │   ├── accessibility.js, keyboard-navigation.js, touch-support.js, speech.js
@@ -491,7 +495,7 @@ LeapMultix ist eine vollständige PWA mit Offline-Unterstützung und Installatio
 
 - Installation: Vorabladen aller vom Spiel benötigten Ressourcen, Liste aus dem Code
   durch `scripts/precache-list.mjs` erzeugt (`npm run precache:update`, durch Tests verifiziert): nach
-  einem ersten Besuch starten die 6 Modi und die 6 Arcade-Spiele offline
+  einem ersten Besuch starten die 6 Modi und die 7 Arcade-Spiele offline
 - Navigation: Network-first mit einer Frist von 4 Sekunden: danach (ein Netz, das nicht antwortet: Schul-WLAN, Captive Portal) oder offline wird die zwischengespeicherte Spielseite verwendet (`offline.html` nur für eine Seite, die nie gespeichert wurde)
 - Bilder: Cache-first; offline eine andere Größe desselben Sprites oder ein anderer Hintergrund desselben Avatars
 - Übersetzungen: Stale-while-revalidate für Aktualisierungen im Hintergrund

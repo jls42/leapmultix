@@ -518,37 +518,44 @@
     grid-column: 2;
   }
 
-  /* --- Menu de l'Arcade : six tuiles couchées, le logo à gauche, le nom à droite ;
-     la description et les réglages apparaissent dans la tuile ouverte --- */
+  /* --- Menu de l'Arcade : sept tuiles sur deux rangées (quatre, puis trois), le logo au-dessus
+     du nom ; la description et les réglages apparaissent dans la tuile ouverte --- */
   .arcade-container .arcade-intro {
     max-width: none;
     margin-bottom: var(--space-2);
   }
 
   .arcade-container .arcade-games-list {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: var(--space-3);
   }
 
-  .arcade-games-list > .arcade-game-card.collapsed {
-    flex-direction: row;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    text-align: start;
+  /* Quatre de front : la dernière tuile garde sa case (ailleurs, seule sur sa rangée, elle se
+     centre : css/arcade.css) */
+  .arcade-container .arcade-games-list:not(:has(.expanded)) > .arcade-game-card:last-child {
+    grid-column: auto;
+    justify-self: stretch;
+    width: auto;
   }
 
-  .arcade-games-list > .arcade-game-card.collapsed .game-thumb {
-    flex: none;
+  .arcade-games-list > .arcade-game-card.collapsed {
+    padding: var(--space-1) var(--space-1) 0;
   }
 
   .arcade-games-list > .arcade-game-card.collapsed .arcade-logo {
-    width: 64px;
-    height: 64px;
+    width: 48px;
+    height: 48px;
   }
 
   .arcade-games-list > .arcade-game-card.collapsed .game-title {
     margin: 0;
-    font-size: var(--text-md);
+    font-size: var(--text-base);
+  }
+
+  /* Au doigt, toute la tuile se presse : le nom n'a pas à faire 44 px de haut à lui seul */
+  .arcade-games-list > .arcade-game-card.collapsed .arcade-game-toggle {
+    min-height: 30px;
+    padding-inline: var(--space-1);
   }
 
   .arcade-games-list > .arcade-game-card.collapsed .game-desc {
@@ -735,14 +742,9 @@
     font-size: var(--text-base);
   }
 
-  /* Six jeux sur trois rangées de deux : « MultiInvaders » tient à côté de son logo */
-  .arcade-container .arcade-games-list {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .arcade-games-list > .arcade-game-card.collapsed .arcade-logo {
-    width: 44px;
-    height: 44px;
+  /* Quatre tuiles de front sur un petit écran : le nom en plus petit, « MultiInvaders » tient */
+  .arcade-games-list > .arcade-game-card.collapsed .game-title {
+    font-size: var(--text-sm);
   }
 }
 

@@ -47,6 +47,7 @@ describe('Aucun jeu ne se fie au seul nom du navigateur', () => {
     'js/arcade-multimiam.js',
     'js/arcade-multipop.js',
     'js/arcade-multigoal.js',
+    'js/arcade-multiturbo.js',
     'js/multisnake.js',
   ];
 

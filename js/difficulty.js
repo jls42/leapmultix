@@ -15,8 +15,10 @@
 // fusée, sur tous les écrans ; le serpent de MultiSnake avance d'une case toutes les
 // snakeStepMs au départ (sur ordinateur) ; monstersUp monstres de MultiPop sortent ensemble et
 // restent monsterSeconds ; la cage de MultiGoal porte goalTargets cibles et son gardien avance
-// de keeperSpeed largeurs de cage par seconde. Les monstres de MultiMiam suivent le niveau dans
-// js/multimiam-engine.js (ghostsOfLevel).
+// de keeperSpeed largeurs de cage par seconde ; une rangée de portes de MultiTurbo met
+// laneSeconds à descendre jusqu'à la voiture (plus long que les monstres de MultiPop : il faut
+// lire trois nombres puis déplacer la voiture, et le turbo évite l'attente à qui a trouvé).
+// Les monstres de MultiMiam suivent le niveau dans js/multimiam-engine.js (ghostsOfLevel).
 
 const DIFFICULTY_SETTINGS = {
   debutant: {
@@ -30,6 +32,7 @@ const DIFFICULTY_SETTINGS = {
     monsterSeconds: 3,
     goalTargets: 3,
     keeperSpeed: 0.22,
+    laneSeconds: 6,
     tables: [2, 3, 4, 5],
     questionDifficulty: 'easy',
     distractorDistance: 'far',
@@ -46,6 +49,7 @@ const DIFFICULTY_SETTINGS = {
     monsterSeconds: 2.5,
     goalTargets: 4,
     keeperSpeed: 0.35,
+    laneSeconds: 4.5,
     tables: [2, 3, 4, 5, 6, 7, 8],
     questionDifficulty: 'medium',
     distractorDistance: 'medium',
@@ -62,6 +66,7 @@ const DIFFICULTY_SETTINGS = {
     monsterSeconds: 1.8,
     goalTargets: 6,
     keeperSpeed: 0.5,
+    laneSeconds: 3.5,
     tables: [2, 3, 4, 5, 6, 7, 8, 9, 10], // pondération à gérer plus tard
     questionDifficulty: 'hard',
     distractorDistance: 'close',

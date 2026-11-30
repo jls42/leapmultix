@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v115'; // bump to trigger client update
+const VERSION = 'v116'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -174,6 +174,7 @@ const PRECACHE_CORE = [
   '/js/arcade-multimiam.js',
   '/js/arcade-multipop.js',
   '/js/arcade-multisnake.js',
+  '/js/arcade-multiturbo.js',
   '/js/arcade-points.js',
   '/js/arcade-question.js',
   '/js/arcade-scores.js',
@@ -287,6 +288,8 @@ const PRECACHE_CORE = [
   '/js/multisnake-renderer.js',
   '/js/multisnake-skins.js',
   '/js/multisnake.js',
+  '/js/multiturbo-engine.js',
+  '/js/multiturbo-renderer.js',
   '/js/notifications.js',
   '/js/optional-styles-loader.js',
   '/js/plausible-init.js',
@@ -318,6 +321,7 @@ const PRECACHE_IMAGES = [
   '/assets/generated-images/arcade/astronaut_head_avatar-512.webp',
   '/assets/generated-images/arcade/astronaut_joie-128.webp',
   '/assets/generated-images/arcade/astronaut_snake_head-128.webp',
+  '/assets/generated-images/arcade/astronaut_voiture-128.webp',
   '/assets/generated-images/arcade/astronaut-128.webp',
   '/assets/generated-images/arcade/astronaute_vaisseau_2-128.webp',
   '/assets/generated-images/arcade/astronaute_vaisseau-128.webp',
@@ -329,6 +333,7 @@ const PRECACHE_IMAGES = [
   '/assets/generated-images/arcade/dragon_snake_head-128.webp',
   '/assets/generated-images/arcade/dragon_vaisseau_2-128.webp',
   '/assets/generated-images/arcade/dragon_vaisseau-128.webp',
+  '/assets/generated-images/arcade/dragon_voiture-128.webp',
   '/assets/generated-images/arcade/dragon-128.webp',
   '/assets/generated-images/arcade/fox_frappe-128.webp',
   '/assets/generated-images/arcade/fox_head_avatar-128.webp',
@@ -336,6 +341,7 @@ const PRECACHE_IMAGES = [
   '/assets/generated-images/arcade/fox_head_avatar-512.webp',
   '/assets/generated-images/arcade/fox_joie-128.webp',
   '/assets/generated-images/arcade/fox_snake_head-128.webp',
+  '/assets/generated-images/arcade/fox_voiture-128.webp',
   '/assets/generated-images/arcade/fox-128.webp',
   '/assets/generated-images/arcade/licorne_vaisseau_2-128.webp',
   '/assets/generated-images/arcade/licorne_vaisseau-128.webp',
@@ -520,6 +526,7 @@ const PRECACHE_IMAGES = [
   '/assets/generated-images/arcade/panda_snake_head-128.webp',
   '/assets/generated-images/arcade/panda_vaisseau_2-128.webp',
   '/assets/generated-images/arcade/panda_vaisseau-128.webp',
+  '/assets/generated-images/arcade/panda_voiture-128.webp',
   '/assets/generated-images/arcade/panda-128.webp',
   '/assets/generated-images/arcade/renard_vaisseau_2-128.webp',
   '/assets/generated-images/arcade/renard_vaisseau-128.webp',
@@ -530,6 +537,7 @@ const PRECACHE_IMAGES = [
   '/assets/generated-images/arcade/unicorn_head_avatar-512.webp',
   '/assets/generated-images/arcade/unicorn_joie-128.webp',
   '/assets/generated-images/arcade/unicorn_snake_head-128.webp',
+  '/assets/generated-images/arcade/unicorn_voiture-128.webp',
   '/assets/generated-images/arcade/unicorn-128.webp',
   '/assets/generated-images/arcade/vaisseau_2-128.webp',
   '/assets/images/arcade/astronaut_head_avatar_128x128.png',
@@ -561,6 +569,7 @@ const PRECACHE_IMAGES = [
   '/assets/images/arcade/logo_multimiam.png',
   '/assets/images/arcade/logo_multipop.png',
   '/assets/images/arcade/logo_multisnake.png',
+  '/assets/images/arcade/logo_multiturbo.png',
   '/assets/images/arcade/maillet.png',
   '/assets/images/arcade/monstre01_right_128x128.png',
   '/assets/images/arcade/monstre02_right_128x128.png',

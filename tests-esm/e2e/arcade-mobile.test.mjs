@@ -33,6 +33,7 @@ const ARCADE_GAMES = [
   'multisnake',
   'multipop',
   'multigoal',
+  'multiturbo',
 ];
 
 /**
