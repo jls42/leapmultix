@@ -39,10 +39,33 @@ async function declareAbsent(page, seasons) {
   });
 }
 
+/**
+ * Un jour sans fête, quel que soit le jour du test : la page croit être le 15 juin. Sans cela,
+ * une fête forcée mais absente laisse la place à celle du calendrier, et « thème ordinaire »
+ * devient faux du 1er décembre au 6 janvier.
+ */
+async function onAnOrdinaryDay(page) {
+  await page.evaluateOnNewDocument(() => {
+    const RealDate = Date;
+    const shift = new RealDate(2027, 5, 15, 12).getTime() - RealDate.now();
+    globalThis.Date = class extends RealDate {
+      constructor(...parts) {
+        if (parts.length) super(...parts);
+        else super(RealDate.now() + shift);
+      }
+
+      static now() {
+        return RealDate.now() + shift;
+      }
+    };
+  });
+}
+
 /** Accueil, menu de l'Arcade, une partie de MultiSnake puis de MultiMiam : ce que la page demande */
 async function visit(page, url) {
   const asked = [];
   page.on('request', request => asked.push(new URL(request.url()).pathname));
+  await onAnOrdinaryDay(page);
   await page.setBypassServiceWorker(true);
   await page.setViewport(PHONE);
   await page.goto(url, { waitUntil: 'networkidle0', timeout: 20000 });
