@@ -68,6 +68,16 @@ export function spokenQuestion(text, translate) {
 }
 
 /**
+ * Le texte est-il une question telle qu'elle s'affiche, « 7 × 8 = ? » ? Ni un calcul résolu
+ * (« 7 × 8 = 56 »), ni une question à trou, ni un libellé.
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function isDisplayedQuestion(text) {
+  return DISPLAYED_QUESTION.test(String(text ?? ''));
+}
+
+/**
  * La même question, dite court : « 7 × 8 = ? » → « 7 fois 8 ? ». Pour les questions qui
  * suivent la première d'une partie : « Combien font » répété à chacune lasse. Un texte
  * d'une autre forme (un énoncé de problème) se lit comme avec spokenQuestion.

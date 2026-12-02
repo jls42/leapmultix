@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v116'; // bump to trigger client update
+const VERSION = 'v117'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -187,6 +187,7 @@ const PRECACHE_CORE = [
   '/js/arcade-time.js',
   '/js/arcade-touch.js',
   '/js/arcade-utils.js',
+  '/js/arcade-voice.js',
   '/js/arcade.js',
   '/js/audience-choice.js',
   '/js/avatar-heads.js',

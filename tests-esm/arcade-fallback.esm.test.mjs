@@ -31,13 +31,13 @@ afterEach(() => {
 });
 
 describe('Calcul de repli', () => {
-  test.each(OPERATORS)('%s : « 2 op 1 » et son vrai résultat', operator => {
+  test.each(OPERATORS)('%s : « 4 op 2 » et son vrai résultat', operator => {
     const fallback = fallbackCalculation(operator);
     expect(fallback).toEqual({
-      num1: 2,
-      num2: 1,
+      num1: 4,
+      num2: 2,
       operator,
-      result: COMPUTE.get(operator)(2, 1),
+      result: COMPUTE.get(operator)(4, 2),
     });
     expect(Number.isInteger(fallback.result) && fallback.result >= 0).toBe(true);
   });
@@ -46,7 +46,7 @@ describe('Calcul de repli', () => {
     'signe inconnu %p : la multiplication, signe compris',
     sign => {
       jest.spyOn(console, 'warn').mockImplementation(() => {});
-      expect(fallbackCalculation(sign)).toEqual({ num1: 2, num2: 1, operator: '×', result: 2 });
+      expect(fallbackCalculation(sign)).toEqual({ num1: 4, num2: 2, operator: '×', result: 8 });
     }
   );
 });

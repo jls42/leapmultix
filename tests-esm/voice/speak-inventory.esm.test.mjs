@@ -23,6 +23,9 @@ const EXPECTED = {
   'js/arcade-invasion.js': { speak: 1 },
   // messages des mini-jeux, seulement traduits (phrases fixes)
   'js/arcade-message.js': { speak: 1 },
+  // la question du bandeau, dite court (« 7 fois 5 ? ») : les calculs que les jeux peuvent
+  // poser sont énumérés par tests-esm/voice/arcade-in-corpus.esm.test.mjs
+  'js/arcade-voice.js': { speak: 1 },
   // fin de partie sans le score : arcade_try_again, arcade_game_over_spoken
   'js/arcade.js': { speak: 1 },
   // voice_enabled

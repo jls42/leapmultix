@@ -110,15 +110,20 @@ export const OperationRegistry = new OperationRegistryClass();
  */
 export const getOperation = symbol => OperationRegistry.get(symbol);
 
+/** Les deux nombres du calcul de repli */
+const FALLBACK_OPERANDS = [4, 2];
+
 /**
- * Calcul de repli d'un jeu dont le tirage a échoué : « 2 op 1 », juste dans les quatre
- * opérations (2, 3, 1, 2), avec le signe de l'opération réellement calculée
+ * Calcul de repli d'un jeu dont le tirage a échoué : « 4 op 2 », juste dans les quatre
+ * opérations (8, 6, 2, 2), avec le signe de l'opération réellement calculée. C'est un calcul
+ * que chaque opération pose vraiment au niveau facile : sa question a donc son clip de voix
  * @param {string} symbol - Symbole (×, +, −, ÷) ; un symbole inconnu donne la multiplication
  * @returns {{num1: number, num2: number, operator: string, result: number}}
  */
 export const fallbackCalculation = symbol => {
   const operation = OperationRegistry.get(symbol);
-  return { num1: 2, num2: 1, operator: operation.symbol, result: operation.compute(2, 1) };
+  const [num1, num2] = FALLBACK_OPERANDS;
+  return { num1, num2, operator: operation.symbol, result: operation.compute(num1, num2) };
 };
 
 /**
