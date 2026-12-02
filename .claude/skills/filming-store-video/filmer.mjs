@@ -213,6 +213,13 @@ const SCENES = new Map([
       playArcade(page, mark, { seconds: 16, gap: 1500, choose: q => rightAnswer(page, q) }),
   ],
   [
+    'multiturbo',
+    // Un toucher sur la porte de la bonne réponse y envoie la voiture ; le suivant, dans sa
+    // propre voie, lance le turbo
+    (page, mark) =>
+      playArcade(page, mark, { seconds: 14, gap: 900, choose: q => rightAnswer(page, q) }),
+  ],
+  [
     'invasion',
     (page, mark) =>
       playArcade(page, mark, {
@@ -243,6 +250,7 @@ const MODES = new Map([
 const GAMES = new Set([
   'multipop',
   'multigoal',
+  'multiturbo',
   'invasion',
   'multimiam',
   'multisnake',

@@ -70,6 +70,7 @@ const PLAN = [
   ['arcade-menu', around('ouvre', 1.4, 1.0)],
   ['multipop', bestWin(1.9, 0.6)],
   ['multigoal', bestWin(1.9, 0.6)],
+  ['multiturbo', bestWin(1.9, 0.6)],
   ['invasion', bestWin(1.9, 0.6)],
   ['multimiam', bestWin(2.0, 0.5)],
   ['multisnake', bestWin(1.9, 0.6)],
