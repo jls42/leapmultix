@@ -3,7 +3,14 @@
  * question (« 7 × 5 = ? ») avec son « ? » dans une case, puis le calcul complet
  * (« 7 × 5 = 35 ») avec sa réponse dans la même case. Le texte de l'élément reste celui
  * reçu, au caractère près : les lecteurs d'écran l'annoncent une fois, tel quel.
+ * Une question nouvelle est annoncée au reste du jeu (ARCADE_QUESTION_EVENT), qui la lit à voix
+ * haute (js/arcade-voice.js) ; le calcul complet et le libellé de l'opération ne le sont pas.
  */
+import { eventBus } from './core/eventBus.js';
+import { isDisplayedQuestion } from './core/spoken-text.js';
+
+/** Événement émis quand une question nouvelle s'écrit au bandeau ; détail : `{ text }` */
+export const ARCADE_QUESTION_EVENT = 'arcade:question';
 
 /** Case de la réponse, à la fin du calcul */
 const ANSWER_CLASS = 'arcade-answer-box';
@@ -31,6 +38,8 @@ function splitAtAnswer(text) {
 export function writeArcadeQuestion(text, element = document.querySelector('.arcade-question')) {
   if (!element) return;
   const value = String(text ?? '');
+  // La même question réécrite (MultiInvaders rafraîchit son bandeau) ne s'annonce pas deux fois
+  const isNew = value !== element.textContent;
   const parts = splitAtAnswer(value);
   if (parts) {
     const [head, answer] = parts;
@@ -44,4 +53,5 @@ export function writeArcadeQuestion(text, element = document.querySelector('.arc
   // Chiffres et « ? » du calcul : la taille du texte se règle sur leur nombre pour tenir
   // dans la case (css/arcade.css)
   element.style.setProperty('--question-glyphs', String(value.match(WIDE_GLYPHS)?.length ?? 0));
+  if (isNew && isDisplayedQuestion(value)) eventBus.emit(ARCADE_QUESTION_EVENT, { text: value });
 }

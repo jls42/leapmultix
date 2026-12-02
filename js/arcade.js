@@ -11,6 +11,8 @@ import {
 } from './utils-es6.js';
 import { difficultyKey } from './difficulty.js';
 import { cancelSpeech } from './speech.js';
+// La question du bandeau lue à voix haute : le module s'abonne en se chargeant
+import './arcade-voice.js';
 import { spriteFor } from './arcade-sprites.js';
 import { monsterSpec } from './arcade-sprite-catalog.js';
 // showArcadeMessage import not needed here

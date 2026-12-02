@@ -4,7 +4,12 @@
  * de chiffres règle la taille du texte dans sa case (css/arcade.css).
  */
 import { describe, test, expect, beforeEach } from '@jest/globals';
-import { writeArcadeQuestion } from '../js/arcade-question.js';
+import { eventBus } from '../js/core/eventBus.js';
+import { writeArcadeQuestion, ARCADE_QUESTION_EVENT } from '../js/arcade-question.js';
+
+// Les questions annoncées au reste du jeu (js/arcade-voice.js les lit à voix haute)
+const announced = [];
+eventBus.on(ARCADE_QUESTION_EVENT, event => announced.push(event.detail.text));
 
 const NBSP = ' ';
 let question;
@@ -13,6 +18,7 @@ const box = () => question.querySelector('.arcade-answer-box');
 const glyphs = () => question.style.getPropertyValue('--question-glyphs');
 
 beforeEach(() => {
+  announced.length = 0;
   question = document.createElement('span');
   question.className = 'arcade-question';
   document.body.replaceChildren(question);
@@ -102,5 +108,48 @@ describe('La taille du texte', () => {
     writeArcadeQuestion('100 − 100 = ?', question);
     writeArcadeQuestion('3 × 4 = ?', question);
     expect(glyphs()).toBe('3');
+  });
+});
+
+describe('La question annoncée au reste du jeu', () => {
+  test('une question nouvelle s’annonce une fois, telle qu’elle est écrite', () => {
+    writeArcadeQuestion('7 × 5 = ?', question);
+    expect(announced).toEqual(['7 × 5 = ?']);
+  });
+
+  test('la même question réécrite ne s’annonce pas deux fois', () => {
+    writeArcadeQuestion('7 × 5 = ?', question);
+    writeArcadeQuestion('7 × 5 = ?', question);
+    writeArcadeQuestion('7 × 5 = ?', question);
+    expect(announced).toHaveLength(1);
+  });
+
+  test('le calcul complet ne s’annonce pas, la question suivante si', () => {
+    writeArcadeQuestion('7 × 5 = ?', question);
+    writeArcadeQuestion(['7', '×', '5', '=', '35'].join(NBSP), question);
+    expect(announced).toHaveLength(1);
+    writeArcadeQuestion('3 × 4 = ?', question);
+    expect(announced).toEqual(['7 × 5 = ?', '3 × 4 = ?']);
+  });
+
+  test('le même calcul reposé après sa réponse s’annonce de nouveau', () => {
+    writeArcadeQuestion('7 × 5 = ?', question);
+    writeArcadeQuestion(['7', '×', '5', '=', '35'].join(NBSP), question);
+    writeArcadeQuestion('7 × 5 = ?', question);
+    expect(announced).toEqual(['7 × 5 = ?', '7 × 5 = ?']);
+  });
+
+  test.each(['Multiplication', 'Trouve les paires', '7 × ? = 35', '7 × 5 =', ''])(
+    '« %s » n’est pas une question : rien n’est annoncé',
+    text => {
+      writeArcadeQuestion(text, question);
+      expect(announced).toEqual([]);
+    }
+  );
+
+  test('sans bandeau à l’écran, rien n’est annoncé', () => {
+    document.body.replaceChildren();
+    writeArcadeQuestion('3 × 4 = ?');
+    expect(announced).toEqual([]);
   });
 });
