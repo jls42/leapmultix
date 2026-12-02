@@ -29,11 +29,13 @@ porte dans le code chacune, toutes lues par `costumed(nom, famille)` :
 | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
 | `heads`       | `assets/images/arcade/<avatar>_<fête>_head_avatar.png`                                                                                                            | `js/avatar-heads.js`                        |
 | `bodies`      | `assets/images/arcade/<avatar>_<fête>.png` (MultiMiam, héros de MultiPop et MultiGoal)                                                                            | `arcade-sprite-catalog`                     |
+| `poses`       | `assets/images/arcade/<avatar>_frappe_<fête>.png` et `<avatar>_joie_<fête>.png` (tireur de MultiGoal)                                                             | `arcade-sprite-catalog`                     |
+| `karts`       | `assets/images/arcade/<avatar>_voiture_<fête>.png` (kart du héros dans MultiTurbo)                                                                                | `arcade-sprite-catalog`                     |
 | `monsters`    | `assets/images/arcade/monstre<NN>_right_<fête>.png` (155, tournés à droite)                                                                                       | `arcade-sprite-catalog`                     |
 | `ships`       | `assets/images/arcade/<fusée>_<fête>.png` (dix fusées)                                                                                                            | `arcade-sprite-catalog`                     |
 | `snake`       | habit du serpent (`js/multisnake-skins.js`), `<avatar>_snake_head_<fête>.png` (sa tête), `snake_apple_<fête>.png`, `herbe_<fête>.png` (aussi l'herbe de MultiPop) | `js/multisnake.js`, `arcade-sprite-catalog` |
 | `miam`        | `mur_<fête>.png`, `multimiam_reponse_<fête>.png` (sous chaque réponse)                                                                                            | `arcade-sprite-catalog`                     |
-| `logos`       | `logo_mode_<mode>_<fête>.png` (six), `logo_multi<jeu>_<fête>.png` (six)                                                                                           | `js/logos.js`                               |
+| `logos`       | `logo_mode_<mode>_<fête>.png` (six), `logo_multi<jeu>_<fête>.png` (sept)                                                                                          | `js/logos.js`                               |
 | `gifts`       | `cadeau_ferme_<fête>.png`, `cadeau_ouvert_<fête>.png` (mode Aventure)                                                                                             | `js/adventure-gifts.js`                     |
 | `backgrounds` | `img/background_<avatar>_<fête>_001.png` à `_00<worlds>`                                                                                                          | `js/main-helpers.js`                        |
 | `hero`        | `assets/social/leapmultix-social-card-<fête>.webp`                                                                                                                | `js/main-helpers.js`                        |
@@ -114,6 +116,11 @@ consigne, mot pour mot. Noms des cibles :
 - `assets/images/arcade/<avatar>_<fête>.png` (corps) puis
   `assets/images/arcade/<avatar>_<fête>_head_avatar.png` (tête, avec le corps costumé en
   seconde référence pour que l'accessoire soit le même) ;
+- `assets/images/arcade/<avatar>_frappe_<fête>.png` et `<avatar>_joie_<fête>.png`, les deux
+  poses du tireur de MultiGoal, et `assets/images/arcade/<avatar>_voiture_<fête>.png`, le kart
+  de MultiTurbo (réf. : l'image d'origine + le corps costumé ; modèle de consignes :
+  `scripts/seasons/multiturbo-voiture/prompts.tsv`). Sans elles, le tireur reste immobile dans
+  son costume, et le jeu dessine sa propre voiture, la tête costumée au volant ;
 - `assets/social/leapmultix-social-card-<fête>.webp` (héros, les cinq têtes costumées en références) ;
 - `img/background_<avatar>_<fête>_001.png` à `_00<worlds>` (fonds, réf. : **un fond d'origine
   différent pour chacun** + le corps costumé ; consigne « le même lieu que la 1re image ») :
@@ -129,7 +136,7 @@ consigne, mot pour mot. Noms des cibles :
 - `assets/images/arcade/logo_mode_<mode>_<fête>.png` pour les six logos des modes (réf. : le
   logo d'origine ; Chrono prend aussi le corps costumé du renard). Les cartes de calcul et le
   « ? » des logos sont à garder, écrits dans la consigne (« 7×8 », « 6×9 »…) ;
-- `assets/images/arcade/logo_multi<jeu>_<fête>.png` pour les six logos des jeux d'Arcade
+- `assets/images/arcade/logo_multi<jeu>_<fête>.png` pour les sept logos des jeux d'Arcade
   (réf. : le logo d'origine + les héros costumés qu'il montre) : leur titre (« MULTI
   INVADERS »…) est le seul texte, à garder tel quel, écrit dans la consigne ;
 - `assets/images/arcade/cadeau_ferme_<fête>.png` puis `cadeau_ouvert_<fête>.png`, les trésors

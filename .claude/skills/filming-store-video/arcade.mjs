@@ -1,4 +1,4 @@
-// Les six jeux d'Arcade, joués juste : chaque jeu se lit sur ce qu'il écrit et dessine sur son
+// Les jeux d'Arcade, joués juste : chaque jeu se lit sur ce qu'il écrit et dessine sur son
 // plateau (base.mjs), jamais dans son code.
 import {
   BOARD,

@@ -2,7 +2,7 @@
 name: filming-store-video
 description: >-
   Tourne et monte la vidéo de présentation de LeapMultix pour sa fiche Google Play : Chrome
-  sans fenêtre joue au jeu (accueil, six modes, menu Arcade, six jeux d'Arcade) en lisant ce
+  sans fenêtre joue au jeu (accueil, six modes, menu Arcade, sept jeux d'Arcade) en lisant ce
   que chaque plateau dessine, filme une scène par écran en 1920 × 1080 en notant chaque son du
   jeu (voix et bruitages), puis le montage coupe autour des moments marqués, refait la piste son
   et ajoute un carton de fin, une vidéo par langue (fr, en, es). À
@@ -15,7 +15,7 @@ description: >-
 # Vidéo de la fiche : tourner, monter, contrôler
 
 Tout est dans ce dossier : `base.mjs` (ouvrir le jeu, toucher, lire un plateau, enregistrer),
-`modes.mjs` (questions des modes), `arcade.mjs` (les six jeux), `filmer.mjs` (les scènes),
+`modes.mjs` (questions des modes), `arcade.mjs` (les sept jeux), `filmer.mjs` (les scènes),
 `monter.mjs`, `son.mjs` et `carton.html` (le montage et sa piste son), `sonde-jeu.mjs`
 (repérage). Il faut `ffmpeg` et le
 Chrome de Puppeteer (`npm install`). Prises et vidéos vont dans `analysis/video-fiche/`, que git
