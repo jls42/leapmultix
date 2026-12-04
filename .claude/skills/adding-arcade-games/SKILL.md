@@ -3,11 +3,12 @@ name: adding-arcade-games
 description: >-
   Guide l'ajout d'un nouveau mini-jeu au mode Arcade de LeapMultix, de la proposition à la mise
   en ligne : maquette validée, règles, dessin et partie dans trois modules, liste complète des
-  endroits à brancher (menu, scores, tableau de bord, images et fêtes, son, textes, pages du
-  site, hors ligne, tests), version, puis vidéo de la fiche et appli Android. À utiliser quand
-  le propriétaire demande « un nouveau jeu d'arcade », « ajoute un jeu », « un huitième jeu »,
-  une idée de mini-jeu, ou de reprendre un jeu commencé. Pas pour changer un jeu qui existe, ni
-  pour un nouveau mode, ni pour habiller le jeu pour une fête (skill dressing-for-events).
+  endroits à brancher (menu, scores, tableau de bord, images et fêtes, son, question lue par la
+  voix, textes, pages du site, hors ligne, tests), version, puis vidéo de la fiche et appli
+  Android. À utiliser quand le propriétaire demande « un nouveau jeu d'arcade », « ajoute un
+  jeu », « un huitième jeu », une idée de mini-jeu, ou de reprendre un jeu commencé. Pas pour
+  changer un jeu qui existe, ni pour un nouveau mode, ni pour habiller le jeu pour une fête
+  (skill dressing-for-events).
 ---
 
 # Ajouter un jeu d'Arcade
@@ -23,8 +24,11 @@ exemples portent les vrais noms de MultiTurbo (`multiturbo`, `arcade_turbo_title
   puis chaque image dessinée par Codex et chaque son payant, coût annoncé.
 - **Une partie compte à son premier geste** (`noteArcadePlay`) : un jeu lancé puis laissé ne
   répond jamais à la place de l'enfant.
-- **Rien de nouveau n'est dit à voix haute** (`.claude/rules/phrases-parlees.md`), et
-  **l'identifiant du jeu ne change plus** une fois en ligne : les profils le gardent.
+- **La voix lit la question du jeu, sans que le propriétaire ait à le demander** : un jeu qui
+  pose un calcul l'écrit par `writeArcadeQuestion` (`js/arcade-question.js`) et la voix le lit,
+  dit court (« 7 fois 5 ? »). C'est une étape de la procédure (2, 6, 7 et 9), jamais une option.
+- **Aucune autre phrase nouvelle n'est dite à voix haute** (`.claude/rules/phrases-parlees.md`),
+  et **l'identifiant du jeu ne change plus** une fois en ligne : les profils le gardent.
 - **Chaque commit se propose** (skill `helping-with-commits`) ; ceux de `.claude/` et de
   `CLAUDE.md` à part, avec l'accord du propriétaire.
 
@@ -32,12 +36,12 @@ exemples portent les vrais noms de MultiTurbo (`multiturbo`, `arcade_turbo_title
 
 ```
 - [ ] 1. Proposition et maquette validées par le propriétaire
-- [ ] 2. Règles, dessin et partie : trois modules et leurs tests
+- [ ] 2. Règles, dessin et partie : trois modules et leurs tests ; la question lue par la voix
 - [ ] 3. Images (logo, images du jeu, versions de fête) et son
 - [ ] 4. Points à brancher, thème par thème
 - [ ] 5. Textes fr, en, es, pages hors du jeu, README
 - [ ] 6. Tests qui énumèrent les jeux, pannes injectées
-- [ ] 7. Chrome : 390 px, toucher, clavier, encoche, fête
+- [ ] 7. Chrome : 390 px, toucher, clavier, encoche, fête, question lue à chaque calcul
 - [ ] 8. Version, liste hors ligne, batterie, commits, PR, analyseurs
 - [ ] 9. Après la mise en ligne : prod, vidéo, captures, appli
 ```
@@ -61,6 +65,15 @@ plateau dessiné où l'on choisit une réponse hérite d'`ArcadeBoardGame`
 (tailles, pointeurs), `js/core/random.js`, `js/difficulty.js` (rythme par niveau). Le plateau
 publie son état sur le canevas (`data-turbo-gates`) pour les tests de bout en bout. Ces modules
 et leurs tests s'écrivent **avant** les registres : le menu exige le logo (voir les pièges).
+
+**La voix** : la question du bandeau s'écrit toujours par `writeArcadeQuestion`
+(`js/arcade-question.js` ; `ArcadeBoardGame` le fait déjà), jamais par un `textContent` direct.
+Chaque question nouvelle est alors annoncée (`ARCADE_QUESTION_EVENT`) et lue par
+`js/arcade-voice.js`, sans une ligne de plus dans le jeu. Un jeu sans question (MultiMemory)
+n'écrit rien et la voix se tait. Les calculs doivent sortir de `js/arcade-answers.js` : chacun
+a alors son clip enregistré. Un jeu qui pose d'autres calculs (autres nombres, autre forme de
+question) demande de nouveaux clips, payants : coût annoncé et accord du propriétaire avant,
+skill `generating-voice-clips`, et le test du corpus ci-dessous à étendre.
 
 ### 3. Images et son
 
@@ -125,6 +138,12 @@ puis les traductions (`npm run i18n:readme` ; tests `tests-esm/scripts/readme-*.
 - **Du jeu**, dans `tests-esm/` : `multiturbo-engine.esm.test.mjs`,
   `multiturbo-renderer.esm.test.mjs`, `arcade-multiturbo.esm.test.mjs` et
   `arcade-multiturbo-launch.esm.test.mjs` (bancs `helpers/board-game-*.mjs`).
+- **De la voix** : dans les tests de la partie, une question nouvelle émet
+  `ARCADE_QUESTION_EVENT` avec le texte du bandeau (comme `arcade-question.esm.test.mjs` et
+  `arcade-voice.esm.test.mjs`) ; le voir échouer en écrivant la question sans
+  `writeArcadeQuestion`. `tests-esm/voice/arcade-in-corpus.esm.test.mjs` énumère les calculs
+  qu'un jeu peut poser et exige leur phrase dans le corpus des trois langues : l'étendre si le
+  jeu en pose d'autres.
 - **Qui énumèrent ou comptent les jeux**, toujours dans `tests-esm/` : `board-games-registries`,
   `arcade-menu`, `arcade-menu-images`, `arcade-retry`, `arcade-timer-end`, `arcade-touch-device`,
   `infobar`, `lazy-loader`, `arcade-sprites`, `season-images`, `scripts/arcade-variants`,
@@ -143,6 +162,11 @@ console sans erreur, rien qui déborde. Simuler une encoche (`Emulation.setSafeA
 comme `tests-esm/e2e/phone-screen.test.mjs`) et une fête (`?saison=christmas`). Faire une partie
 par opération, puis regarder le menu, le tableau de bord et `modes.html`.
 
+**La voix se mesure, elle ne se suppose pas** : dans la partie jouée, relever pour chaque
+question l'adresse du clip demandé (`/voice/<langue>/<version>/<clé>.mp3`, clé =
+`voiceKey` de la forme courte) et son code de réponse, dans les trois langues ; aucun repli sur
+la voix de l'appareil. Voix coupée ou son coupé : rien n'est dit.
+
 ### 8. Version, batterie, PR
 
 Monter ensemble `APP_VERSION` (`js/cache-updater.js`) et `VERSION` (`sw.js`), puis lancer
@@ -153,15 +177,21 @@ Suivent la branche `feat/…`, les commits proposés, la PR et les analyseurs lu
 ### 9. Après la mise en ligne
 
 - **Prod** (`.claude/rules/deploiement.md`) : version de `sw.js`, une image neuve en 256 et en
-  512, le son, une partie à 390 px, notes Sonar de `main`. Un PNG ajouté change la clé du cache
+  512, le son, une partie à 390 px où chaque question a son clip (réponse 200), notes Sonar de
+  `main`. Un PNG ajouté change la clé du cache
   d'images de la CI (`scripts/generated-images-key.sh`) : ce déploiement les refait toutes.
 - **Vidéo de la fiche** : skill `filming-store-video`, « Quand un jeu ou un écran change »
   (`sonde-jeu.mjs`, `arcade.mjs`, `SCENES` et `GAMES` de `filmer.mjs`, `PLAN` de `monter.mjs`).
 - **Appli Android** (dépôt voisin `../leapmultix-android`, skill `publishing-on-google-play`) :
   une version, les textes de la fiche qui disent le nombre de jeux, et les captures de la fiche
-  (skill `capturing-store-screenshots`).
+  (skill `capturing-store-screenshots`). L'appli d'essai s'écoute sur le téléphone avant
+  l'envoi : la question est lue dans le nouveau jeu.
 
 ## Pièges rencontrés (MultiTurbo, 29 et 30/11/2026)
+
+- **La voix oubliée** : jusqu'à la v117, aucun jeu d'Arcade ne lisait sa question, et
+  MultiTurbo est sorti (v116) sans elle : le propriétaire a dû la demander. D'où la règle et
+  les étapes « voix » ci-dessus, pour qu'il n'ait plus à le faire.
 
 - **Liste périmée** : celle du commit du sixième jeu oubliait les bancs de `tests-esm/helpers/`,
   `tests-esm/e2e/phone-screen.test.mjs` et le skill de la vidéo. D'où la recherche de l'étape 4.
