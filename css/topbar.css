@@ -807,6 +807,12 @@
   border-radius: var(--radius-sm);
 }
 
+/* Contraste élevé : la teinte ne se voit plus, un cadre la remplace (en plus de la coche) */
+body.high-contrast .language-option[aria-current='true'] {
+  outline: 2px solid var(--color-action-ink);
+  outline-offset: -2px;
+}
+
 .language-option[aria-current='true'] .language-option-native {
   color: var(--color-action-ink);
 }
