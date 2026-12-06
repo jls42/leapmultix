@@ -706,7 +706,7 @@ npm run serve
 
 Site-ul oferit de autor furnizează voci sintetizate și înregistrate:
 
-- în franceză, **Lucie**, creată cu ElevenLabs (modelul Eleven v3);
+- în franceză, **Lucie**, creată cu ElevenLabs (modelul Eleven v4);
 - în engleza britanică și spaniola din Spania, **Sulafat**, creată cu Google Cloud Text-to-Speech (vocea Chirp 3 HD);
 - la alegerea jucătorului, **Sulafat** în franceză, pentru păstrarea aceleiași voci în toate cele trei limbi;
 - tot la alegerea jucătorului, **Marie** în franceză și **Jane** în engleză, create cu Mistral AI (Voxtral TTS).
@@ -717,7 +717,7 @@ Clipurile se află într-un depozit privat și într-un bucket S3 dedicat, furni
 
 Fluxul este automatizat prin scripturi în `scripts/voice/` și rulează pe calculatorul proprietarului, niciodată în CI-ul public. Cheile furnizorilor (ElevenLabs pentru Lucie, Google Cloud Text-to-Speech pentru Sulafat, Mistral pentru Marie și Jane) rămân într-un fișier `.env` din afara depozitului, transmis prin `node --env-file`: nicio cheie nu ajunge în git. Skill-ul Claude Code [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) descrie procedura pas cu pas (praguri, aprobări, reluări); detaliile se află în [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Estimarea** frazelor rămase și a caracterelor care trebuie plătite (Eleven v3: aproximativ 0,53 credite per caracter; Chirp 3 HD: 30 $ pentru un milion de caractere, primul milion din fiecare lună fiind gratuit; Voxtral TTS: 16 $ pentru un milion).
+1. **Estimarea** frazelor rămase și a caracterelor care trebuie plătite (Eleven v4: aproximativ 0,44 credite per caracter; Chirp 3 HD: 30 $ pentru un milion de caractere, primul milion din fiecare lună fiind gratuit; Voxtral TTS: 16 $ pentru un milion).
 2. **Generarea**. Relansarea aceleiași comenzi continuă cu elementele lipsă. Când creditele sunt epuizate, scriptul se oprește corect (codul 3), fără a lăsa un fișier scris doar parțial. `--max-total-chars` limitează cheltuiala cumulată pentru versiune: fiecare răspuns plătit este înregistrat imediat după primire într-un registru care supraviețuiește unei opriri bruște. Pentru Google și Mistral, care nu oferă un sold ce poate fi consultat, aceasta este singura protecție.
 3. **Verificarea**: fiecare frază are propriul clip și fiecare fișier MP3 este valid. Apoi Whisper transcrie local fiecare clip, iar verificarea semnalează numerele înțelese greșit și duratele neobișnuite. `voice:review` execută succesiv Whisper, această verificare și pagina de ascultare printr-o singură comandă.
 4. **Ascultarea** pe pagina de ascultare (`voice:listen`) a clipurilor semnalate și a unui eșantion de forme feminine („o dată 7”), pe care Whisper nu le distinge. Fiecare clip are o casetă „de refăcut”, care îl adaugă în lista clipurilor respinse.

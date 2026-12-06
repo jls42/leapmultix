@@ -1,0 +1,94 @@
+{
+  "id": "fr-liaison-v4",
+  "lang": "fr",
+  "name": "Liaison de « moins un »",
+  "title": "Quelle liaison pour « moins un » ?",
+  "intro": "Lucie en v4 dit des phrases avec « moins 1 », écrites de quatre façons pour la synthèse. La phrase affichée dans le jeu ne change pas : seule l'écriture envoyée à la voix change. Les quatre phrases qui comptent : « 50 moins 1 ? », « 6 moins 1 ? », « Combien font 15 moins 1 ? » et « 5 moins 1 égale 4 ». D'après la mesure des phonèmes, la liaison est là dans A pour « 6 moins 1 ? » et « Combien font 15 moins 1 ? », et partout dans D. À écouter : la liaison naturelle de A, quand elle y est, sonne-t-elle mieux que le « z'un » de D ?",
+  "question": "Quelle liaison préférez-vous ?",
+  "none": "Aucune ne va",
+  "note": "Le choix servira pour les 227 phrases du français qui contiennent « moins 1 ».",
+  "size": 4,
+  "include": ["50 moins 1 ?", "6 moins 1 ?", "Combien font 15 moins 1 ?", "5 moins 1 égale 4"],
+  "voices": [
+    {
+      "slug": "chiffre",
+      "name": "A · « moins 1 »",
+      "note": "écrit en chiffres, sans rien changer",
+      "saidOverrides": {
+        "50 moins 1 ?": "50 moins 1 ?",
+        "6 moins 1 ?": "6 moins 1 ?",
+        "Combien font 15 moins 1 ?": "Combien font 15 moins 1 ?",
+        "5 moins 1 égale 4": "5 moins 1 égale 4"
+      },
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      }
+    },
+    {
+      "slug": "un",
+      "name": "B · « moins un »",
+      "note": "le 1 écrit en lettres",
+      "saidOverrides": {
+        "50 moins 1 ?": "50 moins un ?",
+        "6 moins 1 ?": "6 moins un ?",
+        "Combien font 15 moins 1 ?": "Combien font 15 moins un ?",
+        "5 moins 1 égale 4": "5 moins un égale 4"
+      },
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      }
+    },
+    {
+      "slug": "lettres",
+      "name": "C · tout en lettres",
+      "note": "« Cinquante moins un ? »",
+      "saidOverrides": {
+        "50 moins 1 ?": "Cinquante moins un ?",
+        "6 moins 1 ?": "Six moins un ?",
+        "Combien font 15 moins 1 ?": "Combien font quinze moins un ?",
+        "5 moins 1 égale 4": "Cinq moins un égale quatre"
+      },
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      }
+    },
+    {
+      "slug": "zun",
+      "name": "D · « moins z'un »",
+      "note": "l'écriture d'aujourd'hui",
+      "saidOverrides": {
+        "50 moins 1 ?": "50 moins z'un ?",
+        "6 moins 1 ?": "6 moins z'un ?",
+        "Combien font 15 moins 1 ?": "Combien font 15 moins z'un ?",
+        "5 moins 1 égale 4": "5 moins z'un égale 4"
+      },
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      }
+    }
+  ]
+}

@@ -706,7 +706,7 @@ npm run serve
 
 Witryna udostępniana przez autora oferuje nagrane głosy syntetyczne:
 
-- po francusku **Lucie**, utworzoną za pomocą ElevenLabs (model Eleven v3);
+- po francusku **Lucie**, utworzoną za pomocą ElevenLabs (model Eleven v4);
 - w brytyjskiej odmianie angielskiego i europejskiej odmianie hiszpańskiego **Sulafat**, utworzoną za pomocą Google Cloud Text-to-Speech (głos Chirp 3 HD);
 - według wyboru gracza **Sulafat** po francusku, aby zachować ten sam głos we wszystkich trzech językach;
 - również według wyboru gracza **Marie** po francusku i **Jane** po angielsku, utworzone za pomocą Mistral AI (Voxtral TTS).
@@ -717,7 +717,7 @@ Klipy znajdują się w prywatnym repozytorium oraz w dedykowanym buckecie S3, ud
 
 Pipeline jest oskryptowany w `scripts/voice/` i uruchamiany na komputerze właściciela, nigdy w publicznym CI. Klucze dostawców (ElevenLabs dla Lucie, Google Cloud Text-to-Speech dla Sulafat, Mistral dla Marie i Jane) pozostają w pliku `.env` poza repozytorium, przekazywanym przez `node --env-file`: żaden klucz nie trafia do git. Skill Claude Code [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) prowadzi krok po kroku przez procedurę (bramki, potwierdzenia, wznawianie); szczegóły znajdują się w [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Oszacuj** liczbę pozostałych zdań i liczbę płatnych znaków (Eleven v3: około 0,53 kredytu za znak; Chirp 3 HD: 30 USD za milion znaków, przy czym pierwszy milion w każdym miesiącu jest bezpłatny; Voxtral TTS: 16 USD za milion).
+1. **Oszacuj** liczbę pozostałych zdań i liczbę płatnych znaków (Eleven v4: około 0,44 kredytu za znak; Chirp 3 HD: 30 USD za milion znaków, przy czym pierwszy milion w każdym miesiącu jest bezpłatny; Voxtral TTS: 16 USD za milion).
 2. **Wygeneruj**. Ponowne uruchomienie tego samego polecenia uzupełnia brakujące elementy. Po wyczerpaniu kredytów skrypt zatrzymuje się prawidłowo (kod 3), nie pozostawiając częściowo zapisanego pliku. `--max-total-chars` ogranicza łączne wydatki danej wersji: każda opłacona odpowiedź jest zapisywana w rejestrze natychmiast po odebraniu, a rejestr przetrwa nagłe zatrzymanie. W przypadku Google i Mistral, które nie udostępniają możliwego do odczytania salda, jest to jedyne zabezpieczenie.
 3. **Sprawdź**: każde zdanie ma swój klip, a każdy plik MP3 jest prawidłowy. Następnie Whisper transkrybuje lokalnie każdy klip, a kontrola zgłasza błędnie rozpoznane liczby i nietypowe czasy trwania. `voice:review` uruchamia kolejno Whisper, tę kontrolę i stronę odsłuchu za pomocą jednego polecenia.
 4. **Odsłuchaj** na stronie odsłuchu (`voice:listen`) zgłoszone klipy oraz próbkę form żeńskich („jeden razy 7”), których Whisper nie rozróżnia. Każdy klip ma pole wyboru „do ponownego nagrania”, które dodaje go do listy odrzuconych klipów.

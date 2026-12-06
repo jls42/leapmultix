@@ -711,7 +711,7 @@ npm run serve
 
 The site provided by the author serves recorded synthetic voices:
 
-- in French, **Lucie**, created with ElevenLabs (Eleven v3 model);
+- in French, **Lucie**, created with ElevenLabs (Eleven v4 model);
 - in British English and Spanish from Spain, **Sulafat**, created with Google Cloud Text-to-Speech (Chirp 3 HD voice);
 - at the player's option, **Sulafat** in French, to keep the same voice across all three languages;
 - also at the player's option, **Marie** in French and **Jane** in English, created with Mistral AI (Voxtral TTS).
@@ -722,7 +722,7 @@ The clips are stored in a private repository and a dedicated S3 bucket, served b
 
 The pipeline is scripted in `scripts/voice/` and runs on the owner's machine, never in public CI. The provider keys (ElevenLabs for Lucie, Google Cloud Text-to-Speech for Sulafat, Mistral for Marie and Jane) remain in a `.env` file outside the repository, passed through `node --env-file`: no key enters git. The Claude Code skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) walks through the procedure step by step (gates, approvals, resumptions); details are available in [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Estimate** the remaining phrases and billable characters (Eleven v3: approximately 0.53 credits per character; Chirp 3 HD: $30 per million characters, with the first million each month free; Voxtral TTS: $16 per million).
+1. **Estimate** the remaining phrases and billable characters (Eleven v4: approximately 0.44 credits per character; Chirp 3 HD: $30 per million characters, with the first million each month free; Voxtral TTS: $16 per million).
 2. **Generate**. Running the same command again resumes what remains. When credits run out, the script stops cleanly (code 3) without leaving a partially written file. `--max-total-chars` caps the version's cumulative spending: each paid response is recorded in a ledger as soon as it is received, and the ledger survives an abrupt shutdown. With Google and Mistral, which provide no readable balance, this is the only safeguard.
 3. **Verify**: every phrase has its clip and every MP3 is valid. Whisper then transcribes each clip locally, and the check flags misheard numbers and abnormal durations. `voice:review` runs Whisper, this check, and the listening page in a single command.
 4. **Listen** on the listening page (`voice:listen`) to flagged clips and a sample of feminine forms (“one times 7”), which Whisper cannot distinguish. Each clip has a “redo” checkbox that adds it to the list of rejected clips.

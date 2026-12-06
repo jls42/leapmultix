@@ -676,7 +676,7 @@ npm run serve
 
 作者が提供するサイトでは、録音済みの合成音声を配信しています：
 
-- フランス語では、ElevenLabs（Eleven v3 モデル）で作成された **Lucie**
+- フランス語では、ElevenLabs（Eleven v4 モデル）で作成された **Lucie**
 - イギリス英語とスペインのスペイン語では、Google Cloud Text-to-Speech（Chirp 3 HD 音声）で作成された **Sulafat**
 - プレイヤーの選択により、3言語で同じ音声を使い続けるためのフランス語版 **Sulafat**
 - 同じくプレイヤーの選択により、Mistral AI（Voxtral TTS）で作成されたフランス語版 **Marie** と英語版 **Jane**
@@ -687,7 +687,7 @@ npm run serve
 
 パイプラインは `scripts/voice/` にスクリプト化されており、所有者の端末上で実行されます。公開 CI では決して実行されません。プロバイダーのキー（Lucie 用の ElevenLabs、Sulafat 用の Google Cloud Text-to-Speech、Marie と Jane 用の Mistral）は、リポジトリ外の `.env` ファイルに保存し、`node --env-file` で渡します。キーが git に入ることはありません。Claude Code skill の [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) が手順（ゲート、確認、再開）を段階的に案内し、詳細は [`docs/voix-enregistree.md`](docs/voix-enregistree.md) に記載されています。
 
-1. **見積もる**：残りのフレーズ数と課金対象の文字数を見積もります（Eleven v3：1文字あたり約0.53クレジット、Chirp 3 HD：100万文字あたり30ドル、毎月最初の100万文字は無料、Voxtral TTS：100万文字あたり16ドル）。
+1. **見積もる**：残りのフレーズ数と課金対象の文字数を見積もります（Eleven v4：1文字あたり約0.44クレジット、Chirp 3 HD：100万文字あたり30ドル、毎月最初の100万文字は無料、Voxtral TTS：100万文字あたり16ドル）。
 2. **生成する**：同じコマンドを再実行すると、不足分から再開されます。クレジットを使い切ると、スクリプトは書きかけのファイルを残さず正常に停止します（コード3）。`--max-total-chars` はバージョンごとの累積支出に上限を設定します。課金された各レスポンスは受信直後に台帳へ記録されるため、突然停止しても記録は残ります。残高を読み取る方法がない Google と Mistral では、これが唯一の保護手段です。
 3. **検証する**：各フレーズにクリップがあり、各 MP3 が有効であることを確認します。続いて Whisper が各クリップをローカルで文字起こしし、検証処理が聞き間違えられた数字と異常な長さを報告します。`voice:review` は、Whisper、この検証、試聴ページを1つのコマンドで順に実行します。
 4. **試聴する**：試聴ページ（`voice:listen`）で、報告されたクリップと、Whisper では区別できない女性形（「une fois 7」）のサンプルを聴きます。各クリップには「再作成」チェックボックスがあり、選択すると除外クリップの一覧に追加されます。
