@@ -5,14 +5,14 @@
  * Date: 2025-10-05
  */
 
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
 
-const {
-  OTHER_LANGS: otherLangs,
-  REFERENCE: refLang,
-  TRANSLATIONS_DIR: translationsDir,
-} = require('./lib/languages.cjs');
+import {
+  OTHER_LANGS as otherLangs,
+  REFERENCE as refLang,
+  TRANSLATIONS_DIR as translationsDir,
+} from './lib/languages.cjs';
 
 // Ensure predictable alphabetical ordering regardless of runtime locale settings
 const alphabeticalCompare = (a, b) => a.localeCompare(b);
@@ -275,7 +275,12 @@ function main() {
 
   printFinalSummary(results);
 
-  const reportPath = path.join(__dirname, '..', 'docs', 'translations-comparison-report.json');
+  const reportPath = path.join(
+    import.meta.dirname,
+    '..',
+    'docs',
+    'translations-comparison-report.json'
+  );
   const reportContent = `${JSON.stringify(results, null, 2)}\n`;
   fs.writeFileSync(reportPath, reportContent, 'utf8');
   console.log(`\n📄 Rapport détaillé sauvegardé: ${reportPath}`);

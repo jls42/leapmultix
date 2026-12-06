@@ -601,7 +601,7 @@ npm run test:pwa-offline
 
 **`npm run i18n:compare`** - 翻訳ファイルを fr.json（基準）と比較する
 
-このスクリプト（`scripts/compare-translations.cjs`）は、すべての言語ファイルの同期を保証します：
+このスクリプト（`scripts/compare-translations.mjs`）は、すべての言語ファイルの同期を保証します：
 
 **機能：**
 

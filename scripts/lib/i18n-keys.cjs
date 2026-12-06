@@ -1,5 +1,5 @@
 /*
- Lecture partagée des clés i18n (i18n-verify.cjs, i18n-generate-unused.cjs) :
+ Lecture partagée des clés i18n (i18n-verify.mjs, i18n-generate-unused.cjs) :
  clés des fichiers de traduction, clés utilisées par le code, liste blanche.
 */
 const fs = require('node:fs');

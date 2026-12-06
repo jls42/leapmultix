@@ -630,7 +630,7 @@ De lijst met talen staat in `js/core/languages.js` (code, naam in het eigen schr
 
 **`npm run i18n:compare`** - Vertaalbestanden vergelijken met fr.json (referentie)
 
-Dit script (`scripts/compare-translations.cjs`) zorgt ervoor dat alle taalbestanden gesynchroniseerd blijven:
+Dit script (`scripts/compare-translations.mjs`) zorgt ervoor dat alle taalbestanden gesynchroniseerd blijven:
 
 **Functies:**
 

@@ -599,7 +599,7 @@ npm run test:pwa-offline
 
 **`npm run i18n:compare`** - 번역 파일을 fr.json(기준)과 비교
 
-이 스크립트(`scripts/compare-translations.cjs`)는 모든 언어 파일이 동기화되도록 보장합니다.
+이 스크립트(`scripts/compare-translations.mjs`)는 모든 언어 파일이 동기화되도록 보장합니다.
 
 **기능:**
 

@@ -3,16 +3,16 @@
 /**
  * Script de génération automatique du sitemap.xml
  * Génère le sitemap avec la date du jour et le support multilingue
- * Usage: node scripts/generate-sitemap.cjs
+ * Usage: node scripts/generate-sitemap.mjs
  */
 
-const fs = require('node:fs');
-const path = require('node:path');
-const { LANGS } = require('./lib/languages.cjs');
+import fs from 'node:fs';
+import path from 'node:path';
+import { LANGS } from './lib/languages.cjs';
 
 // Configuration
 const BASE_URL = 'https://leapmultix.jls42.org';
-const OUTPUT_PATH = path.join(__dirname, '..', 'sitemap.xml');
+const OUTPUT_PATH = path.join(import.meta.dirname, '..', 'sitemap.xml');
 
 // Pages à inclure dans le sitemap
 const pages = [

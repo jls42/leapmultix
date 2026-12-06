@@ -22,9 +22,9 @@
     "dead-code": "node scripts/improved-dead-code-check.js",
     "analyze:globals": "node scripts/analyze-globals.js",
     "assets:diff": "node scripts/assets-diff.cjs",
-    "i18n:verify": "node scripts/i18n-verify.cjs",
+    "i18n:verify": "node scripts/i18n-verify.mjs",
     "i18n:unused": "node scripts/i18n-generate-unused.cjs",
-    "i18n:compare": "node scripts/compare-translations.cjs",
+    "i18n:compare": "node scripts/compare-translations.mjs",
     "voice:corpus": "node scripts/voice/corpus.mjs",
     "voice:corpus:lock": "node scripts/voice/corpus.mjs --write-lock",
     "voice:generate": "node scripts/voice/generate.mjs",
@@ -51,7 +51,7 @@
     "assets:generate": "node scripts/generate-responsive-assets.cjs",
     "assets:backgrounds": "node scripts/convert-backgrounds.cjs",
     "plugin:sync": "node scripts/sync-plugin-assets.mjs",
-    "build:sitemap": "node scripts/generate-sitemap.cjs",
+    "build:sitemap": "node scripts/generate-sitemap.mjs",
     "i18n:readme": "bash scripts/regen-readme-translations.sh"
   },
   "keywords": [

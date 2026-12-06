@@ -6,14 +6,14 @@
  - Unused keys per language (static heuristic)
  - Summary counts; exit 0 by default (use --strict to exit 1 on issues)
 */
-const path = require('node:path');
-const { LANGS } = require('./lib/languages.cjs');
-const {
+import path from 'node:path';
+import { LANGS } from './lib/languages.cjs';
+import {
   loadTranslationKeys,
   collectUsedKeys,
   loadWhitelist,
   matchWhitelist,
-} = require('./lib/i18n-keys.cjs');
+} from './lib/i18n-keys.cjs';
 
 function main() {
   const root = process.cwd();

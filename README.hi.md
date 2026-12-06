@@ -610,7 +610,7 @@ Interface colors के लिए `oklch()` और contextual states के ल�
 
 **`npm run i18n:compare`** - अनुवाद files की fr.json (reference) से तुलना करें
 
-यह script (`scripts/compare-translations.cjs`) सभी language files का synchronization सुनिश्चित करती है:
+यह script (`scripts/compare-translations.mjs`) सभी language files का synchronization सुनिश्चित करती है:
 
 **विशेषताएँ:**
 

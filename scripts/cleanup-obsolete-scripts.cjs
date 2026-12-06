@@ -42,7 +42,7 @@ console.log(`\n✅ Scripts obsolètes supprimés: ${removedCount}`);
 // Conserver les scripts utiles
 console.log('\n📋 Scripts conservés (utiles):');
 const USEFUL_SCRIPTS = [
-  'scripts/i18n-verify.cjs',
+  'scripts/i18n-verify.mjs',
   'scripts/i18n-smart-cleanup.cjs',
   'scripts/real-cleanup.cjs',
   'scripts/analyze-assets-safe-v2.js',

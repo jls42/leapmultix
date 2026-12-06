@@ -612,7 +612,7 @@ npm run test:pwa-offline
 
 **`npm run i18n:compare`** - 将翻译文件与 fr.json（基准）进行比较
 
-该脚本（`scripts/compare-translations.cjs`）确保所有语言文件保持同步：
+该脚本（`scripts/compare-translations.mjs`）确保所有语言文件保持同步：
 
 **功能：**
 

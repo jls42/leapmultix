@@ -631,7 +631,7 @@ npm run test:pwa-offline
 
 **`npm run i18n:compare`** - مقارنة ملفات الترجمة مع fr.json (المرجع)
 
-يضمن هذا السكربت (`scripts/compare-translations.cjs`) مزامنة جميع ملفات اللغات:
+يضمن هذا السكربت (`scripts/compare-translations.mjs`) مزامنة جميع ملفات اللغات:
 
 **الميزات:**
 

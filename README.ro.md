@@ -631,7 +631,7 @@ Lista limbilor se află în `js/core/languages.js` (cod, nume în propria scrier
 
 **`npm run i18n:compare`** - Compararea fișierelor de traducere cu fr.json (referință)
 
-Acest script (`scripts/compare-translations.cjs`) asigură sincronizarea tuturor fișierelor de limbă:
+Acest script (`scripts/compare-translations.mjs`) asigură sincronizarea tuturor fișierelor de limbă:
 
 **Funcționalități:**
 

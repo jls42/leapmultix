@@ -631,7 +631,7 @@ Listan över språk finns i `js/core/languages.js` (kod, namn i språkets egen s
 
 **`npm run i18n:compare`** – Jämför översättningsfilerna med fr.json (referens)
 
-Detta skript (`scripts/compare-translations.cjs`) ser till att alla språkfiler är synkroniserade:
+Detta skript (`scripts/compare-translations.mjs`) ser till att alla språkfiler är synkroniserade:
 
 **Funktioner:**
 
