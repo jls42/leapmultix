@@ -3,8 +3,8 @@ name: generating-voice-clips
 description: >-
   Génère, contrôle et publie les clips de la voix enregistrée de LeapMultix : Lucie
   (ElevenLabs), Marie (Mistral) et Sulafat (Google Cloud Text-to-Speech, Chirp 3 HD) en
-  français, Sulafat et Jane (Mistral) en anglais, Sulafat en espagnol, rangés dans le dépôt privé
-  leapmultix-voices et servis par CloudFront sur /voice/. À utiliser pour estimer le coût,
+  français, Sulafat et Jane (Mistral) en anglais, Sulafat en espagnol et en portugais, rangés
+  dans le dépôt privé leapmultix-voices et servis par CloudFront sur /voice/. À utiliser pour estimer le coût,
   générer ou compléter les clips d'une langue ou d'une autre voix au choix du joueur (menu
   « Voix », alternatives.json, --version), reprendre une génération interrompue ou à court de
   crédits, régénérer après un changement de phrase parlée (verrou du corpus en échec),
@@ -24,9 +24,13 @@ racine du dépôt du jeu. Détails, codes de sortie et dépannage : [reference.m
 
 | Langue | Voix (version)           | Fournisseur                                            | Clé                  | Coût                                                             | Solde lisible             |
 | ------ | ------------------------ | ------------------------------------------------------ | -------------------- | ---------------------------------------------------------------- | ------------------------- |
-| fr     | Lucie (`lucie-v3-3`)     | ElevenLabs, Eleven v3                                  | `ELEVENLABS_API_KEY` | environ 0,53 crédit par caractère (en-tête `character-cost`)     | oui : `--reserve` protège |
+| fr     | Lucie (`lucie-v4-1`)     | ElevenLabs, Eleven v4                                  | `ELEVENLABS_API_KEY` | environ 0,44 crédit par caractère (en-tête `character-cost`)     | oui : `--reserve` protège |
 | en     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `en-GB-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | 30 $ le million de caractères, le premier million du mois offert | non                       |
 | es     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `es-ES-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
+| pt     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `pt-BR-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
+
+Lucie est passée d'Eleven v3 (`lucie-v3-3`, 0,53 crédit par caractère) à Eleven v4 le
+6/12/2026 : nouvelle version, toute la langue régénérée.
 
 `scripts/voice/voices.json` fixe, par langue, le fournisseur, la voix et la version.
 `generate.mjs` lit la clé du fournisseur de la voix.
@@ -35,7 +39,7 @@ Mistral (Voxtral TTS, `MISTRAL_API_KEY`, 16 $ le million de caractères) reste b
 (`jane-v1-1`), la voix anglaise jusqu'au passage à Sulafat, est une **autre voix** de
 l'anglais, au choix du joueur ; Marie (`marie-v1-2`, « Marie - Curious ») est une autre voix du
 français. Sulafat en français (`sulafat-v1-3`, `fr-FR-Chirp3-HD-Sulafat`) en est une autre, pour
-garder la même voix dans les trois langues.
+garder la même voix d'une langue à l'autre.
 
 **Autres voix** : `scripts/voice/alternatives.json` déclare, par langue, les voix proposées en
 plus de la voix par défaut (mêmes champs que `voices.json`). Le jeu les montre dans le menu
@@ -75,7 +79,7 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
     impose une nouvelle `version` dans `scripts/voice/voices.json`, donc toute la langue à
     régénérer.
   - Écouter et refaire **avant** de publier.
-- **Toute phrase dite vient des traductions** (fr, en, es). Changer une phrase, c'est
+- **Toute phrase dite vient des traductions** (les langues de `voices.json`). Changer une phrase, c'est
   changer le corpus (`npm run voice:corpus:lock`), donc générer ses clips **pour chaque voix
   de la langue** : la voix par défaut et chacune de ses autres voix (`--version`). Une voix
   sans le clip d'une phrase la lit avec la voix de l'appareil.
@@ -101,7 +105,7 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
 2. **Estimation** : `npm run voice:generate -- --lang <l> --dry-run`. La commande rend les
    phrases restantes, leurs caractères (`toDoChars`) et ce qui a déjà été payé pour la
    version (`billedChars`).
-   - **ElevenLabs** : environ 0,53 crédit par caractère (mesuré).
+   - **ElevenLabs** : environ 0,44 crédit par caractère en Eleven v4 (mesuré ; 0,53 en v3).
      `node --env-file=<.env> scripts/voice/generate.mjs --lang fr --limit 0` vérifie, sans
      frais, la clé, la voix et les crédits restants.
    - **Google** : 30 $ le million de caractères, le premier million de chaque mois offert.
@@ -151,6 +155,21 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
      entendu « estrés », « cuánto es » entendu « cuántos », et les intitulés courts (« Suma,
      Fácil ») longs seulement en proportion, à cause des silences fixes. Les refaire ne change
      rien : les laisser à l'écoute du propriétaire.
+
+   - **Liaisons et fins de mots du français : Whisper ne les voit pas.** La liaison de « moins
+     un », « six » et « dix » devant plus, moins, divisé : une voix peut les rater avec 0 clip
+     signalé. Les mesurer en phonèmes sur les phrases concernées, avant l'écoute du
+     propriétaire. Une prise sans liaison se refait (`--redo`), mais la voix n'en redonne pas
+     toujours une autre : compter les tours et s'arrêter au plafond accordé.
+     - Eleven v3 (Lucie) : liaison présente dans 195 des 227 phrases « moins 1 ».
+     - Eleven v4 (Lucie) : 27 % au premier tour, puis 12 % par refait ; 105 sur 227 après 4
+       tours (6/12/2026).
+     - Écrire « moins z'un » force la liaison, mais s'entend comme un « zun » détaché (écoute du
+       6/12/2026).
+   - **Eleven v4** n'a que deux réglages, `stability` et `similarity_boost` ; une écriture
+     phonétique `"/…/"` fait dire « slash » par `/v1/text-to-speech`.
+   - **Aperçu après un changement de texte dit** : `--dry-run` affiche `toDo: 0` et compte les
+     clips dans `stale` et `adopted` ; la vraie commande les refait.
 
    - `npm run voice:check -- --lang <l> --probe` vérifie que chaque MP3 est valide et
      inchangé (ffprobe, plus lent).
@@ -205,9 +224,9 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
        mot absent du corpus est refusé. Whisper n'entend pas ce genre de défaut : le vérifier
        sur un échantillon des phrases qui contiennent le mot.
 
-     Lucie (Eleven v3) lit mal un nombre de trois ou quatre chiffres en tête de phrase, près
-     d'une fois sur deux (« 345 » entendu « Très 45 » ou « 445 », 29/10/2026), et refaire
-     redonne la même erreur. Lui donner le nombre en lettres dès le premier signalement
+     Lucie en Eleven v3 lisait mal un nombre de trois ou quatre chiffres en tête de phrase, près
+     d'une fois sur deux (« 345 » entendu « Très 45 » ou « 445 », 29/10/2026 ; non remesuré en
+     v4, où ces nombres gardent leur écriture en lettres), et refaire redonnait la même erreur. Lui donner le nombre en lettres dès le premier signalement
      (`saidOverrides`), plutôt que de payer d'autres tours de refaits.
 
 6. **Sauvegarde** : proposer au propriétaire le commit du dépôt privé (`clips/`,
