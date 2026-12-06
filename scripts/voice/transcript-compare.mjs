@@ -5,6 +5,7 @@
 // pas « un » de « une » : les formes féminines s'écoutent (voir docs/voix-enregistree.md).
 
 import { numberWords as hindiNumberWords } from './said/hi-numbers.mjs';
+import { splitKorean } from './said/ko-read.mjs';
 
 const WORDS = {
   fr: {
@@ -438,6 +439,19 @@ WORDS.hi = {
   split: splitHindiOperator,
 };
 
+// Coréen : chaque mot est découpé en nombres et en syllabes (said/ko-read.mjs), le nombre en
+// lettres relu d'un seul tenant : aucune table de mots à additionner ici
+WORDS.ko = {
+  units: {},
+  hundreds: [],
+  thousands: [],
+  joiners: [],
+  split: splitKorean,
+  // Un mot de calcul entendu pour un autre (« 더하기 » pour « 곱하기 ») ne change que deux
+  // syllabes : la ressemblance ne le voit pas, la suite des mots de calcul si
+  operators: ['곱하기', '더하기', '빼기', '나누기'],
+};
+
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
 function tokens(text, lang) {
   const fold = FOLDS.get(lang);
@@ -545,6 +559,20 @@ export function normalizeForComparison(text, lang) {
 }
 
 const numbersOf = words => words.filter(word => /^\d+$/.test(word)).map(Number);
+
+/**
+ * Mots de calcul d'une phrase, dans l'ordre, pour les langues qui les déclarent (operators).
+ * Les espaces ne comptent pas : Whisper écrit aussi « 곱 하기 ».
+ * @param {string} text
+ * @param {string} lang
+ * @returns {string[]}
+ */
+function operatorsOf(text, lang) {
+  const operators = WORDS[lang]?.operators;
+  if (!operators) return [];
+  const glued = String(text).replaceAll(/\s+/g, '');
+  return [...glued.matchAll(new RegExp(operators.join('|'), 'g'))].map(match => match[0]);
+}
 
 function editDistance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -676,6 +704,31 @@ WHISPER_SPELLINGS.hi = [
   [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
 ];
 
+/** Unités sino-coréennes : syllabe → valeur (« 일 » : 1 … « 구 » : 9) */
+const KOREAN_UNITS = new Map([...'일이삼사오육칠팔구'].map((syllable, i) => [syllable, i + 1]));
+
+// Coréen, relevé sur les clips de Sulafat : Whisper écrit la dizaine en chiffres et l'unité en
+// lettres quand une particule suit (« 10일과 » pour « 십일과 », 11 ; « 10이와 » pour 12), une
+// lettre latine pour un nombre d'une syllabe dit seul (« E » pour « 이 », « O » pour « 오 »),
+// « 백이 » ou « 배기 » pour « 빼기 » (seule la tension de la consonne les sépare), et les signes à
+// la place des mots
+WHISPER_SPELLINGS.ko = [
+  [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
+  [
+    /(?<!\d)(\d*[1-9]0)([일이삼사오육칠팔구])(?=[와과](?![가-힣]))/g,
+    (_match, tens, unit) => String(Number(tens) + KOREAN_UNITS.get(unit)),
+  ],
+  [/(?<![\p{L}\p{N}])E(?![\p{L}\p{N}])/gu, '2'],
+  [/(?<![\p{L}\p{N}])O(?![\p{L}\p{N}])/gu, '5'],
+  [/(\d)\s*-\s*100이(?![가-힣])/g, '$1 빼기'],
+  [/(\d)\s*(?:백이|배기)(?![가-힣])/g, '$1 빼기'],
+  [/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 곱하기 '],
+  [/(\d)\s*\+\s*(?=\d)/g, '$1 더하기 '],
+  [/(\d)\s*[-−]\s*(?=\d)/g, '$1 빼기 '],
+  [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 나누기 '],
+  [/(\d)\s*=\s*(?=\d)/g, '$1 답은 '],
+];
+
 /** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
 const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');
 
@@ -694,11 +747,14 @@ function respelled(heard, lang) {
  * @param {string} expected - Phrase de speak() (ou texte dit)
  * @param {string} heard - Transcription
  * @param {string} lang
- * @returns {{numbersMatch: boolean, similarity: number, extraWords: number, flagged: boolean, expectedNumbers: number[], heardNumbers: number[]}}
+ * @returns {{numbersMatch: boolean, operatorsMatch: boolean, similarity: number, extraWords: number, flagged: boolean, expectedNumbers: number[], heardNumbers: number[]}}
  */
 export function compareTranscript(expected, heard, lang) {
+  const read = respelled(heard, lang);
   const a = normalizeForComparison(expected, lang);
-  const b = normalizeForComparison(respelled(heard, lang), lang);
+  const b = normalizeForComparison(read, lang);
+  const operatorsMatch =
+    operatorsOf(expected, lang).join(' ') === operatorsOf(read, lang).join(' ');
   const expectedNumbers = numbersOf(a);
   const heardNumbers = numbersOf(b);
   // Même son : mêmes centaines, et des deux derniers chiffres que la langue confond à l'oreille
@@ -723,9 +779,10 @@ export function compareTranscript(expected, heard, lang) {
     : similarity < MIN_SIMILARITY;
   return {
     numbersMatch,
+    operatorsMatch,
     similarity: Math.round(similarity * 1000) / 1000,
     extraWords,
-    flagged: !numbersMatch || doubtful,
+    flagged: !numbersMatch || !operatorsMatch || doubtful,
     expectedNumbers,
     heardNumbers,
   };

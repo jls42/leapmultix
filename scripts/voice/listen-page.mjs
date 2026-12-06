@@ -150,6 +150,13 @@ export function saidSample(manifest, lang, size, { voice, only, skip = new Set()
   return [...first, ...second, ...evenlySpaced(groups.get('Échantillon'), rest)];
 }
 
+/** Ce que Whisper reproche à un clip : ses nombres, son mot de calcul, sinon le reste de la phrase */
+function whisperReason(flag) {
+  if (!flag.numbersMatch) return 'Nombres entendus différents';
+  if (flag.operatorsMatch === false) return 'Mot de calcul entendu différent';
+  return 'Phrase éloignée';
+}
+
 /**
  * Clips de la page d'écoute : signalés (Whisper, puis durée), à écouter, puis échantillon
  * pour la forme. only (empreintes d'un lot) limite les deux ; la durée se juge au débit de
@@ -174,13 +181,7 @@ export function listenItems({
   };
   const whisper = transcriptReport(transcripts, manifest, lang)
     .flagged.filter(flag => inBatch(flag.key))
-    .map(flag =>
-      card(
-        flag.key,
-        flag.numbersMatch ? 'Phrase éloignée' : 'Nombres entendus différents',
-        `similarité ${decimal(flag.similarity, 2)}`
-      )
-    );
+    .map(flag => card(flag.key, whisperReason(flag), `similarité ${decimal(flag.similarity, 2)}`));
   const seen = new Set(whisper.map(item => item.key));
   const durations = durationOutliers(Object.entries(manifest.clips))
     .filter(outlier => !seen.has(outlier.key) && inBatch(outlier.key))

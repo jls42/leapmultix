@@ -36,6 +36,7 @@ const WHOLE_LANGUAGE = new Map([
   ['pt', 'Tout le portugais'],
   ['ar', "Tout l'arabe"],
   ['hi', 'Tout le hindi'],
+  ['ko', 'Tout le coréen'],
 ]);
 
 /** Réponse « aucune voix » du choix principal */

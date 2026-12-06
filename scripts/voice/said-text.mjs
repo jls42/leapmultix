@@ -16,9 +16,11 @@
 //
 // L'arabe a sa règle à lui (said/ar.mjs) : le genre et le cas de chaque nombre dépendent de
 // toute la phrase, et non du seul mot qui suit. Le hindi aussi (said/hi.mjs), pour l'inverse :
-// ses nombres ne s'accordent avec rien, mais chacun de 1 à 99 a son mot.
+// ses nombres ne s'accordent avec rien, mais chacun de 1 à 99 a son mot. Le coréen de même
+// (said/ko.mjs) : deux séries de nombres, choisies par le compteur qui suit.
 import { hasCountedNumber, said as arabicSaid } from './said/ar.mjs';
 import { said as hindiSaid } from './said/hi.mjs';
+import { said as koreanSaid } from './said/ko.mjs';
 
 /**
  * Textes dits imposés, par langue : phrase exacte de speak() → texte envoyé à la synthèse.
@@ -374,6 +376,7 @@ const RULES = {
 const SENTENCE_RULES = new Map([
   ['ar', { said: arabicSaid, agrees: hasCountedNumber }],
   ['hi', { said: hindiSaid, agrees: () => false }],
+  ['ko', { said: koreanSaid, agrees: () => false }],
 ]);
 
 /** Un nombre en chiffres, isolé (ni collé à une lettre, ni à un autre chiffre) */

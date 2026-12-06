@@ -41,7 +41,7 @@ export const LANGUAGES = Object.freeze(
     { code: 'hi', name: 'हिन्दी', dir: 'ltr', speech: 'hi-IN', recorded: true },
     { code: 'ar', name: 'العربية', dir: 'rtl', speech: 'ar-SA', recorded: true },
     { code: 'ja', name: '日本語', dir: 'ltr', speech: 'ja-JP' },
-    { code: 'ko', name: '한국어', dir: 'ltr', speech: 'ko-KR' },
+    { code: 'ko', name: '한국어', dir: 'ltr', speech: 'ko-KR', recorded: true },
     { code: 'zh', name: '中文', dir: 'ltr', speech: 'zh-CN' },
   ].map(Object.freeze)
 );

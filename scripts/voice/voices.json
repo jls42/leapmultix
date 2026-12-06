@@ -198,5 +198,23 @@
       "45 ناقص 32؟": "خمسة وأربعون ناقِص اثنين وثلاثين؟",
       "4 زائد 3 يساوي 6": "أربعة زائِدْ، ثلاثة يساوي ستة"
     }
+  },
+  "ko": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "ko-KR-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "ko-KR",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
   }
 }
