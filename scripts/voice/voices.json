@@ -139,6 +139,14 @@
       "silenceDb": -50,
       "leadSeconds": 0.15,
       "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "18 menos 17 é igual a 3": "Dezoito menos dezessete é igual a três.",
+      "3 menos 2 é igual a 0": "Três menos dois é igual a zero.",
+      "10 mais 10?": "Dez mais dez?",
+      "9 vezes 3 é igual a 28": "Nove vezes três é igual a vinte e oito.",
+      "6 mais 6?": "Seis mais seis?",
+      "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
     }
   }
 }
