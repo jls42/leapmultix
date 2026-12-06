@@ -294,9 +294,12 @@ export async function home(page, url) {
   await wait(500);
 }
 
-/** Le bouton de langue est visible en paysage large ; sinon il est dans le menu. */
+/**
+ * La touche « Langue » est visible en paysage large ; sinon elle est dans le menu. Elle ouvre
+ * l'écran « Langue », où la langue se choisit ; l'écran se referme seul.
+ */
 export async function setLanguage(page, lang) {
-  const button = `.slide.active-slide .lang-btn[data-lang="${lang}"]`;
+  const button = '.slide.active-slide .language-btn';
   const direct = await page.evaluate(
     sel => [...document.querySelectorAll(sel)].some(el => el.offsetParent !== null),
     button
@@ -306,6 +309,8 @@ export async function setLanguage(page, lang) {
     await wait(350);
   }
   await clickNow(page, button);
+  await wait(450);
+  await clickNow(page, `.language-screen .language-option[data-lang="${lang}"]`);
   await wait(900);
   await page.evaluate(() => {
     document.querySelector('.slide.active-slide .burger-menu-btn[aria-expanded="true"]')?.click();
