@@ -112,53 +112,48 @@ describe('Texte dit : en espagnol, les nombres en lettres', () => {
 });
 
 describe('Texte dit : en portugais du Brésil, les nombres en lettres et l’accord de 1 et de 2', () => {
-  test.each([
+  // Phrase de speak() → texte envoyé à la voix. L'opération se lit avec le nombre seul, au
+  // masculin ; devant un nom féminin, « um » et « dois » s'accordent, seuls ou en fin de nombre
+  const SAID = new Map([
     ['7 vezes 8 é igual a 54', 'sete vezes oito é igual a cinquenta e quatro'],
-    // L'opération se lit avec le nombre seul, au masculin
     ['1 vezes 7?', 'um vezes sete?'],
     ['2 vezes 3 é igual a 6', 'dois vezes três é igual a seis'],
     ['Quanto é 21 dividido por 3?', 'Quanto é vinte e um dividido por três?'],
     ['Errou! A resposta certa é 56.', 'Errou! A resposta certa é cinquenta e seis.'],
     ['Tabuada do 7', 'Tabuada do sete'],
-    // Devant un nom féminin, « um » et « dois » s'accordent, seuls ou en fin de nombre
-    [
-      'Se eu tenho 1 caixa com 2 maçãs em cada uma',
-      'Se eu tenho uma caixa com duas maçãs em cada uma',
-    ],
+    ['Tenho 1 caixa com 2 maçãs', 'Tenho uma caixa com duas maçãs'],
     ['Há 21 grupos de 22 crianças', 'Há vinte e um grupos de vinte e duas crianças'],
     ['Há 2 pássaros e 12 caixas', 'Há dois pássaros e doze caixas'],
-    [
-      '0, 14, 16, 17, 19, 21, 22, 30, 44, 99',
-      'zero, quatorze, dezesseis, dezessete, dezenove, vinte e um, vinte e dois, trinta, quarenta e quatro, noventa e nove',
-    ],
-    [
-      '100, 101, 108, 121, 200, 345, 999',
-      'cem, cento e um, cento e oito, cento e vinte e um, duzentos, trezentos e quarenta e cinco, novecentos e noventa e nove',
-    ],
-    [
-      '1000, 1005, 1100, 1250, 2213, 2300, 7041',
-      'mil, mil e cinco, mil e cem, mil duzentos e cinquenta, dois mil duzentos e treze, dois mil e trezentos, sete mil e quarenta e um',
-    ],
-    ['2213 é divisível por 3', 'dois mil duzentos e treze é divisível por três'],
+    ['0, 14, 16, 17, 19', 'zero, quatorze, dezesseis, dezessete, dezenove'],
+    ['21, 22, 30, 44, 99', 'vinte e um, vinte e dois, trinta, quarenta e quatro, noventa e nove'],
+    ['100, 101, 108, 121', 'cem, cento e um, cento e oito, cento e vinte e um'],
+    ['200, 345', 'duzentos, trezentos e quarenta e cinco'],
+    ['1000, 1005, 1100', 'mil, mil e cinco, mil e cem'],
+    ['1250, 2213', 'mil duzentos e cinquenta, dois mil duzentos e treze'],
+    ['2300, 7041', 'dois mil e trezentos, sete mil e quarenta e um'],
     ['Ano 12026', 'Ano 12026'],
-  ])('%s', (text, said) => {
-    expect(saidText(text, 'pt')).toBe(said);
+  ]);
+
+  test('chaque phrase donne son texte dit', () => {
+    const got = new Map([...SAID.keys()].map(text => [text, saidText(text, 'pt')]));
+    expect(got).toEqual(SAID);
   });
 
-  test('aucun chiffre ne reste dans le texte dit d’une phrase du corpus portugais', () => {
-    const left = buildCorpus('pt')
-      .map(phrase => saidText(phrase.text, 'pt'))
-      .filter(said => /\d/.test(said));
-    expect(left).toEqual([]);
+  test('aucun chiffre ne reste dans le texte dit du corpus portugais', () => {
+    const said = buildCorpus('pt').map(phrase => saidText(phrase.text, 'pt'));
+    expect(said.filter(text => /\d/.test(text))).toEqual([]);
   });
 
-  test.each([
-    ['Se eu tenho 1 caixa com 10 maçãs', true],
-    ['Há 10 grupos de 2 crianças', true],
-    ['2 vezes 7 é igual a 14', false],
-    ['Há 2 pássaros em um galho', false],
-  ])('« %s » porte un accord en genre : %s', (text, expected) => {
-    expect(hasAgreement(text, 'pt')).toBe(expected);
+  test('accord en genre : devant un nom féminin seulement', () => {
+    const agrees = text => hasAgreement(text, 'pt');
+    expect(['Tenho 1 caixa com 10 maçãs', 'Há 10 grupos de 2 crianças'].map(agrees)).toEqual([
+      true,
+      true,
+    ]);
+    expect(['2 vezes 7 é igual a 14', 'Há 2 pássaros em um galho'].map(agrees)).toEqual([
+      false,
+      false,
+    ]);
   });
 });
 

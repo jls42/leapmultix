@@ -249,16 +249,19 @@ const PT_UNITS = [
   'dezoito',
   'dezenove',
 ];
-const PT_TENS = {
-  2: 'vinte',
-  3: 'trinta',
-  4: 'quarenta',
-  5: 'cinquenta',
-  6: 'sessenta',
-  7: 'setenta',
-  8: 'oitenta',
-  9: 'noventa',
-};
+/** Dizaines, rangées par leur chiffre (rien pour 0 et 1 : ces nombres ont leur mot) */
+const PT_TENS = [
+  '',
+  '',
+  'vinte',
+  'trinta',
+  'quarenta',
+  'cinquenta',
+  'sessenta',
+  'setenta',
+  'oitenta',
+  'noventa',
+];
 const PT_HUNDREDS = [
   '',
   'cento',
@@ -272,15 +275,18 @@ const PT_HUNDREDS = [
   'novecentos',
 ];
 /** « 1 » et « 2 » au féminin, devant un nom féminin (« uma caixa », « vinte e duas bolinhas ») */
-const PT_FEMININE = { 1: 'uma', 2: 'duas' };
+const PT_FEMININE = new Map([
+  [1, 'uma'],
+  [2, 'duas'],
+]);
 
 /** Portugais, nombre de 0 à 99 ; feminine : « um » et « dois » finals deviennent « uma », « duas » */
 function portugueseBelowHundred(n, feminine) {
-  const unitWord = unit => (feminine && PT_FEMININE[unit]) || PT_UNITS[unit];
+  const unitWord = unit => (feminine && PT_FEMININE.get(unit)) || PT_UNITS.at(unit);
   if (n < 3) return unitWord(n);
-  if (n < 20) return PT_UNITS[n];
+  if (n < 20) return PT_UNITS.at(n);
   const unit = n % 10;
-  const tens = PT_TENS[Math.floor(n / 10)];
+  const tens = PT_TENS.at(Math.floor(n / 10));
   return unit === 0 ? tens : `${tens} e ${unitWord(unit)}`;
 }
 
@@ -290,8 +296,8 @@ function portugueseBelowThousand(n, feminine) {
   const hundreds = Math.floor(n / 100);
   const rest = n % 100;
   if (hundreds === 0) return portugueseBelowHundred(rest, feminine);
-  if (rest === 0) return PT_HUNDREDS[hundreds];
-  return `${PT_HUNDREDS[hundreds]} e ${portugueseBelowHundred(rest, feminine)}`;
+  if (rest === 0) return PT_HUNDREDS.at(hundreds);
+  return `${PT_HUNDREDS.at(hundreds)} e ${portugueseBelowHundred(rest, feminine)}`;
 }
 
 /**
@@ -304,7 +310,7 @@ function portugueseNumber(n, feminine = false) {
   const thousands = Math.floor(n / 1000);
   const rest = n % 1000;
   if (thousands === 0) return portugueseBelowThousand(rest, feminine);
-  const head = thousands === 1 ? 'mil' : `${PT_UNITS[thousands]} mil`;
+  const head = thousands === 1 ? 'mil' : `${PT_UNITS.at(thousands)} mil`;
   if (rest === 0) return head;
   const joined = rest < 100 || rest % 100 === 0 ? ' e ' : ' ';
   return `${head}${joined}${portugueseBelowThousand(rest, feminine)}`;
