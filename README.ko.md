@@ -674,7 +674,7 @@ npm run serve
 
 저자가 제공하는 사이트에서는 녹음된 합성 음성을 사용합니다.
 
-- 프랑스어는 ElevenLabs(Eleven v3 모델)로 만든 **Lucie**를 사용합니다.
+- 프랑스어는 ElevenLabs(Eleven v4 모델)로 만든 **Lucie**를 사용합니다.
 - 영국 영어와 스페인 스페인어는 Google Cloud Text-to-Speech(Chirp 3 HD 음성)로 만든 **Sulafat**을 사용합니다.
 - 플레이어가 선택하면 세 언어에서 같은 음성을 유지할 수 있도록 프랑스어에도 **Sulafat**을 사용할 수 있습니다.
 - 플레이어가 선택할 수 있는 또 다른 음성으로는 Mistral AI(Voxtral TTS)로 만든 프랑스어 **Marie**와 영어 **Jane**이 있습니다.
@@ -685,7 +685,7 @@ clip은 비공개 저장소와 전용 S3 bucket에 저장되며 `/voice/*`의 Cl
 
 도구 모음은 `scripts/voice/`에 스크립트로 작성되어 있으며 공개 CI에서는 실행되지 않고 소유자의 컴퓨터에서만 실행됩니다. 공급업체 key(Lucie용 ElevenLabs, Sulafat용 Google Cloud Text-to-Speech, Marie 및 Jane용 Mistral)는 저장소 외부의 `.env` 파일에 보관되고 `node --env-file`를 통해 전달되므로 어떤 key도 git에 들어가지 않습니다. Claude Code skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md)은 절차를 단계별로 안내하며(게이트, 승인, 재개), 자세한 내용은 [`docs/voix-enregistree.md`](docs/voix-enregistree.md)에 있습니다.
 
-1. **추산**: 남은 문장 수와 비용이 부과될 문자 수를 계산합니다(Eleven v3: 문자당 약 0.53 credit, Chirp 3 HD: 문자 100만 개당 30 $, 매월 첫 100만 개는 무료, Voxtral TTS: 100만 개당 16 $).
+1. **추산**: 남은 문장 수와 비용이 부과될 문자 수를 계산합니다(Eleven v4: 문자당 약 0.44 credit, Chirp 3 HD: 문자 100만 개당 30 $, 매월 첫 100만 개는 무료, Voxtral TTS: 100만 개당 16 $).
 2. **생성**: 같은 명령을 다시 실행하면 누락된 부분부터 재개합니다. credit이 소진되면 스크립트는 파일을 반쯤 작성된 상태로 남기지 않고 정상적으로 중지됩니다(code 3). `--max-total-chars`은 해당 버전의 누적 지출 상한을 설정합니다. 비용이 발생한 각 응답은 수신 즉시 기록부에 기록되며, 갑작스러운 중단 후에도 유지됩니다. 확인 가능한 잔액을 제공하지 않는 Google과 Mistral에서는 이것이 유일한 보호 장치입니다.
 3. **검사**: 모든 문장에 clip이 있고 각 MP3가 유효한지 확인합니다. 그런 다음 Whisper가 각 clip을 로컬에서 transcribe하며, 검사 과정에서 잘못 인식된 숫자와 비정상적인 길이를 표시합니다. `voice:review`은 Whisper, 이 검사, 청취 페이지를 하나의 명령으로 연이어 실행합니다.
 4. **청취**: 청취 페이지(`voice:listen`)에서 표시된 clip과 Whisper가 구별하지 못하는 여성형 표현(「une fois 7」) 표본을 듣습니다. 각 clip에는 「다시 만들기」 확인란이 있으며, 선택하면 제외된 clip 목록에 추가됩니다.

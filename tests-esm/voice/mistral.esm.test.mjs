@@ -251,9 +251,10 @@ describe('Jane, voix Mistral publiée en anglais', () => {
     const renamed = { ...JANE, voiceName: 'Autre nom' };
     expect(voiceConfigHash(renamed)).toBe(voiceConfigHash(JANE));
     expect(synthesisHash(renamed)).toBe(synthesisHash(JANE));
-    // Empreintes des manifestes publiés (manifests/fr/lucie-v3-2.json, manifests/en/jane-v1-1.json) :
-    // ne doivent pas bouger, un clip publié n'est jamais réécrit
-    expect(voiceConfigHash(loadVoice('fr'))).toBe('819e47334ba57974');
+    // Empreintes des manifestes de la voix par défaut du français (manifests/fr/lucie-v4-1.json,
+    // Eleven v4, qui remplace lucie-v3-3 et son empreinte 819e47334ba57974) et de Jane
+    // (manifests/en/jane-v1-1.json) : ne doivent pas bouger, un clip publié n'est jamais réécrit
+    expect(voiceConfigHash(loadVoice('fr'))).toBe('aec3fa3f54be7214');
     expect(voiceConfigHash(JANE)).toBe('2f293cad167f16be');
   });
 });

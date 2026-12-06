@@ -685,7 +685,7 @@ npm run serve
 
 लेखक द्वारा प्रस्तुत site रिकॉर्ड की गई synthesized voices उपलब्ध कराती है:
 
-- फ़्रेंच में **Lucie**, ElevenLabs (Eleven v3 model) से बनाई गई;
+- फ़्रेंच में **Lucie**, ElevenLabs (Eleven v4 model) से बनाई गई;
 - ब्रिटिश अंग्रेज़ी और स्पेन की स्पेनिश में **Sulafat**, Google Cloud Text-to-Speech (Chirp 3 HD voice) से बनाई गई;
 - खिलाड़ी की पसंद पर, तीनों भाषाओं में एक ही आवाज़ बनाए रखने के लिए फ़्रेंच में **Sulafat**;
 - खिलाड़ी की पसंद पर फ़्रेंच में **Marie** और अंग्रेज़ी में **Jane**, Mistral AI (Voxtral TTS) से बनाई गईं।
@@ -696,7 +696,7 @@ Clips एक private repository और समर्पित S3 bucket में
 
 यह प्रक्रिया `scripts/voice/` में scripted है और मालिक के computer पर चलती है, public CI में कभी नहीं। Providers की keys (Lucie के लिए ElevenLabs, Sulafat के लिए Google Cloud Text-to-Speech, Marie और Jane के लिए Mistral) repository से बाहर `.env` file में रहती हैं, जिसे `node --env-file` के माध्यम से दिया जाता है: कोई key git में नहीं जाती। Claude Code skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) प्रक्रिया को चरण-दर-चरण पूरा करता है (द्वार, स्वीकृतियाँ, पुनः आरंभ); विवरण [`docs/voix-enregistree.md`](docs/voix-enregistree.md) में है।
 
-1. **अनुमान लगाएँ** कि कितने वाक्य शेष हैं और कितने characters के लिए भुगतान करना होगा (Eleven v3: लगभग 0.53 credit प्रति character; Chirp 3 HD: प्रति दस लाख characters 30 $, हर महीने पहला दस लाख निःशुल्क; Voxtral TTS: प्रति दस लाख 16 $)।
+1. **अनुमान लगाएँ** कि कितने वाक्य शेष हैं और कितने characters के लिए भुगतान करना होगा (Eleven v4: लगभग 0.44 credit प्रति character; Chirp 3 HD: प्रति दस लाख characters 30 $, हर महीने पहला दस लाख निःशुल्क; Voxtral TTS: प्रति दस लाख 16 $)।
 2. **बनाएँ**। वही command दोबारा चलाने पर शेष कार्य जारी रहता है। Credits समाप्त होने पर script किसी आधी लिखी file को छोड़े बिना व्यवस्थित ढंग से रुकती है (code 3)। `--max-total-chars` version का कुल खर्च सीमित करता है: भुगतान किया गया प्रत्येक response मिलते ही एक register में दर्ज किया जाता है, जो अचानक रुकने पर भी सुरक्षित रहता है। Google और Mistral के यहाँ, जहाँ कोई पठनीय balance नहीं मिलता, यही एकमात्र सुरक्षा है।
 3. **जाँचें**: प्रत्येक वाक्य का clip मौजूद हो और प्रत्येक MP3 मान्य हो। फिर Whisper प्रत्येक clip को स्थानीय रूप से transcribe करता है और जाँच गलत सुनी गई संख्याओं तथा असामान्य durations की सूचना देती है। `voice:review` एक command में Whisper, यह जाँच और सुनने वाला पृष्ठ क्रमशः चलाता है।
 4. **सुनने वाले पृष्ठ** (`voice:listen`) पर चिह्नित clips और स्त्रीलिंग रूपों (« एक गुणा 7 ») का एक sample सुनें, जिन्हें Whisper अलग नहीं पहचानता। प्रत्येक clip में « फिर से बनाएँ » checkbox होता है, जो उसे अस्वीकृत clips की सूची में जोड़ देता है।
