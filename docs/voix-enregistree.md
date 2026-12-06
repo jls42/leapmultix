@@ -17,6 +17,16 @@ place et ce qui vient ensuite.
     - Voix de bibliothèque `YxrwjAKoUKULGd0g8K9Y`, avec un préavis de retrait de 730 jours ;
       modèle Eleven v3.
     - Retenue après un banc d'écoute ; un essai sur la table de 7 a été validé sur téléphone.
+    - **Candidate : Lucie en Eleven v4** (`lucie-v4-1`, 6/12/2026), générée, **non publiée**.
+      Banc `fr-eleven-v4` (26 phrases, v3 face à v4 et v4 Turbo) : le propriétaire préfère la v4.
+      Eleven v4 n'a que la stabilité et la ressemblance pour réglages (ni style, ni vitesse) ;
+      Lucie y parle un peu plus lentement (0,078 s par caractère contre 0,068).
+    - Liaison de « moins un », mesurée en phonèmes sur les 227 phrases concernées : la v3
+      publiée la fait dans 195 d'entre elles (les 50 questions courtes, 125 des 127 « N moins 1
+      égale M », 20 des 50 « Combien font N moins 1 ? »). La v4, écrite en chiffres et après
+      quatre tours de prises, dans 105 (11, 68 et 26). Écrire « moins z'un » la force, mais
+      s'entend comme un « zun » détaché (banc `fr-liaison-v4`). L'écriture phonétique d'Eleven v4
+      (`"/…/"`) fait dire « slash » par l'API de synthèse.
   - **Anglais et espagnol : « Sulafat »**, Google Cloud Text-to-Speech, voix Chirp 3 HD
     (`en-GB-Chirp3-HD-Sulafat`, `es-ES-Chirp3-HD-Sulafat`), depuis le 26/09/2026.
     - Espagnol : Jane (ci-dessous), générée puis écartée à l'écoute pour son accent anglais.
