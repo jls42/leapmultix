@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v117'; // bump to trigger client update
+const VERSION = 'v118'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -212,6 +212,7 @@ const PRECACHE_CORE = [
   '/js/components/topBar.js',
   '/js/core/adventure-data.js',
   '/js/core/adventure-progress.js',
+  '/js/core/app-voice.js',
   '/js/core/audience-refusal.js',
   '/js/core/audio.js',
   '/js/core/avatar-shop.js',
@@ -312,6 +313,7 @@ const PRECACHE_CORE = [
   '/js/VideoManager.js',
   '/js/virtual-keyboard.js',
   '/js/voice-clips.js',
+  '/js/voice-download.js',
   '/js/webp-images.js',
   '/manifest.json',
   '/offline.html',
