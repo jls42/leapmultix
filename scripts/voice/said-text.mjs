@@ -15,8 +15,10 @@
 //   essai : la liste se relit, chaque entrée dit pourquoi.
 //
 // L'arabe a sa règle à lui (said/ar.mjs) : le genre et le cas de chaque nombre dépendent de
-// toute la phrase, et non du seul mot qui suit.
+// toute la phrase, et non du seul mot qui suit. Le hindi aussi (said/hi.mjs), pour l'inverse :
+// ses nombres ne s'accordent avec rien, mais chacun de 1 à 99 a son mot.
 import { hasCountedNumber, said as arabicSaid } from './said/ar.mjs';
+import { said as hindiSaid } from './said/hi.mjs';
 
 /**
  * Textes dits imposés, par langue : phrase exacte de speak() → texte envoyé à la synthèse.
@@ -369,7 +371,10 @@ const RULES = {
  * Langues dont la règle lit toute la phrase : said rend le texte dit, agrees dit si un nombre
  * s'accorde avec un nom (forme que Whisper n'écrit pas : le clip s'écoute)
  */
-const SENTENCE_RULES = new Map([['ar', { said: arabicSaid, agrees: hasCountedNumber }]]);
+const SENTENCE_RULES = new Map([
+  ['ar', { said: arabicSaid, agrees: hasCountedNumber }],
+  ['hi', { said: hindiSaid, agrees: () => false }],
+]);
 
 /** Un nombre en chiffres, isolé (ni collé à une lettre, ni à un autre chiffre) */
 const LONE_NUMBER = /(?<![\p{L}\p{N}])\d+(?![\p{L}\p{N}])/gu;

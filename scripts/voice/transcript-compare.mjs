@@ -4,6 +4,8 @@
 // même normalisation (minuscules, sans ponctuation, nombres en chiffres). Il ne distingue
 // pas « un » de « une » : les formes féminines s'écoutent (voir docs/voix-enregistree.md).
 
+import { numberWords as hindiNumberWords } from './said/hi-numbers.mjs';
+
 const WORDS = {
   fr: {
     units: {
@@ -199,8 +201,27 @@ function foldArabic(text) {
     .replaceAll(/و(?=\d)/g, 'و ');
 }
 
+/**
+ * Hindi : une seule écriture par mot. Le nukta tombe (« हज़ार », « हजार »), le chandrabindu se
+ * ramène à l'anusvara (« पाँच », « पांच »), et les chiffres devanagari deviennent ceux du jeu.
+ * Les signes voyelles restent : ce sont eux qui distinguent les mots.
+ * @param {string} text
+ * @returns {string}
+ */
+function foldHindi(text) {
+  return text
+    .normalize('NFD')
+    .replaceAll('़', '')
+    .replaceAll('ँ', 'ं')
+    .normalize('NFC')
+    .replaceAll(/[०-९]/g, digit => String(digit.codePointAt(0) - 0x966));
+}
+
 /** Écriture commune des mots d'une langue, appliquée aux deux côtés de la comparaison */
-const FOLDS = new Map([['ar', foldArabic]]);
+const FOLDS = new Map([
+  ['ar', foldArabic],
+  ['hi', foldHindi],
+]);
 
 /**
  * Nombres arabes, toutes formes confondues : genre, cas (« عشرون », « عشرين »), duel avec ou
@@ -268,13 +289,41 @@ WORDS.ar = {
   prefixes: ['وال', 'ال', 'و'],
 };
 
+/**
+ * Autres graphies courantes des nombres hindis que Whisper peut écrire : « छः » pour « छह », et
+ * celles de la bibliothèque ICU (« पन्द्रह », « चौवालीस », « तिरेपन », « तिरेसठ », « -नबे » de
+ * 91 à 99)
+ */
+const HINDI_VARIANTS = [
+  [6, 'छः'],
+  [15, 'पन्द्रह'],
+  [44, 'चौवालीस'],
+  [53, 'तिरेपन'],
+  [63, 'तिरेसठ'],
+  ...Array.from({ length: 9 }, (_, i) => [91 + i, hindiNumberWords(91 + i).replace(/नवे$/, 'नबे')]),
+];
+
+// Chaque nombre de 0 à 99 a son mot : la table vient du module qui les écrit pour la voix.
+// « सौ » et « हज़ार » multiplient ce qui précède (« एक सौ आठ », « दो हज़ार दो सौ तेरह »)
+WORDS.hi = {
+  units: Object.fromEntries([
+    ...Array.from({ length: 100 }, (_, n) => [foldHindi(hindiNumberWords(n)), n]),
+    ...HINDI_VARIANTS.map(([value, form]) => [foldHindi(form), value]),
+  ]),
+  hundreds: ['सौ'].map(foldHindi),
+  thousands: ['हज़ार'].map(foldHindi),
+  joiners: [],
+  // « 1000, 10 से विभाज्य है » : la virgule sépare deux nombres que rien d'autre ne sépare
+  clauses: /,\s+/,
+};
+
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
 function tokens(text, lang) {
   const fold = FOLDS.get(lang);
   return (fold ? fold(String(text)) : String(text))
     .normalize('NFC')
     .toLowerCase()
-    .split(/[^\p{L}\p{N}]+/u)
+    .split(/[^\p{L}\p{M}\p{N}]+/u)
     .filter(Boolean);
 }
 
@@ -320,13 +369,13 @@ function numberToken(token, words) {
 }
 
 /**
- * Phrase normalisée : minuscules, sans ponctuation, chaque nombre écrit en lettres
+ * Proposition normalisée : minuscules, sans ponctuation, chaque nombre écrit en lettres
  * remplacé par ses chiffres (« une fois sept » → « 1 fois 7 »).
  * @param {string} text
  * @param {string} lang
  * @returns {string[]} mots
  */
-export function normalizeForComparison(text, lang) {
+function normalizeClause(text, lang) {
   const words = WORDS[lang];
   const out = [];
   let value = null;
@@ -351,6 +400,21 @@ export function normalizeForComparison(text, lang) {
   }
   flush();
   return out;
+}
+
+/**
+ * Phrase normalisée, proposition par proposition quand la langue coupe ses nombres à la virgule
+ * (clauses) : deux nombres voisins ne s'additionnent alors pas (hindi : « एक हज़ार, दस »)
+ * @param {string} text
+ * @param {string} lang
+ * @returns {string[]} mots
+ */
+export function normalizeForComparison(text, lang) {
+  const clauses = WORDS[lang]?.clauses;
+  if (!clauses) return normalizeClause(text, lang);
+  return String(text)
+    .split(clauses)
+    .flatMap(clause => normalizeClause(clause, lang));
 }
 
 const numbersOf = words => words.filter(word => /^\d+$/.test(word)).map(Number);

@@ -141,6 +141,24 @@
       "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
     }
   },
+  "hi": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "hi-IN-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "hi-IN",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
+  },
   "ar": {
     "provider": "google",
     "voice": "sulafat",
