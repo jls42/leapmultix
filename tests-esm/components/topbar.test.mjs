@@ -3,6 +3,8 @@ import { setTranslations } from '../../js/i18n-store.js';
 import Storage from '../../js/core/storage.js';
 import { eventBus } from '../../js/core/eventBus.js';
 import fs from 'node:fs';
+import { GAME_LANGS } from '../helpers/languages.mjs';
+import { LANGUAGES } from '../../js/core/languages.js';
 
 const { TopBar } = await import('../../js/components/topBar.js');
 const { isVoiceEnabled, setVoiceEnabledResolver, setSpeechEngine, holdSpeechDecision } =
@@ -61,7 +63,9 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     const iconButtons = bar.querySelectorAll('.icon-btn');
     expect(iconButtons.length).toBeGreaterThanOrEqual(6);
     for (const btn of iconButtons) {
-      expect(btn.getAttribute('aria-label')).toBeTruthy();
+      // La touche « Langue » se nomme par son texte (« Langue Français »), les autres par
+      // leur aria-label
+      expect(btn.getAttribute('aria-label') ?? btn.textContent.trim()).toBeTruthy();
       expect(btn.getAttribute('type')).toBe('button');
       const svg = btn.querySelector(':scope > svg.icon');
       expect(svg).toBeTruthy();
@@ -122,26 +126,52 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(choice.querySelector('.dashboard-btn, .personalization-btn')).toBeNull();
   });
 
-  test('langues : boutons texte FR/EN/ES/PT, nom de la langue, une seule active', () => {
+  test('langue : une seule touche, qui nomme la langue en cours dans son écriture', () => {
     const bar = TopBar.buildTopBarElement('slide7');
-    const langs = [...bar.querySelectorAll('.lang-btn')];
-    expect(langs.map(b => b.textContent)).toEqual(['FR', 'EN', 'ES', 'PT']);
-    // Le nom accessible reste le texte visible (WCAG 2.5.3) ; le nom complet est l'infobulle
-    expect(langs.every(b => !b.hasAttribute('aria-label'))).toBe(true);
-    expect(langs.map(b => b.title)).toEqual(['Français', 'English', 'Español', 'Português']);
-    expect(langs.map(b => b.lang)).toEqual(['fr', 'en', 'es', 'pt']);
-    expect(langs.filter(b => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
-    expect(bar.querySelector('.language-selector').getAttribute('role')).toBe('group');
+    expect(bar.querySelectorAll('.lang-btn, .language-selector')).toHaveLength(0);
+    const buttons = bar.querySelectorAll('.top-bar-nav .language-btn');
+    expect(buttons).toHaveLength(1);
+    const [button] = buttons;
+    // Son nom accessible est son texte visible (WCAG 2.5.3) : « Langue », puis la langue
+    expect(button.hasAttribute('aria-label')).toBe(false);
+    expect(button.textContent).toBe('Langue Français');
+    expect(button.getAttribute('aria-haspopup')).toBe('dialog');
+    expect(button.querySelector('.icon-btn-label').dataset.translate).toBe(
+      'language_selector_label'
+    );
+    const value = button.querySelector('.language-btn-value');
+    expect(value.tagName).toBe('BDI');
+    expect(value.lang).toBe('fr');
 
     document.getElementById('slide7').appendChild(bar);
-    TopBar.updateLanguageButtons('en');
-    expect(langs.map(b => b.getAttribute('aria-pressed'))).toEqual([
-      'false',
-      'true',
-      'false',
-      'false',
-    ]);
-    expect(langs[1].classList.contains('active')).toBe(true);
+    for (const code of GAME_LANGS) {
+      TopBar.updateLanguageButtons(code);
+      expect(value.lang).toBe(code);
+      expect(value.textContent).toBe(LANGUAGES.find(language => language.code === code).name);
+    }
+  });
+
+  test('la touche « Langue » referme le menu et ouvre l’écran « Langue », qui lui rend le focus', () => {
+    document.getElementById('slide1').classList.add('active-slide');
+    TopBar.init();
+    const bar = document.querySelector('#slide1 .top-bar');
+    const button = bar.querySelector('.language-btn');
+    TopBar.setMenuOpen(bar, true);
+    button.focus();
+    button.click();
+    expect(bar.querySelector('.top-bar-nav').classList.contains('is-open')).toBe(false);
+    const screen = document.querySelector('.language-screen');
+    expect(screen.hidden).toBe(false);
+    expect(screen.querySelectorAll('.language-option')).toHaveLength(GAME_LANGS.length);
+    expect(screen.contains(document.activeElement)).toBe(true);
+
+    screen.querySelector('.language-screen-back').click();
+    expect(screen.hidden).toBe(true);
+    expect(document.activeElement).toBe(button);
+    // Un second clic rouvre le même écran, pas un deuxième
+    button.click();
+    expect(document.querySelectorAll('.language-screen')).toHaveLength(1);
+    screen.querySelector('.language-screen-back').click();
   });
 
   test('« Changer de joueur » : touche secondaire, icône et libellé traduisible', () => {
@@ -702,7 +732,7 @@ describe('TopBar : sans joueur choisi et touche Échap', () => {
     // d'origine, dans le menu ; le même clic, hors de la barre, referme ensuite le menu
     TopBar.attachOutsideClickWatcher();
     const bar = document.querySelector('#slide1 .top-bar');
-    const opener = bar.querySelector('.top-bar-nav .lang-btn');
+    const opener = bar.querySelector('.top-bar-nav .language-btn');
     const closeButton = document.createElement('button');
     closeButton.addEventListener('click', () => opener.focus());
     document.body.appendChild(closeButton);
@@ -784,16 +814,17 @@ describe('TopBar : mots sous les icônes', () => {
     document.body.innerHTML = '';
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])(
+  test.each(GAME_LANGS)(
     '%s : chaque mot affiché est contenu dans le nom accessible de son bouton (WCAG 2.5.3)',
     lang => {
       setTranslations(JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')));
       const bar = TopBar.buildTopBarElement('slide1');
+      // La touche « Langue » affiche la langue en cours et se nomme par son texte
       const pairs = [...bar.querySelectorAll('.icon-btn, .change-user-btn')].map(btn => [
-        btn.querySelector('.icon-btn-caption')?.textContent ?? '',
+        btn.querySelector('.icon-btn-caption, .language-btn-value')?.textContent ?? '',
         btn.getAttribute('aria-label') ??
           btn.querySelector('.change-user-label')?.textContent ??
-          '',
+          btn.textContent,
       ]);
       expect(pairs.length).toBeGreaterThanOrEqual(8);
       expect(pairs.filter(([caption]) => !caption)).toEqual([]);

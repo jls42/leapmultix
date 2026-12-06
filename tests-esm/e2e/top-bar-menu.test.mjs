@@ -9,8 +9,9 @@
 
 import { describe, expect, test } from '@jest/globals';
 import { chromeSession } from '../helpers/chrome-session.mjs';
-import { createUserAndSkipIntro } from '../helpers/game-session.mjs';
+import { chooseLanguage, createUserAndSkipIntro } from '../helpers/game-session.mjs';
 import { NO_SEASON } from '../../js/core/seasons.js';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const TABLET = { width: 768, height: 1024, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
@@ -308,7 +309,8 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
 
     // En espagnol, « Efectos: desactivados con el sonido » en prend trois : la touche grandit
     // avec son libellé (le menu défile alors, mais rien ne sort de sa touche)
-    await page.tap('#slide1 .top-bar-nav .lang-btn[data-lang="es"]');
+    await page.keyboard.press('Escape');
+    await chooseLanguage(page, 'es');
     await page.waitForFunction(() =>
       document
         .querySelector('#slide1 .effects-toggle')
@@ -324,10 +326,10 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
     await page.goto(`${chrome.server.url}?saison=${NO_SEASON}`, chrome.server.gotoOptions);
     await createUserAndSkipIntro(page);
     const rows = [];
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
-      await page.click(`#slide1 .lang-btn[data-lang="${lang}"]`);
+    for (const lang of GAME_LANGS) {
+      await chooseLanguage(page, lang);
       await page.waitForFunction(
-        expected => document.querySelector('#slide1 .lang-btn.active')?.dataset.lang === expected,
+        expected => document.querySelector('#slide1 .language-btn-value')?.lang === expected,
         {},
         lang
       );
@@ -355,6 +357,8 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
         );
       }
     }
-    expect(rows).toEqual(Array(16).fill({ oneRow: true, overflow: 0, sliderOk: true }));
+    expect(rows).toEqual(
+      Array(GAME_LANGS.length * 4).fill({ oneRow: true, overflow: 0, sliderOk: true })
+    );
   }, 90000);
 });

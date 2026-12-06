@@ -211,12 +211,48 @@ a {
   border: 0 !important; /* NOSONAR */
 }
 
+/* Côté « début de ligne » : rangée à gauche en lecture de droite à gauche, la zone ouvrirait
+   dix mille pixels de défilement horizontal (à gauche, un débordement se fait défiler) */
 [aria-live].sr-only {
   position: absolute;
-  left: -10000px;
+  inset-inline-start: -10000px;
   width: 1px;
   height: 1px;
   overflow: hidden;
+}
+
+/* === DE DROITE À GAUCHE (arabe) : un calcul reste écrit de gauche à droite ===
+   « plaintext » donne à chaque bloc le sens de son premier caractère fort : une phrase arabe
+   se lit de droite à gauche, et un calcul seul (« 10 × 10 = ? », des chiffres et des signes,
+   sans lettre) garde l'ordre de l'école, de gauche à droite. Les calculs cités dans une
+   phrase sont isolés par le jeu (isolateCalculations, js/core/languages.js).
+   Seulement les blocs : un élément en ligne (lien, span) isolé ne compterait plus dans le
+   sens de son paragraphe, qui s'alignerait alors à gauche. */
+:root[dir='rtl'] :is(h1, h2, h3, h4, p, li, div, button, td, th) {
+  unicode-bidi: plaintext;
+}
+
+/* L'alignement ne suit pas ce sens calculé : un bloc sans lettre (un calcul, ou un seul
+   bouton) reste rangé du côté de la page, à droite. « match-parent » garde l'alignement
+   hérité (un texte centré reste centré) ; spécificité nulle, toute règle d'un composant
+   l'emporte. */
+:where(:root[dir='rtl']) :where(h1, h2, h3, h4, p, li, div, button, td, th) {
+  /* Chrome ne connaît que la forme préfixée, Firefox et Safari la forme standard */
+  /* stylelint-disable-next-line declaration-property-value-no-unknown -- seule forme que Chrome applique */
+  text-align: -webkit-match-parent;
+  text-align: match-parent;
+}
+
+/* Les éléments en ligne qui ne portent qu'un calcul (tuiles de la Découverte, bandeau des jeux) */
+:root[dir='rtl'] :is(.equation, .equation-display, .visual-equation, .arcade-question) {
+  unicode-bidi: plaintext;
+}
+
+/* Une suite de nombres à flèches (« 9 → 18 → 27 », en Découverte et dans la correction) et un
+   calcul posé morceau par morceau sont des écritures de calcul : de gauche à droite dans toutes
+   les langues. Sans cela, la suite s'inversait et ses flèches pointaient à rebours. */
+:root[dir='rtl'] :is(.calc-line, .feedback-count-steps, .feedback-fact-equation) {
+  direction: ltr;
 }
 
 /* === FOCUS : toujours visible au clavier, jamais au clic ===

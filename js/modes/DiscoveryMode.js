@@ -42,6 +42,36 @@ import {
   toSpokenForm,
 } from '../ui-feedback.js';
 
+/**
+ * Nom d'une table (« Table de 7 »), le nombre attaché à son voisin par une espace insécable :
+ * il ne passe pas seul à la ligne, où que la langue le place dans la phrase
+ * @param {number} table
+ * @returns {string}
+ */
+function tableName(table) {
+  return unbreakableNumbers(getTranslation('table_of_n', { table }));
+}
+
+/**
+ * Phrase courte qui porte un nombre (« 12 objets à partager », « Groupe 2 »), le nombre
+ * attaché à ses voisins
+ * @param {string} key - Clé de traduction
+ * @param {number} n
+ * @returns {string}
+ */
+function countPhrase(key, n) {
+  return unbreakableNumbers(getTranslation(key, { n }));
+}
+
+/**
+ * Attache chaque nombre à ses voisins par une espace insécable
+ * @param {string} text
+ * @returns {string}
+ */
+function unbreakableNumbers(text) {
+  return text.replaceAll(/ (?=\d)|(?<=\d) /g, '\u00A0');
+}
+
 /** Niveaux des opérations +, −, ÷ (le × se choisit par table) */
 const LEVELS = ['easy', 'medium', 'hard'];
 
@@ -386,7 +416,7 @@ export class DiscoveryMode extends GameMode {
     return `
                     <button type="button" class="lab-item" data-table="${num}">
                         ${this._renderQuantityDots(num)}
-                        <span class="lab-name">${getTranslation('table_of')}\u00A0${num}</span>
+                        <span class="lab-name">${tableName(num)}</span>
                         ${this._renderExploredMark(num)}
                     </button>
     `;
@@ -901,7 +931,7 @@ export class DiscoveryMode extends GameMode {
         g => `
             <div class="share-group">
               <span class="share-items" aria-hidden="true">${dotsHTML(quotient)}</span>
-              <span class="share-label">${getTranslation('group')}\u00A0${g}</span>
+              <span class="share-label">${countPhrase('division_group_n', g)}</span>
             </div>`
       )
       .join('');
@@ -913,13 +943,13 @@ export class DiscoveryMode extends GameMode {
 
         <div class="division-demo">
           <div class="division-total">
-            <span class="total-label">${dividend}\u00A0${getTranslation('items_to_share')}</span>
+            <span class="total-label">${countPhrase('division_items_to_share', dividend)}</span>
             <span class="total-items" aria-hidden="true">${dotsHTML(dividend)}</span>
           </div>
 
           <div class="division-arrow">
             <span class="arrow-symbol" aria-hidden="true">↓</span>
-            <span class="arrow-label">${getTranslation('share_in')}\u00A0${divisor}\u00A0${getTranslation('groups')}</span>
+            <span class="arrow-label">${countPhrase('division_share_in_groups', divisor)}</span>
           </div>
 
           <div class="division-groups">
@@ -935,7 +965,7 @@ export class DiscoveryMode extends GameMode {
             <span class="eq-equals">=</span>
             <span class="eq-result">${quotient}</span>
           </span>
-          <span class="eq-explanation">(${quotient}\u00A0${getTranslation('per_group')})</span>
+          <span class="eq-explanation">(${countPhrase('division_per_group', quotient)})</span>
         </div>
       </div>
     `;
@@ -1234,7 +1264,7 @@ export class DiscoveryMode extends GameMode {
     if (this._stopped) return;
     this._showScreenTop();
 
-    speak(`${getTranslation('table_of')} ${table}`);
+    speak(getTranslation('table_of_n', { table }));
     console.log(`🧪 Exploration de la table ${table}`);
   }
 

@@ -212,7 +212,7 @@ export const TableSettingsModal = {
       });
       btn.dataset.table = i;
       btn.textContent = i;
-      btn.setAttribute('aria-label', `${getTranslation('table_label')} ${i}`);
+      btn.setAttribute('aria-label', getTranslation('table_label_n', { table: i }));
       btn.setAttribute('aria-pressed', 'false');
       // Entrée déclenche deux clics (gestionnaires globaux) : la bascule s'annulait
       btn.addEventListener(

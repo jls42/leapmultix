@@ -6,6 +6,7 @@
  */
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import { readFileSync } from 'node:fs';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const ensureAudience = jest.fn(() => true);
@@ -145,7 +146,7 @@ describe('Politique de confidentialité du site', () => {
       'audience_status_refused',
       'audience_status_unavailable',
     ];
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of GAME_LANGS) {
       const texts = new Map(Object.entries(JSON.parse(read(`assets/translations/${lang}.json`))));
       const missing = keys.filter(key => !texts.get(key));
       expect({ lang, missing }).toEqual({ lang, missing: [] });

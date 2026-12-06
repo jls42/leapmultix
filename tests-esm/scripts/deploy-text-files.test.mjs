@@ -12,6 +12,7 @@ import { execFileSync, spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const FAKE_AWS = path.resolve('tests-esm/scripts/fake-aws.cjs');
 
@@ -353,11 +354,8 @@ describe('deploy.sh : ce qui ne part jamais', () => {
       .split('\n')
       .filter(file => file && fs.existsSync(file));
     expect(published.filter(file => /\.(py|sh|cjs|mjs|md)$/.test(file))).toEqual([]);
-    expect(published.filter(file => file.startsWith('assets/translations/'))).toEqual([
-      'assets/translations/en.json',
-      'assets/translations/es.json',
-      'assets/translations/fr.json',
-      'assets/translations/pt.json',
-    ]);
+    expect(published.filter(file => file.startsWith('assets/translations/'))).toEqual(
+      GAME_LANGS.map(lang => `assets/translations/${lang}.json`).sort((x, y) => x.localeCompare(y))
+    );
   });
 });

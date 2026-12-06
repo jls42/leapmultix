@@ -25,8 +25,8 @@ describe('La langue du téléphone', () => {
     [['fr-FR', 'en-US'], 'fr'],
     [['en-GB'], 'en'],
     [['es-419', 'en-US'], 'es'],
-    [['de-DE', 'es-ES', 'fr-FR'], 'es'],
-    [['de-DE', 'it-IT'], 'en'],
+    [['tr-TR', 'es-ES', 'fr-FR'], 'es'],
+    [['tr-TR', 'vi-VN'], 'en'],
     [[], 'en'],
     [undefined, 'en'],
   ])('%j donne « %s »', (languages, expected) => {

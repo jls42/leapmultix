@@ -7,6 +7,7 @@ import { updateSpeechVoice as esmUpdateSpeechVoice } from './speech.js';
 import { translate as storeTranslate, loadIntoStore } from './i18n-store.js';
 const _warnedMissing = new Set();
 import { eventBus } from './core/eventBus.js';
+import { gameLanguage } from './core/languages.js';
 
 export function getTranslation(key, params = {}) {
   const v = storeTranslate(key, params);
@@ -69,11 +70,11 @@ export function applyStaticTranslations() {
 
 export function updateLanguageButtons() {
   try {
-    const lang = Storage.loadLanguage?.() || 'fr';
-    document.querySelectorAll('.lang-btn')?.forEach(btn => {
-      const isActive = btn.dataset.lang === lang;
-      btn.classList.toggle('active', isActive);
-      btn.setAttribute('aria-pressed', String(isActive));
+    // La touche « Langue » de chaque barre nomme la langue en cours, dans son écriture
+    const { code, name } = gameLanguage(Storage.loadLanguage?.());
+    document.querySelectorAll('.language-btn-value')?.forEach(value => {
+      value.lang = code;
+      value.textContent = name;
     });
   } catch {
     /* ignoré volontairement */
@@ -81,13 +82,17 @@ export function updateLanguageButtons() {
 }
 
 /**
- * Langue du document : <html lang> (prononciation des lecteurs d'écran, césure)
- * et titre de l'onglet, qui est aussi le nom de la page pour les lecteurs d'écran.
- * @param {string} langCode - 'fr', 'en' ou 'es'
+ * Langue du document : <html lang> (prononciation des lecteurs d'écran, césure), sens de
+ * lecture (<html dir>, de droite à gauche en arabe) et titre de l'onglet, qui est aussi le
+ * nom de la page pour les lecteurs d'écran.
+ * @param {string} langCode - Code d'une langue du jeu ('fr', 'ar'…)
  */
 export function applyDocumentLanguage(langCode) {
   try {
-    if (langCode) document.documentElement.lang = langCode;
+    if (langCode) {
+      document.documentElement.lang = langCode;
+      document.documentElement.dir = gameLanguage(langCode).dir;
+    }
     const title = getTranslation('document_title');
     if (typeof title === 'string' && title && !title.startsWith('[')) document.title = title;
   } catch {

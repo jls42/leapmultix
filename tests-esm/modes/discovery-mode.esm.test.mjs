@@ -10,7 +10,7 @@ import { describe, test, expect, beforeEach, jest } from '@jest/globals';
 // --- Traductions simulées : une clé absente renvoie « [clé] », comme le vrai i18n ---
 const dictionaries = {
   fr: {
-    table_of: 'Table de',
+    table_of_n: 'Table de {table}',
     difficulty_easy: 'Facile',
     difficulty_medium: 'Moyen',
     difficulty_hard: 'Difficile',
@@ -44,7 +44,7 @@ const dictionaries = {
     group: 'Groupe',
   },
   en: {
-    table_of: 'Table of',
+    table_of_n: 'Table of {table}',
     operation_subtraction: 'Subtraction',
     discovery_speech_multiplication: '{a} times {b} equals {result}',
     discovery_speech_division: '{a} divided by {b} equals {result}',

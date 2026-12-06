@@ -67,7 +67,7 @@ function mountGameScreen() {
   const home = Object.assign(document.createElement('button'), { className: 'home-btn' });
   const dashboard = document.createElement('button');
   dashboard.dataset.slide = '7';
-  const english = Object.assign(document.createElement('button'), { className: 'lang-btn' });
+  const english = Object.assign(document.createElement('button'), { className: 'language-btn' });
   bar.append(home, dashboard, english);
   for (const button of bar.children) button.addEventListener('click', navigate);
   const game = Object.assign(document.createElement('div'), { id: 'game' });

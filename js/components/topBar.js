@@ -8,7 +8,6 @@
  */
 import {
   getTranslation,
-  changeLanguage,
   applyStaticTranslations,
   isVoiceEnabled as _isVoiceEnabled,
   speak as _speak,
@@ -22,16 +21,10 @@ import UserManager from '../userManager.js';
 import { UserState } from '../core/userState.js';
 import { singleActivation } from '../ui-feedback.js';
 import { createIcon, setIcon } from './icons.js';
+import { gameLanguage } from '../core/languages.js';
+import { LanguageScreen, currentLanguage } from './languageScreen.js';
 
 const tableSettingsListeners = new WeakSet();
-
-/** Langues proposées : le nom est écrit dans sa propre langue (attribut lang). */
-const LANGUAGES = [
-  { code: 'fr', short: 'FR', name: 'Français' },
-  { code: 'en', short: 'EN', name: 'English' },
-  { code: 'es', short: 'ES', name: 'Español' },
-  { code: 'pt', short: 'PT', name: 'Português' },
-];
 
 /**
  * Libellés du son et de la voix : l'intitulé dit l'ÉTAT (« Son : coupé », « Voix : activée »).
@@ -107,14 +100,6 @@ function readVoiceEnabled() {
     return !!_isVoiceEnabled();
   } catch {
     return false;
-  }
-}
-
-function readLanguage() {
-  try {
-    return Storage.loadLanguage?.() || 'fr';
-  } catch {
-    return 'fr';
   }
 }
 
@@ -322,10 +307,17 @@ function applyEffectsState(button, enabled = readEffectsEnabled(), soundOn = isS
   applyFollowerState(button, EFFECTS_STATES, 'data-effects-on', enabled, soundOn);
 }
 
+/**
+ * La touche « Langue » montre la langue en cours, écrite dans sa propre écriture
+ * @param {Element} button - Touche « Langue » d'une barre
+ * @param {string} activeLang - Code de la langue du jeu
+ */
 function applyLanguageState(button, activeLang) {
-  const isActive = button.dataset.lang === activeLang;
-  button.classList.toggle('active', isActive);
-  button.setAttribute('aria-pressed', String(isActive));
+  const value = button.querySelector('.language-btn-value');
+  if (!value) return;
+  const { code, name } = gameLanguage(activeLang);
+  value.lang = code;
+  value.textContent = name;
 }
 
 /**
@@ -494,7 +486,7 @@ export const TopBar = {
     navContainer.id = navId;
     top.appendChild(navContainer);
 
-    navContainer.appendChild(this._buildLanguageSelector());
+    navContainer.appendChild(this._buildLanguageButton());
 
     // Tableau de bord et Personnalisation : écrans du joueur choisi
     this._appendPlayerScreens(navContainer, slideNumber, config.showCoinDisplay);
@@ -611,27 +603,35 @@ export const TopBar = {
     return coins;
   },
 
-  _buildLanguageSelector() {
-    const langWrap = document.createElement('div');
-    langWrap.className = 'language-selector';
-    langWrap.setAttribute('role', 'group');
-    langWrap.setAttribute('aria-label', tr('language_selector_label', 'Langue'));
-    langWrap.dataset.translateAriaLabel = 'language_selector_label';
-    const activeLang = readLanguage();
-    for (const { code, short, name } of LANGUAGES) {
-      const btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'lang-btn';
-      btn.dataset.lang = code;
-      btn.lang = code;
-      // Le nom accessible reste le texte visible (« FR ») : une commande vocale
-      // « clique sur FR » le trouve. Le nom complet de la langue est la description.
-      btn.title = name;
-      btn.textContent = short;
-      applyLanguageState(btn, activeLang);
-      langWrap.appendChild(btn);
+  /**
+   * Touche « Langue » : elle nomme la langue en cours et ouvre l'écran « Langue »
+   * (languageScreen.js). Son nom accessible est son texte : « Langue », puis la langue.
+   * Dans le menu du téléphone, c'est une ligne « Langue … Français › » ; sur grand écran,
+   * une icône avec le nom de la langue dessous.
+   * @returns {HTMLButtonElement}
+   */
+  _buildLanguageButton() {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'btn btn-sm btn-secondary icon-btn language-btn';
+    button.setAttribute('aria-haspopup', 'dialog');
+    const globe = createIcon('globe');
+    if (globe) button.appendChild(globe);
+    const label = document.createElement('span');
+    label.className = 'icon-btn-label';
+    label.dataset.translate = 'language_selector_label';
+    label.textContent = tr('language_selector_label', 'Langue');
+    const value = document.createElement('bdi');
+    value.className = 'language-btn-value';
+    // L'espace sépare les deux mots du nom accessible ; la mise en page ne l'affiche pas
+    button.append(label, ' ', value);
+    const chevron = createIcon('chevron-right');
+    if (chevron) {
+      chevron.classList.add('language-btn-chevron');
+      button.appendChild(chevron);
     }
-    return langWrap;
+    applyLanguageState(button, currentLanguage());
+    return button;
   },
 
   /**
@@ -783,12 +783,15 @@ export const TopBar = {
   },
 
   attachLanguageButtons() {
-    for (const btn of document.querySelectorAll('.lang-btn')) {
+    for (const btn of document.querySelectorAll('.language-btn')) {
+      if (btn.dataset.topBarListenerAttached) continue;
       btn.addEventListener('click', event => {
-        const lang = event.currentTarget?.dataset?.lang;
-        // changeLanguage ne rejette pas : un échec garde la langue en place et rend false
-        if (lang) void changeLanguage(lang);
+        const opener = event.currentTarget;
+        // Le menu du téléphone se referme : l'écran « Langue » prend toute la place
+        this.setMenuOpen(opener.closest('.top-bar'), false);
+        LanguageScreen.open(opener);
       });
+      btn.dataset.topBarListenerAttached = 'true';
     }
   },
 
@@ -1116,12 +1119,12 @@ export const TopBar = {
   },
 
   /**
-   * Mettre à jour l'état des boutons de langue
-   * @param {string} activeLang - Langue active ('fr', 'en', 'es')
+   * La touche « Langue » de chaque barre nomme la langue en cours
+   * @param {string} [activeLang] - Code de la langue du jeu ; lue dans le stockage si absente
    */
   updateLanguageButtons(activeLang) {
-    const lang = activeLang || readLanguage();
-    document.querySelectorAll('.lang-btn').forEach(btn => {
+    const lang = activeLang || currentLanguage();
+    document.querySelectorAll('.language-btn').forEach(btn => {
       applyLanguageState(btn, lang);
     });
   },

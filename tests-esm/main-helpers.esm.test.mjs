@@ -2,6 +2,7 @@
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { existsSync, readFileSync } from 'node:fs';
 import { AVATAR_IDS } from '../js/core/avatars.js';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const helpers = await import('../js/main-helpers.js');
 const { UserManager } = await import('../js/userManager.js');
@@ -208,7 +209,7 @@ describe('Avatars : chemins filtrés et sélecteur de la personnalisation', () =
     expect(shop?.hidden).toBe(true);
     expect(shop.querySelector('#avatar-shop-intro')).not.toBeNull();
     expect(shop.querySelector('.avatar-shop-list')).not.toBeNull();
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of GAME_LANGS) {
       const t = JSON.parse(
         readFileSync(new URL(`../assets/translations/${lang}.json`, import.meta.url), 'utf8')
       );

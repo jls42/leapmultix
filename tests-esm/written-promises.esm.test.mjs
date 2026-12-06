@@ -18,10 +18,12 @@ import {
   ADVENTURE_LEVELS_SUBTRACTION,
   ADVENTURE_LEVELS_DIVISION,
 } from '../js/core/adventure-data.js';
+import { GAME_LANGS } from './helpers/languages.mjs';
+import { UP_TO } from './helpers/language-patterns.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const texts = lang => new Map(Object.entries(JSON.parse(read(`assets/translations/${lang}.json`))));
-const LANGS = new Map(['fr', 'en', 'es', 'pt'].map(lang => [lang, texts(lang)]));
+const LANGS = new Map(GAME_LANGS.map(lang => [lang, texts(lang)]));
 const FR = LANGS.get('fr');
 // Espaces insécables et retours à la ligne ramenés à une espace simple
 const plain = text =>
@@ -30,25 +32,51 @@ const plain = text =>
     .replaceAll(/[\s\u00A0\u202F]+/g, ' ')
     .trim();
 
-const UP_TO = /(?:jusqu['’]à|up to|hasta|até)\s+(\d+)/i;
 const OPERATIONS = [
   ['addition', ADVENTURE_LEVELS_ADDITION, new Addition(), ({ a, b }) => a + b],
   ['soustraction', ADVENTURE_LEVELS_SUBTRACTION, new Subtraction(), ({ a }) => a],
   ['division', ADVENTURE_LEVELS_DIVISION, new Division(), ({ a }) => a],
 ];
 
+/**
+ * Le nombre qu'une description de niveau annonce (« jusqu'à 20 »), ou null
+ * @param {string} lang
+ * @param {string} descKey - Clé de la description du niveau
+ * @returns {number|null}
+ */
+function announcedMax(lang, descKey) {
+  const announced = UP_TO.get(lang).exec(LANGS.get(lang).get(descKey) ?? '');
+  return announced ? Number(announced[1]) : null;
+}
+
 describe('Aventure : « jusqu’à N » est le plus grand nombre du niveau', () => {
+  test('chaque langue du jeu a son mot pour « jusqu’à »', () => {
+    expect([...LANGS.keys()].filter(lang => !UP_TO.has(lang))).toEqual([]);
+  });
+
   test.each(OPERATIONS)('%s', (_name, levels, operation, largest) => {
     for (const level of levels) {
       const max = Math.max(...operation.enumerateOperands(level.difficulty).map(largest));
-      for (const [lang, strings] of LANGS) {
-        const announced = UP_TO.exec(strings.get(level.descKey) ?? '');
-        if (announced) {
-          expect([lang, level.descKey, Number(announced[1])]).toEqual([lang, level.descKey, max]);
+      for (const lang of LANGS.keys()) {
+        const announced = announcedMax(lang, level.descKey);
+        if (announced !== null) {
+          expect([lang, level.descKey, announced]).toEqual([lang, level.descKey, max]);
         }
       }
     }
   });
+
+  // Sans ce contrôle, une langue dont le mot manque ou a changé passerait le test ci-dessus
+  // sans que rien n'y soit vérifié
+  test.each([...LANGS.keys()])(
+    '%s : annonce un maximum aux mêmes niveaux que le français',
+    lang => {
+      const keys = OPERATIONS.flatMap(([, levels]) => levels.map(level => level.descKey));
+      const announcing = code => keys.filter(key => announcedMax(code, key) !== null);
+      expect(announcing('fr').length).toBeGreaterThan(0);
+      expect(announcing(lang)).toEqual(announcing('fr'));
+    }
+  );
 });
 
 /** Questions et réponses de la FAQ dans les données structurées d'index.html */

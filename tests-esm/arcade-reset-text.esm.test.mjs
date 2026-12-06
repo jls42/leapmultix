@@ -9,12 +9,13 @@
 import { describe, test, expect } from '@jest/globals';
 import fs from 'node:fs';
 import { formatMessage } from '../js/core/message-format.js';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const read = lang => JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8'));
 const lower = text => text.toLocaleLowerCase();
 const lastWord = text => text.split(/\s+/).at(-1);
 
-describe.each(['fr', 'en', 'es', 'pt'])('« Remettre à zéro » (%s)', lang => {
+describe.each(GAME_LANGS)('« Remettre à zéro » (%s)', lang => {
   const dict = read(lang);
   const title = formatMessage(dict.reset_scores_confirm, { game: 'MultiSnake' }, lang);
   const detail = formatMessage(dict.reset_scores_confirm_detail, {}, lang);

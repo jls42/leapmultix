@@ -1,5 +1,6 @@
 /* eslint-env jest, node */
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const {
   fetchTranslations,
@@ -28,13 +29,10 @@ describe('i18n-store : la langue ne compose jamais librement une adresse', () =>
     setCurrentLanguage('fr');
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])(
-    'la langue livrée « %s » est demandée telle quelle',
-    async lang => {
-      await fetchTranslations(lang);
-      expect(adressesDemandees[0]).toContain(`assets/translations/${lang}.json`);
-    }
-  );
+  test.each(GAME_LANGS)('la langue livrée « %s » est demandée telle quelle', async lang => {
+    await fetchTranslations(lang);
+    expect(adressesDemandees[0]).toContain(`assets/translations/${lang}.json`);
+  });
 
   test('une variante régionale retombe sur sa langue de base', async () => {
     await fetchTranslations('fr-CA');
@@ -45,7 +43,7 @@ describe('i18n-store : la langue ne compose jamais librement une adresse', () =>
     '../../../etc/passwd',
     '//exemple.invalide/x',
     'https://exemple.invalide/x',
-    'de',
+    'tr',
     '',
     null,
     undefined,
@@ -59,7 +57,7 @@ describe('i18n-store : la langue ne compose jamais librement une adresse', () =>
   });
 
   test('loadIntoStore enregistre la langue réellement chargée, pas celle demandée', async () => {
-    await loadIntoStore('de');
+    await loadIntoStore('tr');
     expect(getCurrentLanguage()).toBe('fr');
 
     await loadIntoStore('es-MX');
@@ -89,6 +87,17 @@ describe('i18n-store : une clé à variantes', () => {
   test('applique les paramètres à la variante tirée', () => {
     setTranslations({ salut: ['Salut {nom} !'] });
     expect(translate('salut', { nom: 'Zoé' })).toBe('Salut Zoé !');
+  });
+
+  test('de droite à gauche (arabe), un calcul cité garde son sens ; ailleurs, rien ne change', () => {
+    setTranslations({ astuce: 'من 3\u00a0×\u00a01 إلى 3\u00a0×\u00a010', table: 'جدول {n}' });
+    setCurrentLanguage('ar');
+    expect(translate('astuce')).toBe(
+      'من \u20663\u00a0×\u00a01\u2069 إلى \u20663\u00a0×\u00a010\u2069'
+    );
+    expect(translate('table', { n: 7 })).toBe('جدول 7');
+    setCurrentLanguage('fr');
+    expect(translate('astuce')).toBe('من 3\u00a0×\u00a01 إلى 3\u00a0×\u00a010');
   });
 });
 

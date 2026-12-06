@@ -62,7 +62,7 @@ const BASE_TRANSLATIONS = {
   adventure_level_failure: 'Tu as perdu toutes tes vies. Réessaie !',
   level_1_name: 'Table de 1',
   level_2_name: 'Table de 2',
-  table_label: 'Table',
+  table_label_n: 'Table {table}',
   level_locked_message: 'Niveau verrouillé : il te faut {requiredStars} étoiles.',
   incorrect: 'Raté !',
   feedback_incorrect: 'La bonne réponse est {correctAnswer}.',
@@ -672,7 +672,11 @@ describe('Aventure : carte des niveaux', () => {
   test('changement de langue : les noms de niveaux sont retraduits', async () => {
     const adventure = new AdventureMode();
     await adventure.start();
-    store.setTranslations({ ...BASE_TRANSLATIONS, level_1_name: 'Level 1', table_label: 'Times' });
+    store.setTranslations({
+      ...BASE_TRANSLATIONS,
+      level_1_name: 'Level 1',
+      table_label_n: 'Times {table}',
+    });
     adventure.refreshTexts();
     const first = document.querySelector('.level-card[data-level="1"]');
     expect(first.querySelector('.level-name').textContent).toBe('Level 1');

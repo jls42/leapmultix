@@ -8,9 +8,11 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const translationsDir = path.join(__dirname, '..', 'assets', 'translations');
-const refLang = 'fr';
-const otherLangs = ['en', 'es', 'pt'];
+const {
+  OTHER_LANGS: otherLangs,
+  REFERENCE: refLang,
+  TRANSLATIONS_DIR: translationsDir,
+} = require('./lib/languages.cjs');
 
 // Ensure predictable alphabetical ordering regardless of runtime locale settings
 const alphabeticalCompare = (a, b) => a.localeCompare(b);

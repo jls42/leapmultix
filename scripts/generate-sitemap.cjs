@@ -8,6 +8,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { LANGS } = require('./lib/languages.cjs');
 
 // Configuration
 const BASE_URL = 'https://leapmultix.jls42.org';
@@ -19,25 +20,25 @@ const pages = [
     url: '/',
     changefreq: 'weekly',
     priority: 1,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/modes.html',
     changefreq: 'weekly',
     priority: 0.8,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/parents.html',
     changefreq: 'weekly',
     priority: 0.7,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/pwa.html',
     changefreq: 'weekly',
     priority: 0.6,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
 ];
 

@@ -7,6 +7,7 @@
  - Summary counts; exit 0 by default (use --strict to exit 1 on issues)
 */
 const path = require('node:path');
+const { LANGS } = require('./lib/languages.cjs');
 const {
   loadTranslationKeys,
   collectUsedKeys,
@@ -38,7 +39,7 @@ function main() {
     return unused.sort((a, b) => a.localeCompare(b));
   }
 
-  const langs = ['fr', 'en', 'es', 'pt'];
+  const langs = LANGS;
   const missing = new Map(langs.map(lang => [lang, computeMissing(lang)]));
   const unused = new Map(langs.map(lang => [lang, computeUnused(lang)]));
 

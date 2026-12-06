@@ -8,21 +8,18 @@ import { VERSION_PARAM } from './cache-updater.js';
 import { eventBus } from './core/eventBus.js';
 import { pickRandom } from './core/random.js';
 import { formatMessage } from './core/message-format.js';
+import { gameLanguage, isolateCalculations } from './core/languages.js';
 
 /**
  * Ramène une langue quelconque à une des langues livrées avec l'application.
  * La valeur reçue peut venir d'un événement extérieur ou d'un stockage modifié :
- * ce qui ressort est toujours un littéral écrit ici, jamais la valeur d'entrée,
- * pour qu'aucune adresse arbitraire ne puisse être composée.
- * @param {unknown} lang - 'fr', 'en', 'es', 'pt', ou une variante régionale ('fr-CA', 'pt-BR')
- * @returns {'fr'|'en'|'es'|'pt'}
+ * ce qui ressort est toujours un code écrit dans js/core/languages.js, jamais la valeur
+ * d'entrée, pour qu'aucune adresse arbitraire ne puisse être composée.
+ * @param {unknown} lang - 'fr', 'de', ou une variante régionale ('fr-CA', 'pt-BR')
+ * @returns {string} Code d'une langue du jeu ; le français pour une langue inconnue
  */
 function langueLivree(lang) {
-  const demandee = typeof lang === 'string' ? lang.toLowerCase().split('-')[0] : '';
-  if (demandee === 'en') return 'en';
-  if (demandee === 'es') return 'es';
-  if (demandee === 'pt') return 'pt';
-  return 'fr';
+  return gameLanguage(lang).code;
 }
 
 let _currentLanguage = 'fr';
@@ -68,6 +65,10 @@ export function translate(key, params = {}) {
   if (Array.isArray(value)) value = pickRandom(value);
   if (typeof value === 'string' && params && Object.keys(params).length > 0) {
     value = formatMessage(value, params, _currentLanguage);
+  }
+  // De droite à gauche (arabe), un calcul cité dans une phrase garde son sens d'écriture
+  if (typeof value === 'string' && gameLanguage(_currentLanguage).dir === 'rtl') {
+    value = isolateCalculations(value);
   }
   return value;
 }

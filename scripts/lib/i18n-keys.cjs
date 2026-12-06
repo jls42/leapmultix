@@ -5,7 +5,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const { LANGS } = require('./languages.cjs');
 
 function walk(dir, pred = () => true, out = []) {
   if (!fs.existsSync(dir)) return out;

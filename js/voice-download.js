@@ -7,11 +7,14 @@
  * - les réglages (Accessibilité & Contrôles) gardent un bouton pour la demander, avec
  *   l'avancement du téléchargement ;
  * - à son arrivée, l'index des voix est relu : la voix enregistrée parle aussitôt.
+ * Dans une langue où le jeu n'a pas de voix enregistrée, il n'y a rien à télécharger : ni
+ * question ni bouton, le jeu lit avec la voix de l'appareil.
  * Sur le site, rien de tout cela n'existe : aucun plugin, donc aucune question ni bouton.
  */
 import { confirmDialog } from './components/confirm-dialog.js';
 import { appVoice } from './core/app-voice.js';
 import { eventBus } from './core/eventBus.js';
+import { hasRecordedVoice } from './core/languages.js';
 import Storage from './core/storage.js';
 import { gameInProgress } from './game-exit.js';
 import { getCurrentLanguage } from './i18n-store.js';
@@ -127,6 +130,11 @@ export async function checkVoiceDownload() {
   const { deps } = state;
   if (!deps?.voice) return;
   const lang = deps.lang();
+  // Langue sans voix enregistrée : rien à télécharger, le jeu y lit avec la voix de l'appareil
+  if (!hasRecordedVoice(lang)) {
+    publish(null);
+    return;
+  }
   let status;
   try {
     status = await deps.voice.call('status', { lang });

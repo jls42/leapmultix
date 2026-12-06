@@ -3,14 +3,17 @@
  * la voix enregistrée des langues du téléphone ; son plugin « LeapMultixVoice » dit si celle
  * d'une langue est là et la fait télécharger par Google Play. Aucun navigateur n'a ce
  * plugin : sur le site, tout ce module répond « rien ».
- * Sans dépendance : lu au tout début du démarrage (langue de la première ouverture).
+ * Ne dépend que de la liste des langues (js/core/languages.js) : lu au tout début du
+ * démarrage (langue de la première ouverture).
  */
+
+import { LANGUAGE_CODES } from './languages.js';
 
 export const APP_VOICE_PLUGIN = 'LeapMultixVoice';
 export const APP_VOICE_EVENT = 'voiceLanguage';
 
 /** Langues du jeu, et celle d'un téléphone qui n'en parle aucune */
-export const GAME_LANGUAGES = Object.freeze(['fr', 'en', 'es', 'pt']);
+export const GAME_LANGUAGES = LANGUAGE_CODES;
 export const FALLBACK_LANGUAGE = 'en';
 
 /**
@@ -36,7 +39,7 @@ export function appVoice(root = globalThis) {
  * Première langue du téléphone que le jeu parle, dans l'ordre de ses réglages ; l'anglais
  * quand il n'en parle aucune
  * @param {readonly string[]|undefined} languages - navigator.languages (« fr-FR », « en-US »…)
- * @returns {string} « fr », « en » ou « es »
+ * @returns {string} Code d'une langue du jeu
  */
 export function preferredLanguage(languages) {
   const spoken = (languages ?? []).map(tag => String(tag).toLowerCase().split('-')[0]);

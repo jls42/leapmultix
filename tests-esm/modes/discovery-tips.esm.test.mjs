@@ -14,8 +14,10 @@ import {
   DIVISIBILITY_RULES,
   DIVISION_LEVELS,
 } from '../../js/modes/discovery-data.js';
+import { GAME_LANGS } from '../helpers/languages.mjs';
+import { STATED_RANGE, digitSumExample } from '../helpers/language-patterns.mjs';
 
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const LANGS = GAME_LANGS;
 const dictionaries = Object.fromEntries(
   LANGS.map(lang => [
     lang,
@@ -68,13 +70,6 @@ describe('ESM: Découverte, astuces de la division', () => {
   });
 });
 
-/** « 3 × 8 = 24, et 2 + 4 = 6 » : le produit, puis la somme de ses chiffres */
-const DIGIT_SUM_EXAMPLE =
-  /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+), \p{L}+ (\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu;
-
-/** « de 3 × 1 à 3 × 10 », « from 9 × 1 to 9 × 10 » : la plage où l'astuce est vraie */
-const STATED_RANGE = /(\d+)\u00a0×\u00a0(\d+) (?:à|to|a) (\d+)\u00a0×\u00a0(\d+)/g;
-
 const digitSum = n => [...String(n)].reduce((total, digit) => total + Number(digit), 0);
 
 describe('ESM: Découverte, astuces de la multiplication', () => {
@@ -89,7 +84,7 @@ describe('ESM: Découverte, astuces de la multiplication', () => {
   test.each(LANGS)('%s : les tables de 3 et de 9 disent leur plage, de 1 à 10', lang => {
     const factors = [DISCOVERY_FACTORS.at(0), DISCOVERY_FACTORS.at(-1)];
     [3, 9].forEach(table => {
-      const range = [...dictionaries[lang][`mnemonic_${table}`].matchAll(STATED_RANGE)];
+      const range = [...dictionaries[lang][`mnemonic_${table}`].matchAll(STATED_RANGE.get(lang))];
       expect(range.map(([, a, from, b, to]) => [a, b, from, to].map(Number))).toEqual([
         [table, table, ...factors],
       ]);
@@ -107,7 +102,7 @@ describe('ESM: Découverte, astuces de la multiplication', () => {
 
   test.each(LANGS)('%s : les exemples chiffrés des astuces sont justes', lang => {
     const checked = DISCOVERY_TABLES.flatMap(table =>
-      [...dictionaries[lang][`mnemonic_${table}`].matchAll(DIGIT_SUM_EXAMPLE)].map(
+      [...dictionaries[lang][`mnemonic_${table}`].matchAll(digitSumExample(lang))].map(
         ([, a, b, product, digits, sum]) => {
           expect(Number(a)).toBe(table);
           expect(Number(a) * Number(b)).toBe(Number(product));

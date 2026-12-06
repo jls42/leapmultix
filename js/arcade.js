@@ -100,7 +100,7 @@ function gameOverMessage(score) {
   // Le score est dynamique : la phrase se compose, elle ne porte pas data-translate
   return {
     key: 'arcade_final_score_message',
-    text: `${getTranslation('arcade_final_congrats')} ${score} ${getTranslation('points_label')}`,
+    text: getTranslation('arcade_final_score', { score }),
     spoken: getTranslation('arcade_game_over_spoken'),
   };
 }
@@ -328,13 +328,16 @@ function buildResultSentence(score, endMessageKey, endMessage) {
     result.textContent = endMessage;
     return result;
   }
+  // La phrase entière vient de la traduction (chaque langue place le nombre où elle veut) ;
+  // elle est coupée autour du nombre pour le mettre en valeur
+  const sentence = getTranslation('arcade_final_score', { score });
+  const digits = String(score);
+  const at = sentence.indexOf(digits);
   const strong = document.createElement('strong');
-  strong.textContent = String(score);
-  result.append(
-    `${translated('arcade_final_congrats', 'Bravo ! Tu as marqué')} `,
-    strong,
-    ` ${translated('points_label', 'points')}`
-  );
+  strong.textContent = digits;
+  // Traduction pas encore chargée : le score seul, plutôt qu'une phrase sans son nombre
+  if (at === -1) result.append(strong);
+  else result.append(sentence.slice(0, at), strong, sentence.slice(at + digits.length));
   return result;
 }
 

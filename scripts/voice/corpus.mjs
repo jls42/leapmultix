@@ -326,7 +326,7 @@ function addCorrectPhrases(ctx) {
  */
 function addDiscoveryChoicePhrases(ctx) {
   const { t, add } = ctx;
-  DISCOVERY_TABLES.forEach(table => add('découverte', `${t('table_of')} ${table}`));
+  DISCOVERY_TABLES.forEach(table => add('découverte', t('table_of_n', { table })));
   const levelNames = LEVELS.map(level => t(`difficulty_${level}`));
   for (const operator of ['+', '−', '÷']) {
     const { name } = getOperation(operator);

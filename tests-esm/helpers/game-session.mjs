@@ -70,6 +70,32 @@ export async function pressButton(page, selector) {
 }
 
 /**
+ * Change la langue du jeu par le chemin du joueur : la touche « Langue » de la barre affichée
+ * (dans le menu ☰ sur téléphone), puis la langue dans l'écran « Langue ». Rend la main quand
+ * la page est dans cette langue et l'écran refermé. Ne fait rien si le jeu y est déjà (les
+ * onglets d'un même Chrome gardent la langue du test précédent).
+ * @param {import('puppeteer').Page} page
+ * @param {string} lang - Code de la langue (« es », « ja »…)
+ */
+export async function chooseLanguage(page, lang) {
+  const button = '.slide.active-slide .top-bar .language-btn';
+  await page.waitForSelector(button);
+  if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
+  if (!(await page.$eval(button, el => el.checkVisibility()))) {
+    await pressButton(page, '.slide.active-slide .top-bar .burger-menu-btn');
+  }
+  await pressButton(page, button);
+  await pressButton(page, `.language-screen .language-option[data-lang="${lang}"]`);
+  await page.waitForFunction(
+    expected =>
+      document.documentElement.lang === expected &&
+      document.querySelector('.language-screen')?.hidden === true,
+    { timeout: 10000 },
+    lang
+  );
+}
+
+/**
  * Lance un mini-jeu depuis le menu Arcade : déplier sa tuile, puis « Jouer »
  * @param {import('puppeteer').Page} page
  * @param {string} game - data-game de la tuile du jeu

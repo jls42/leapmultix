@@ -143,6 +143,45 @@ describe('La question', () => {
   });
 });
 
+describe('Langue sans voix enregistrée', () => {
+  test('allemand : l’appli n’est pas interrogée, aucune question, bouton des réglages caché', async () => {
+    document.body.innerHTML = `
+      <div id="voice-download-option"><button id="voice-download-btn"></button>
+        <span id="voice-download-progress"></span></div>`;
+    // L'appli répondrait « manquante » pour toute langue qu'elle n'a pas : le jeu ne demande pas
+    const deps = fakeDeps({ states: { de: 'missing', es: 'missing' } });
+    const calls = [];
+    const { call } = deps.voice;
+    deps.voice.call = (method, options) => {
+      calls.push([method, options.lang]);
+      return call(method, options);
+    };
+    deps.lang = 'de';
+    await initVoiceDownload(wired(deps));
+    attachVoiceDownloadSetting(document);
+    expect(calls).toEqual([]);
+    expect(deps.confirm).not.toHaveBeenCalled();
+    expect(getVoiceDownloadState()).toBeNull();
+    expect(document.getElementById('voice-download-option').hidden).toBe(true);
+  });
+
+  test('de l’espagnol (voix manquante, bouton affiché) à l’allemand : le bouton se cache', async () => {
+    document.body.innerHTML = `
+      <div id="voice-download-option"><button id="voice-download-btn"></button>
+        <span id="voice-download-progress"></span></div>`;
+    const deps = fakeDeps({ states: { es: 'missing' }, answer: false });
+    await initVoiceDownload(wired(deps));
+    attachVoiceDownloadSetting(document);
+    expect(document.getElementById('voice-download-option').hidden).toBe(false);
+    deps.lang = 'de';
+    deps.eventBus.emit('languageChanged', {});
+    await new Promise(resolve => setTimeout(resolve, 0));
+    expect(getVoiceDownloadState()).toBeNull();
+    expect(document.getElementById('voice-download-option').hidden).toBe(true);
+    expect(deps.confirm).toHaveBeenCalledTimes(1);
+  });
+});
+
 describe('Le téléchargement', () => {
   test('avancement, puis arrivée : l’index des voix est relu et le joueur prévenu', async () => {
     const deps = fakeDeps();

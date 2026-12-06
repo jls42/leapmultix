@@ -794,7 +794,7 @@
 
   /* La langue sur toute la largeur ; le volume tient dans une colonne, à côté des bruitages
      (sur toute la largeur, il ajoutait une rangée et « Changer de joueur » sortait de l'écran) */
-  .top-bar .top-bar-nav.is-open > .language-selector {
+  .top-bar .top-bar-nav.is-open > .language-btn {
     grid-column: 1 / -1;
   }
 

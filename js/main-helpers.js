@@ -2,7 +2,6 @@
 import { UserState } from './core/userState.js';
 import { getTranslation } from './utils-es6.js';
 import { gameState } from './game.js';
-import Storage from './core/storage.js';
 import { renderAvatarShop } from './components/avatarShop.js';
 import { pickRandom } from './core/random.js';
 import { costumed, seasonWorlds, wornSeason } from './core/seasons.js';
@@ -20,13 +19,8 @@ import {
 // l'importe encore d'ici la trouve toujours
 export { normalizeAvatarId } from './avatar-heads.js';
 
-const HERO_IMAGE_BY_LANG = {
-  fr: 'assets/social/leapmultix-social-card.webp',
-  en: 'assets/social/leapmultix-social-card.webp',
-  es: 'assets/social/leapmultix-social-card.webp',
-  pt: 'assets/social/leapmultix-social-card.webp',
-};
-const HERO_DEFAULT_LANG = 'fr';
+// La même image pour toutes les langues, tant qu'aucune n'a la sienne
+const HERO_IMAGE = 'assets/social/leapmultix-social-card.webp';
 // Repli du message de la mascotte si aucune traduction n'est disponible
 const WELCOME_FALLBACK = 'Salut {nickname} ! On joue à quoi aujourd’hui ?';
 
@@ -135,16 +129,6 @@ export function pickRandomAvatarId() {
   return pickRandom(list);
 }
 
-const normalizeLang = lang => {
-  if (!lang) return HERO_DEFAULT_LANG;
-  return String(lang).toLowerCase().split('-')[0];
-};
-
-const resolveHeroLanguage = preferredLang => {
-  const storedLang = typeof Storage.loadLanguage === 'function' ? Storage.loadLanguage() : null;
-  return normalizeLang(preferredLang || storedLang || HERO_DEFAULT_LANG);
-};
-
 const updateHeroImageSource = (heroImg, nextSrc) => {
   if (heroImg.getAttribute('src') !== nextSrc) {
     heroImg.setAttribute('src', nextSrc);
@@ -168,21 +152,20 @@ const updateHeroImageAlt = heroImg => {
 /**
  * Image des héros de l'accueil, costumée pendant une fête qui en apporte une
  * (assets/social/leapmultix-social-card-<fête>.webp, hors du préchargement)
- * @param {string} lang
  * @returns {string}
  */
-function heroImageFor(lang) {
+function heroImageFor() {
   const season = wornSeason();
   if (season?.costumes.includes('hero'))
     return `assets/social/leapmultix-social-card-${season.id}.webp`;
-  return HERO_IMAGE_BY_LANG[lang] || HERO_IMAGE_BY_LANG[HERO_DEFAULT_LANG];
+  return HERO_IMAGE;
 }
 
-export function updateSeoHeroImage(preferredLang) {
+export function updateSeoHeroImage() {
   const heroImg = document.querySelector('.seo-hero');
   if (!heroImg) return;
 
-  updateHeroImageSource(heroImg, heroImageFor(resolveHeroLanguage(preferredLang)));
+  updateHeroImageSource(heroImg, heroImageFor());
   updateHeroImageAlt(heroImg);
 }
 

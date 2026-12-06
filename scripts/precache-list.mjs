@@ -335,12 +335,14 @@ function crawl(root, index, start) {
   return found;
 }
 
-/** Références de la page et icônes du manifeste */
+/** Pages dont les références sont gardées : le jeu et sa page de secours hors ligne */
+const PAGES = ['index.html', 'offline.html'];
+
+/** Références des pages et icônes du manifeste */
 function pageReferences(root, index) {
-  const pageSource = readSiteFile(root, 'index.html');
   const manifest = JSON.parse(readSiteFile(root, 'manifest.json'));
   const tokens = [
-    ...htmlReferences(pageSource).map(toSitePath),
+    ...PAGES.flatMap(page => htmlReferences(readSiteFile(root, page)).map(toSitePath)),
     ...(manifest.icons ?? []).map(icon => toSitePath(icon.src)),
   ].filter(sitePath => sitePath && ASSET.test(sitePath));
   return resolveTokens(root, index, tokens);

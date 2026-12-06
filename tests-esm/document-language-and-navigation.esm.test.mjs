@@ -10,6 +10,7 @@ const { watchSlideChanges } = await import('../js/core/mainInit.js');
 describe('i18n : langue et titre du document', () => {
   afterEach(() => {
     document.documentElement.lang = 'fr';
+    document.documentElement.dir = 'ltr';
     document.title = '';
   });
 
@@ -26,6 +27,15 @@ describe('i18n : langue et titre du document', () => {
     applyDocumentLanguage('es');
     expect(document.documentElement.lang).toBe('es');
     expect(document.title).toBe('LeapMultix - Titre de départ');
+  });
+
+  test('le sens de lecture suit la langue : droite à gauche en arabe, puis retour', () => {
+    setTranslations({});
+    applyDocumentLanguage('ar');
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    applyDocumentLanguage('ja');
+    expect(document.documentElement.dir).toBe('ltr');
   });
 });
 
