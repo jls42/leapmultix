@@ -706,7 +706,7 @@ npm run serve
 
 Webbplatsen som tillhandahålls av upphovspersonen erbjuder inspelade syntetiska röster:
 
-- på franska **Lucie**, skapad med ElevenLabs (modellen Eleven v3);
+- på franska **Lucie**, skapad med ElevenLabs (modellen Eleven v4);
 - på brittisk engelska och spanska från Spanien **Sulafat**, skapad med Google Cloud Text-to-Speech (rösten Chirp 3 HD);
 - som spelarens val **Sulafat** på franska, för att behålla samma röst på alla tre språken;
 - också som spelarens val **Marie** på franska och **Jane** på engelska, skapade med Mistral AI (Voxtral TTS).
@@ -717,7 +717,7 @@ Klippen finns i ett privat repository och i en särskild S3-bucket, som leverera
 
 Kedjan är skriptad i `scripts/voice/` och körs på ägarens dator, aldrig i offentlig CI. Leverantörernas nycklar (ElevenLabs för Lucie, Google Cloud Text-to-Speech för Sulafat, Mistral för Marie och Jane) ligger kvar i en `.env`-fil utanför repositoryt, som skickas via `node --env-file`: inga nycklar läggs in i git. Claude Code-skillen [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) går igenom proceduren steg för steg (grindar, godkännanden, återupptagningar); detaljerna finns i [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Beräkna** återstående fraser och antalet tecken som kostar pengar (Eleven v3: cirka 0,53 kredit per tecken; Chirp 3 HD: 30 $ per miljon tecken, med den första miljonen kostnadsfri varje månad; Voxtral TTS: 16 $ per miljon).
+1. **Beräkna** återstående fraser och antalet tecken som kostar pengar (Eleven v4: cirka 0,44 kredit per tecken; Chirp 3 HD: 30 $ per miljon tecken, med den första miljonen kostnadsfri varje månad; Voxtral TTS: 16 $ per miljon).
 2. **Generera**. Om samma kommando körs igen fortsätter det med det som saknas. När krediterna är slut avslutas skriptet korrekt (kod 3) utan att lämna någon halvskriven fil. `--max-total-chars` begränsar versionens sammanlagda utgift: varje betalt svar registreras direkt när det tas emot i ett register som klarar ett plötsligt avbrott. Hos Google och Mistral, som inte erbjuder något läsbart saldo, är detta det enda skyddet.
 3. **Kontrollera**: varje fras har sitt klipp och varje MP3-fil är giltig. Whisper transkriberar sedan varje klipp lokalt, och kontrollen markerar feltolkade tal och onormala längder. `voice:review` kör Whisper, denna kontroll och lyssningssidan i ett enda kommando.
 4. **Lyssna** på lyssningssidan (`voice:listen`) på de markerade klippen och ett urval av feminina former (”une fois 7”), som Whisper inte kan skilja åt. Varje klipp har en kryssruta ”gör om”, som lägger till det i listan över bortvalda klipp.

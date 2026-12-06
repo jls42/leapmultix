@@ -15,10 +15,11 @@ place et ce qui vient ensuite.
   plus bas) :
   - **Français : « Lucie »**, ElevenLabs.
     - Voix de bibliothèque `YxrwjAKoUKULGd0g8K9Y`, avec un préavis de retrait de 730 jours ;
-      modèle Eleven v3.
+      modèle Eleven v4 (`lucie-v4-1`, 6/12/2026), après Eleven v3 (`lucie-v3-3`).
     - Retenue après un banc d'écoute ; un essai sur la table de 7 a été validé sur téléphone.
-    - **Candidate : Lucie en Eleven v4** (`lucie-v4-1`, 6/12/2026), générée, **non publiée**.
-      Banc `fr-eleven-v4` (26 phrases, v3 face à v4 et v4 Turbo) : le propriétaire préfère la v4.
+    - **Eleven v4, retenue par le propriétaire le 6/12/2026** après le banc `fr-eleven-v4`
+      (26 phrases, v3 face à v4 et v4 Turbo) et l'écoute de la langue entière ; 7 clips que
+      Whisper ou la mesure en phonèmes signalaient ont été refaits avant publication.
       Eleven v4 n'a que la stabilité et la ressemblance pour réglages (ni style, ni vitesse) ;
       Lucie y parle un peu plus lentement (0,078 s par caractère contre 0,068).
     - Liaison de « moins un », mesurée en phonèmes sur les 227 phrases concernées : la v3
@@ -343,12 +344,13 @@ CI publique : les clés des fournisseurs et le dépôt privé des voix n'en sort
   leur registre.
 
 **Voix** : `scripts/voice/voices.json` fixe, par langue, le fournisseur, la voix, le
-modèle, les réglages et l'encodage, sous une version (`lucie-v3-3` en français,
+modèle, les réglages et l'encodage, sous une version (`lucie-v4-1` en français,
 `sulafat-v1-1` en anglais et en espagnol). `scripts/voice/alternatives.json` fait de même
 pour les autres voix de chaque langue (`jane-v1-1`, Jane, en anglais ; `marie-v1-2`, Marie, et
 `sulafat-v1-3`, Sulafat, en français). Les versions du français ont changé le 27/09/2026 pour
 l'élision de « de » (`lucie-v3-2` → `v3-3`, `marie-v1-1` → `v1-2`, `sulafat-v1-2` → `v1-3`) : un
-clip publié ne se réécrit pas.
+clip publié ne se réécrit pas. Le français est passé à Eleven v4 le 6/12/2026 (`lucie-v3-3` →
+`lucie-v4-1`).
 
 - Changer un réglage impose une nouvelle version : le générateur refuse de mélanger deux
   réglages sous une même version.
@@ -409,7 +411,7 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
    accordé par le propriétaire.
 2. **Estimation** : `npm run voice:generate -- --lang <langue> --dry-run` donne les phrases
    restantes, leurs caractères et ce qui a déjà été payé pour la version (`billedChars`).
-   - **ElevenLabs** : Eleven v3 décompte environ 0,53 crédit par caractère. Le coût vient de
+   - **ElevenLabs** : Eleven v4 décompte environ 0,44 crédit par caractère (mesuré le 6/12/2026). Le coût vient de
      l'en-tête `character-cost` de chaque réponse et il est noté au manifeste.
    - **Google** : 30 $ le million de caractères, le premier million de chaque mois offert.
      L'API ne dit ni le coût d'un appel ni la consommation du mois.
