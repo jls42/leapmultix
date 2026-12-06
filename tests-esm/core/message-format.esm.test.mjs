@@ -83,6 +83,35 @@ describe('core/message-format', () => {
       expect(formatMessage('{n, plural, one {x}}', { n: 5 }, 'fr')).toBe('{n, plural, one {x}}');
     });
 
+    it('garde en coréen la particule que le nombre demande', () => {
+      const gap = '{a} 곱하기 얼마가 {result}(와/과) 같을까요?';
+      const particle = result => formatMessage(gap, { a: 8, result }, 'ko').split(' ').at(-2);
+      // Lecture finie par une voyelle (이, 사, 오, 구) : 와 ; par une consonne : 과
+      expect([2, 4, 5, 9, 12, 32].map(particle)).toEqual([
+        '2와',
+        '4와',
+        '5와',
+        '9와',
+        '12와',
+        '32와',
+      ]);
+      expect([0, 1, 3, 6, 7, 8, 10, 30, 31, 100].map(particle)).toEqual([
+        '0과',
+        '1과',
+        '3과',
+        '6과',
+        '7과',
+        '8과',
+        '10과',
+        '30과',
+        '31과',
+        '100과',
+      ]);
+      // Une autre langue, ou une parenthèse qui ne suit pas un nombre, reste telle quelle
+      expect(formatMessage('{n}(와/과)', { n: 32 }, 'fr')).toBe('32(와/과)');
+      expect(formatMessage('사과(와/과) 배', {}, 'ko')).toBe('사과(와/과) 배');
+    });
+
     it('accepte un texte vide ou des paramètres absents', () => {
       expect(formatMessage(undefined)).toBe('');
       expect(formatMessage('sans accolade', null)).toBe('sans accolade');

@@ -796,7 +796,7 @@
   "speech_equals": "답은",
   "speech_question": "{expression}, 얼마일까요?",
   "speech_question_short": "{expression}?",
-  "speech_gap_question": "{a} {operator} 얼마가 {result}일까요?",
+  "speech_gap_question": "{a} {operator} 얼마가 {result}(와/과) 같을까요?",
   "close_video": "영상 닫기",
   "arcade_fullscreen_enter": "전체 화면",
   "arcade_fullscreen_exit": "전체 화면 끝내기",
