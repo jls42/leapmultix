@@ -81,7 +81,18 @@ export async function chooseLanguage(page, lang) {
   const button = '.slide.active-slide .top-bar .language-btn';
   await page.waitForSelector(button);
   if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
-  if (!(await page.$eval(button, el => el.checkVisibility()))) {
+  // Sur téléphone la touche est dans le menu ☰ : c'est l'état du menu qui décide de l'ouvrir
+  const menuClosed = await page.$eval(button, el => {
+    const bar = el.closest('.top-bar');
+    const burger = bar?.querySelector('.burger-menu-btn');
+    return Boolean(burger?.checkVisibility()) && !el.closest('.top-bar-nav.is-open');
+  });
+  if (menuClosed) {
+    // Le bouton ☰ ne s'active qu'une fois par geste (singleActivation, js/ui-feedback.js) : sa
+    // garde se lève au prochain minuteur. Un test qui vient de le toucher puis le presse ici
+    // quelques millisecondes après (ce qu'aucun joueur ne fait) verrait son clic ignoré, le
+    // navigateur servant les gestes avant les minuteurs. On laisse donc passer un minuteur.
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
     await pressButton(page, '.slide.active-slide .top-bar .burger-menu-btn');
   }
   await pressButton(page, button);
