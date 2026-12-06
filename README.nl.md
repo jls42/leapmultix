@@ -705,7 +705,7 @@ npm run serve
 
 De door de auteur aangeboden website levert opgenomen synthetische stemmen:
 
-- in het Frans **Lucie**, gemaakt met ElevenLabs (model Eleven v3);
+- in het Frans **Lucie**, gemaakt met ElevenLabs (model Eleven v4);
 - in Brits-Engels en Spaans uit Spanje **Sulafat**, gemaakt met Google Cloud Text-to-Speech (stem Chirp 3 HD);
 - naar keuze van de speler **Sulafat** in het Frans, om in alle drie de talen dezelfde stem te behouden;
 - eveneens naar keuze van de speler **Marie** in het Frans en **Jane** in het Engels, gemaakt met Mistral AI (Voxtral TTS).
@@ -716,7 +716,7 @@ De clips bevinden zich in een privérepository en in een aparte S3-bucket, die v
 
 De pipeline is vastgelegd in scripts in `scripts/voice/` en draait op de computer van de eigenaar, nooit in de openbare CI. De sleutels van de providers (ElevenLabs voor Lucie, Google Cloud Text-to-Speech voor Sulafat, Mistral voor Marie en Jane) blijven in een bestand `.env` buiten de repository, dat via `node --env-file` wordt doorgegeven: geen enkele sleutel komt in git terecht. De Claude Code-skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) doorloopt de procedure stap voor stap (poorten, goedkeuringen, hervattingen); de details staan in [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Schat** het aantal resterende zinnen en het aantal betaalde tekens (Eleven v3: ongeveer 0,53 krediet per teken; Chirp 3 HD: $ 30 per miljoen tekens, waarbij het eerste miljoen van elke maand gratis is; Voxtral TTS: $ 16 per miljoen).
+1. **Schat** het aantal resterende zinnen en het aantal betaalde tekens (Eleven v4: ongeveer 0,44 krediet per teken; Chirp 3 HD: $ 30 per miljoen tekens, waarbij het eerste miljoen van elke maand gratis is; Voxtral TTS: $ 16 per miljoen).
 2. **Genereer**. Door dezelfde opdracht opnieuw uit te voeren, wordt hervat wat nog ontbreekt. Wanneer de kredieten zijn opgebruikt, stopt het script netjes (code 3) zonder een halfgeschreven bestand achter te laten. `--max-total-chars` begrenst de cumulatieve uitgaven van de versie: elk betaald antwoord wordt direct na ontvangst in een register vastgelegd, dat ook na een abrupte onderbreking behouden blijft. Bij Google en Mistral, die geen uitleesbaar saldo bieden, is dit de enige bescherming.
 3. **Controleer**: elke zin heeft een clip en elke MP3 is geldig. Whisper transcribeert vervolgens elke clip lokaal, waarna de controle verkeerd begrepen getallen en abnormale speelduur meldt. `voice:review` voert Whisper, deze controle en de luisterpagina achter elkaar uit met één opdracht.
 4. **Beluister** op de luisterpagina (`voice:listen`) de gemarkeerde clips en een steekproef van vrouwelijke vormen (‘één keer 7’), die Whisper niet onderscheidt. Elke clip heeft een selectievakje ‘opnieuw maken’, waarmee deze aan de lijst met afgekeurde clips wordt toegevoegd.

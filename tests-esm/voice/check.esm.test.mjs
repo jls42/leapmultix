@@ -50,6 +50,12 @@ describe('Nombres en lettres ramenés en chiffres', () => {
     ['es', 'mil', '1000'],
     ['es', 'mil uno', '1001'],
     ['es', 'dos mil ciento veintiuno', '2121'],
+    ['pt', 'Quanto é sete vezes oito?', 'quanto é 7 vezes 8'],
+    ['pt', 'vinte e duas bolinhas', '22 bolinhas'],
+    ['pt', 'cento e oito dividido por doze', '108 dividido por 12'],
+    ['pt', 'mil e cinco', '1005'],
+    ['pt', 'dois mil duzentos e treze', '2213'],
+    ['pt', 'sete mil e quarenta e um', '7041'],
   ])('%s : %s', (lang, text, expected) => {
     expect(normalizeForComparison(text, lang).join(' ')).toBe(expected);
   });
@@ -61,6 +67,12 @@ describe('Séparateur des milliers écrit par Whisper', () => {
     ['en', '2213 is divisible by 3', '2,231 is divisible by 3.', true],
     ['es', '2709 es divisible entre 9', '2.709 es divisible entre 9.', false],
     ['es', '2709 es divisible entre 9', '2.790 es divisible entre 9.', true],
+    ['pt', '2709 é divisível por 9', '2.709 é divisível por 9.', false],
+    ['pt', '2709 é divisível por 9', '2.790 é divisível por 9.', true],
+    // Écritures de Whisper sans défaut de voix : « Quanto a » devant un nombre, « taboada »
+    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 17?', false],
+    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 70?', true],
+    ['pt', 'Tabuada do 9', 'Taboada do 9', false],
     ['fr', '2213 est divisible par 3', '2 213 est divisible par 3.', false],
     ['fr', '2213 est divisible par 3', '2\u202f213 est divisible par 3.', false],
     // Un séparateur ne vaut que devant trois chiffres : deux nombres restent deux nombres

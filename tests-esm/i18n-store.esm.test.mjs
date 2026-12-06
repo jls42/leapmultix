@@ -28,10 +28,13 @@ describe('i18n-store : la langue ne compose jamais librement une adresse', () =>
     setCurrentLanguage('fr');
   });
 
-  test.each(['fr', 'en', 'es'])('la langue livrée « %s » est demandée telle quelle', async lang => {
-    await fetchTranslations(lang);
-    expect(adressesDemandees[0]).toContain(`assets/translations/${lang}.json`);
-  });
+  test.each(['fr', 'en', 'es', 'pt'])(
+    'la langue livrée « %s » est demandée telle quelle',
+    async lang => {
+      await fetchTranslations(lang);
+      expect(adressesDemandees[0]).toContain(`assets/translations/${lang}.json`);
+    }
+  );
 
   test('une variante régionale retombe sur sa langue de base', async () => {
     await fetchTranslations('fr-CA');

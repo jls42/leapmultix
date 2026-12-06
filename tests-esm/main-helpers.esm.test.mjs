@@ -208,7 +208,7 @@ describe('Avatars : chemins filtrés et sélecteur de la personnalisation', () =
     expect(shop?.hidden).toBe(true);
     expect(shop.querySelector('#avatar-shop-intro')).not.toBeNull();
     expect(shop.querySelector('.avatar-shop-list')).not.toBeNull();
-    for (const lang of ['fr', 'en', 'es']) {
+    for (const lang of ['fr', 'en', 'es', 'pt']) {
       const t = JSON.parse(
         readFileSync(new URL(`../assets/translations/${lang}.json`, import.meta.url), 'utf8')
       );

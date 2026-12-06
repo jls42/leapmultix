@@ -98,7 +98,7 @@ describe('core/message-format', () => {
   });
 
   describe('énoncés traduits', () => {
-    const LANGS = ['fr', 'en', 'es'];
+    const LANGS = ['fr', 'en', 'es', 'pt'];
     const KEYS = [
       'problem_templates',
       'problem_templates_addition',

@@ -21,7 +21,7 @@ import {
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const texts = lang => new Map(Object.entries(JSON.parse(read(`assets/translations/${lang}.json`))));
-const LANGS = new Map(['fr', 'en', 'es'].map(lang => [lang, texts(lang)]));
+const LANGS = new Map(['fr', 'en', 'es', 'pt'].map(lang => [lang, texts(lang)]));
 const FR = LANGS.get('fr');
 // Espaces insécables et retours à la ligne ramenés à une espace simple
 const plain = text =>
@@ -30,7 +30,7 @@ const plain = text =>
     .replaceAll(/[\s\u00A0\u202F]+/g, ' ')
     .trim();
 
-const UP_TO = /(?:jusqu['’]à|up to|hasta)\s+(\d+)/i;
+const UP_TO = /(?:jusqu['’]à|up to|hasta|até)\s+(\d+)/i;
 const OPERATIONS = [
   ['addition', ADVENTURE_LEVELS_ADDITION, new Addition(), ({ a, b }) => a + b],
   ['soustraction', ADVENTURE_LEVELS_SUBTRACTION, new Subtraction(), ({ a }) => a],

@@ -47,7 +47,7 @@ const { chronoTables, chronoFact, otherFactDirection } = await import(
 );
 const { normalizeSpokenText } = await import('../../js/core/spoken-text.js');
 
-const LANGS = ['fr', 'en', 'es'];
+const LANGS = ['fr', 'en', 'es', 'pt'];
 const OPERATORS = ['×', '+', '−', '÷'];
 const QUESTIONS_PER_MODE = 40;
 

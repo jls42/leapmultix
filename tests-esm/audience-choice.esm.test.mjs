@@ -145,7 +145,7 @@ describe('Politique de confidentialité du site', () => {
       'audience_status_refused',
       'audience_status_unavailable',
     ];
-    for (const lang of ['fr', 'en', 'es']) {
+    for (const lang of ['fr', 'en', 'es', 'pt']) {
       const texts = new Map(Object.entries(JSON.parse(read(`assets/translations/${lang}.json`))));
       const missing = keys.filter(key => !texts.get(key));
       expect({ lang, missing }).toEqual({ lang, missing: [] });

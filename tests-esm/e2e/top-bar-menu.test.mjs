@@ -318,13 +318,13 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
     expect((await menu()).overflowing).toBe(0);
   }, 60000);
 
-  test('grand écran : une seule rangée dans les trois langues, en grand texte, avec beaucoup de pièces', async () => {
+  test('grand écran : une seule rangée dans chaque langue, en grand texte, avec beaucoup de pièces', async () => {
     page = await chrome.newPage();
     await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
     await page.goto(`${chrome.server.url}?saison=${NO_SEASON}`, chrome.server.gotoOptions);
     await createUserAndSkipIntro(page);
     const rows = [];
-    for (const lang of ['fr', 'en', 'es']) {
+    for (const lang of ['fr', 'en', 'es', 'pt']) {
       await page.click(`#slide1 .lang-btn[data-lang="${lang}"]`);
       await page.waitForFunction(
         expected => document.querySelector('#slide1 .lang-btn.active')?.dataset.lang === expected,
@@ -355,6 +355,6 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
         );
       }
     }
-    expect(rows).toEqual(Array(12).fill({ oneRow: true, overflow: 0, sliderOk: true }));
+    expect(rows).toEqual(Array(16).fill({ oneRow: true, overflow: 0, sliderOk: true }));
   }, 90000);
 });

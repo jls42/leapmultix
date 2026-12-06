@@ -38,28 +38,24 @@ function main() {
     return unused.sort((a, b) => a.localeCompare(b));
   }
 
-  const missing = { fr: computeMissing('fr'), en: computeMissing('en'), es: computeMissing('es') };
-  const unused = { fr: computeUnused('fr'), en: computeUnused('en'), es: computeUnused('es') };
+  const langs = ['fr', 'en', 'es', 'pt'];
+  const missing = new Map(langs.map(lang => [lang, computeMissing(lang)]));
+  const unused = new Map(langs.map(lang => [lang, computeUnused(lang)]));
 
   function print(lang) {
     console.log(`== ${lang.toUpperCase()} ==`);
-    console.log(`Missing: ${missing[lang].length}`);
-    if (missing[lang].length) console.log(missing[lang].slice(0, 50).join('\n'));
-    console.log(`Unused: ${unused[lang].length}`);
-    if (unused[lang].length) console.log(unused[lang].slice(0, 50).join('\n'));
+    console.log(`Missing: ${missing.get(lang).length}`);
+    if (missing.get(lang).length) console.log(missing.get(lang).slice(0, 50).join('\n'));
+    console.log(`Unused: ${unused.get(lang).length}`);
+    if (unused.get(lang).length) console.log(unused.get(lang).slice(0, 50).join('\n'));
   }
-  print('fr');
-  print('en');
-  print('es');
+  langs.forEach(print);
 
   const strict = process.argv.includes('--strict');
-  const issues =
-    missing.fr.length +
-    missing.en.length +
-    missing.es.length +
-    unused.fr.length +
-    unused.en.length +
-    unused.es.length;
+  const issues = langs.reduce(
+    (total, lang) => total + missing.get(lang).length + unused.get(lang).length,
+    0
+  );
   process.exit(strict && issues ? 1 : 0);
 }
 

@@ -33,6 +33,7 @@ const WHOLE_LANGUAGE = new Map([
   ['fr', 'Tout le français'],
   ['en', "Tout l'anglais"],
   ['es', "Tout l'espagnol"],
+  ['pt', 'Tout le portugais'],
 ]);
 
 /** Réponse « aucune voix » du choix principal */
