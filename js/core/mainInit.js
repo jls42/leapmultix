@@ -25,6 +25,8 @@ import { OperationSelector } from '../components/operationSelector.js';
 import { initModeAvailability } from '../components/operationModeAvailability.js';
 import { autoMigrate } from './stats-migration.js';
 import { attachRecordedVoiceSetting, initRecordedVoice } from '../voice-clips.js';
+import { attachVoiceDownloadSetting, initVoiceDownload } from '../voice-download.js';
+import { appVoice, chooseFirstLanguage } from './app-voice.js';
 import { installScreenAwake, screenShown } from '../screen-awake.js';
 import { installBackNavigation, slideShown } from '../back-navigation.js';
 
@@ -140,6 +142,12 @@ function scheduleInitialBackground() {
 }
 
 async function prepareLanguage() {
+  // Toute première ouverture de l'appli Android : la langue du téléphone, avant toute lecture
+  chooseFirstLanguage({
+    inApp: Boolean(appVoice()),
+    storage: Storage,
+    languages: globalThis.navigator?.languages,
+  });
   const lang = typeof Storage.loadLanguage === 'function' ? Storage.loadLanguage() : 'fr';
   if (lang === 'fr') {
     try {
@@ -337,6 +345,9 @@ async function runInit() {
   updateHeroMascot();
   wireUiHandlers();
   attachRecordedVoiceSetting();
+  attachVoiceDownloadSetting();
+  // Appli Android : la voix de la langue du jeu peut manquer, le jeu propose de la télécharger
+  initVoiceDownload().catch(error => logInitWarning('Voix à télécharger indisponible', error));
 }
 
 let initRequested = false;

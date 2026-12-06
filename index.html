@@ -1228,6 +1228,20 @@
                 >
                 <select id="recorded-voice-choice"></select>
               </div>
+              <div id="voice-download-option" class="voice-download" hidden>
+                <p data-translate="voice_download_missing">
+                  La voix enregistrée de cette langue n'est pas sur cet appareil.
+                </p>
+                <button
+                  type="button"
+                  id="voice-download-btn"
+                  class="btn"
+                  data-translate="voice_download_button"
+                >
+                  Télécharger la voix (environ 70 Mo)
+                </button>
+                <output id="voice-download-progress" class="voice-download-progress"></output>
+              </div>
               <div class="font-size-selector">
                 <span data-translate="text_size_label">Taille du texte :</span>
                 <button

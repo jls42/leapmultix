@@ -145,3 +145,24 @@
   color: var(--color-ink-muted);
   cursor: not-allowed;
 }
+
+/* Appli Android : voix enregistrée de la langue du jeu à télécharger (js/voice-download.js) */
+.voice-download {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  margin-block: var(--space-2);
+}
+
+.voice-download[hidden] {
+  display: none;
+}
+
+.voice-download p {
+  margin: 0;
+}
+
+.voice-download-progress:empty {
+  display: none;
+}
