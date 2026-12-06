@@ -26,6 +26,20 @@ describe('Langues du jeu', () => {
     expect([...LANGUAGE_CODES].sort((a, b) => a.localeCompare(b))).toEqual(files);
   });
 
+  test('le plan du site annonce chaque page dans chaque langue du jeu', () => {
+    // sitemap.xml est un fichier enregistré, écrit par « npm run build:sitemap » : une langue
+    // ajoutée sans le refaire manquerait aux moteurs de recherche
+    const pages = fs.readFileSync('sitemap.xml', 'utf8').split('<url>').slice(1);
+    expect(pages.length).toBeGreaterThan(0);
+    for (const page of pages) {
+      const announced = [...page.matchAll(/hreflang="([^"]+)"/g)]
+        .map(match => match[1])
+        .filter(code => code !== 'x-default')
+        .sort((a, b) => a.localeCompare(b));
+      expect(announced).toEqual(files);
+    }
+  });
+
   test('voix enregistrée : les langues du registre sont celles des voix du jeu', () => {
     // Une voix publiée dans une langue de plus : le registre doit le dire, sinon l'appli ne
     // la proposerait pas au téléchargement
