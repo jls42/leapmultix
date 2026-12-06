@@ -1,7 +1,8 @@
 /**
  * Page hors ligne (offline.html) : elle porte un bloc par langue du jeu. Ce module ne laisse
  * que celui du joueur : la langue choisie dans le jeu, sinon la première langue de l'appareil
- * que le jeu parle. Sans lui (module absent du cache), tous les blocs restent affichés.
+ * que le jeu offre. Sans lui (module absent du cache), tous les blocs des langues offertes
+ * restent affichés. Le bloc d'une langue encore fermée (« data-closed ») reste masqué.
  * Sans dépendance : la page doit s'afficher même quand presque rien n'est en cache.
  */
 
@@ -29,7 +30,7 @@ function storedLanguage(storage) {
  * @returns {string|null} La langue retenue, ou null si aucun bloc ne lui répond
  */
 export function showOfflineLanguage(doc, nav, storage) {
-  const blocks = [...doc.querySelectorAll('.offline-lang')];
+  const blocks = [...doc.querySelectorAll('.offline-lang:not([data-closed])')];
   const wanted = [storedLanguage(storage), ...(nav?.languages ?? [])].map(
     tag => String(tag).toLowerCase().split('-')[0]
   );

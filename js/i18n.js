@@ -7,7 +7,7 @@ import { updateSpeechVoice as esmUpdateSpeechVoice } from './speech.js';
 import { translate as storeTranslate, loadIntoStore } from './i18n-store.js';
 const _warnedMissing = new Set();
 import { eventBus } from './core/eventBus.js';
-import { gameLanguage } from './core/languages.js';
+import { gameLanguage, isOfferedLanguage, offeredLanguage } from './core/languages.js';
 
 export function getTranslation(key, params = {}) {
   const v = storeTranslate(key, params);
@@ -71,7 +71,7 @@ export function applyStaticTranslations() {
 export function updateLanguageButtons() {
   try {
     // La touche « Langue » de chaque barre nomme la langue en cours, dans son écriture
-    const { code, name } = gameLanguage(Storage.loadLanguage?.());
+    const { code, name } = offeredLanguage(Storage.loadLanguage?.());
     document.querySelectorAll('.language-btn-value')?.forEach(value => {
       value.lang = code;
       value.textContent = name;
@@ -104,6 +104,9 @@ export function applyDocumentLanguage(langCode) {
 export const updateSpeechVoice = esmUpdateSpeechVoice;
 
 export async function changeLanguage(langCode) {
+  // Une langue que le jeu n'offre pas (encore fermée, ou inconnue) ne se choisit pas : rien
+  // n'est enregistré, la langue en place reste
+  if (!isOfferedLanguage(langCode)) return false;
   try {
     Storage.saveLanguage(langCode);
   } catch {

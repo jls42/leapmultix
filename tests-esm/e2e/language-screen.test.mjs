@@ -3,7 +3,11 @@
  * - téléphone : menu, « Langue », une langue ; l'écran prend toute la place, le jeu change de
  *   langue et s'en souvient au rechargement ;
  * - grand écran, au clavier seul : ouvrir, parcourir, choisir, refermer par Échap ;
- * - arabe : la liste se lit de droite à gauche, chaque nom rangé à droite.
+ * - arabe : la liste se lit de droite à gauche, chaque nom rangé à droite ;
+ * - un joueur : seules les langues ouvertes, et une langue fermée restée dans le stockage se
+ *   lit en français.
+ * Les trois premiers essaient l'écran avec toutes les langues du dépôt, par la porte d'essai
+ * des postes de développement (« ?langues=toutes »).
  * @jest-environment node
  */
 
@@ -11,7 +15,7 @@ import { describe, expect, test } from '@jest/globals';
 import { chromeSession } from '../helpers/chrome-session.mjs';
 import { chooseLanguage } from '../helpers/game-session.mjs';
 import { NO_SEASON } from '../../js/core/seasons.js';
-import { GAME_LANGS } from '../helpers/languages.mjs';
+import { GAME_LANGS, OPEN_LANGS } from '../helpers/languages.mjs';
 
 const PHONE = { width: 390, height: 844, deviceScaleFactor: 2, isMobile: true, hasTouch: true };
 const DESKTOP = { width: 1280, height: 800, deviceScaleFactor: 1 };
@@ -23,13 +27,25 @@ describe('Écran « Langue » (E2E)', () => {
   let page;
   let errors;
 
-  /** Le jeu ouvert sur « Qui joue ? », dans la langue de départ du navigateur de test */
-  const openGame = async viewport => {
+  /**
+   * Le jeu ouvert sur « Qui joue ? », dans la langue de départ du navigateur de test
+   * @param {Object} viewport
+   * @param {Object} [options]
+   * @param {boolean} [options.asPlayer=false] - Sans la porte d'essai : ce que voit un joueur
+   * @param {string|null} [options.stored=null] - Langue déjà enregistrée dans le navigateur
+   */
+  const openGame = async (viewport, { asPlayer = false, stored = null } = {}) => {
     page = await chrome.newPage();
     errors = [];
     page.on('pageerror', error => errors.push(String(error)));
     await page.setViewport(viewport);
-    await page.goto(`${chrome.server.url}?saison=${NO_SEASON}`, chrome.server.gotoOptions);
+    if (stored) {
+      await page.evaluateOnNewDocument(language => {
+        localStorage.setItem('language', JSON.stringify(language));
+      }, stored);
+    }
+    const door = asPlayer ? '' : '&langues=toutes';
+    await page.goto(`${chrome.server.url}?saison=${NO_SEASON}${door}`, chrome.server.gotoOptions);
     await page.waitForSelector('#slide0.active-slide .top-bar:not([data-top-bar-placeholder])');
     return page.evaluate(() => document.documentElement.lang);
   };
@@ -188,6 +204,36 @@ describe('Écran « Langue » (E2E)', () => {
       checkLeftOfName: true,
       pageWider: false,
     });
+    expect(errors).toEqual([]);
+  }, 60000);
+
+  test('un joueur : seules les langues ouvertes ; une langue fermée déjà enregistrée se lit en français', async () => {
+    const start = await openGame(PHONE, { asPlayer: true, stored: 'ko' });
+    expect(start).toBe('fr');
+    await page.tap('#slide0 .burger-menu-btn');
+    await page.waitForSelector(BUTTON, { visible: true });
+    expect(await page.$eval('#slide0 .language-btn-value', value => value.lang)).toBe('fr');
+    await page.tap(BUTTON);
+    await screenOpen();
+    const shown = await page.evaluate(() => ({
+      languages: [...document.querySelectorAll('.language-option')].map(o => o.dataset.lang),
+      current: document.querySelector('.language-option[aria-current="true"]')?.dataset.lang,
+      // Le choix enregistré n'est pas récrit : la langue reviendra à son ouverture
+      stored: JSON.parse(localStorage.getItem('language')),
+      requested: performance
+        .getEntriesByType('resource')
+        .map(entry => /translations\/([a-z]{2})\.json/.exec(entry.name)?.[1])
+        .filter(Boolean),
+    }));
+    expect([...shown.languages].sort((a, b) => a.localeCompare(b))).toEqual(
+      [...OPEN_LANGS].sort((a, b) => a.localeCompare(b))
+    );
+    expect(shown.current).toBe('fr');
+    expect(shown.stored).toBe('ko');
+    // Les textes français sont bien chargés, et aucune traduction d'une langue fermée n'est
+    // demandée au serveur
+    expect(shown.requested).toContain('fr');
+    expect(shown.requested.filter(code => !OPEN_LANGS.includes(code))).toEqual([]);
     expect(errors).toEqual([]);
   }, 60000);
 });

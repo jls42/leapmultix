@@ -134,7 +134,7 @@ LeapMultix oferuje kompleksowe ćwiczenia z 4 działań arytmetycznych we **wszy
 ### 🌍 Funkcje przekrojowe
 
 - **Wielu użytkowników**: osobny profil dla każdego dziecka wraz z jego postępami; na komputerze klasowym imiona są sortowane, filtr pojawia się od 10 graczy, kosz przechowuje dane przez 30 dni, a dane graczy można zapisać do pliku
-- **Wielojęzyczność**: 15 języków (francuski, angielski, hiszpański, portugalski, niemiecki, włoski, niderlandzki, szwedzki, polski, rumuński, hindi, arabski, japoński, koreański i chiński), przy czym arabski czyta się od prawej do lewej; język wybiera się przyciskiem „Język” w menu
+- **Wielojęzyczność**: obsługa języka francuskiego, angielskiego i hiszpańskiego
 - **Personalizacja**: awatary (pierwszy do wyboru, pozostałe odblokowywane za monety zdobyte podczas gry, po 50 monet każdy), motywy kolorystyczne, tła
 - **Dostępność**: pełna obsługa za pomocą klawiatury, obsługa dotykowa, pauza w trybie Arcade, rozmiar tekstu i wysoki kontrast; sprawdzono za pomocą axe-core, bez naruszeń WCAG poziomu A lub AA na przetestowanych ekranach
 - **Nagrany głos**: gra potrafi odczytywać pytania i słowa zachęty za pomocą nagranego wcześniej głosu syntetycznego, z automatycznym przełączeniem na głos urządzenia. Głosy nie znajdują się w tym repozytorium: witryna leapmultix.jls42.org udostępnia głos Lucie w języku francuskim, Sulafat w języku angielskim i hiszpańskim, a także do wyboru Sulafat i Marie w języku francuskim oraz Jane w języku angielskim (zobacz [Nagrany głos](#-nagrany-głos))
@@ -708,8 +708,6 @@ Witryna udostępniana przez autora oferuje nagrane głosy syntetyczne:
 - w brytyjskiej odmianie angielskiego, europejskiej odmianie hiszpańskiego i brazylijskiej odmianie portugalskiego **Sulafat**, utworzoną za pomocą Google Cloud Text-to-Speech (głos Chirp 3 HD);
 - według wyboru gracza **Sulafat** po francusku, aby zachować ten sam głos w różnych językach;
 - również według wyboru gracza **Marie** po francusku i **Jane** po angielsku, utworzone za pomocą Mistral AI (Voxtral TTS).
-
-W pozostałych jedenastu językach gra czyta głosem urządzenia.
 
 Klipy znajdują się w prywatnym repozytorium oraz w dedykowanym buckecie S3, udostępnianym przez CloudFront pod adresem `/voice/*`. Są generowane jednorazowo: podczas gry nic nie jest wysyłane do tych usług. W ustawieniach menu „Głos” pozwala wybrać głosy dostępne dla danego języka, jeśli jest ich kilka, a informacja obok wskazuje usługę, z której pochodzi słyszany głos.
 

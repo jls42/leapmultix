@@ -323,7 +323,11 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
   test('grand écran : une seule rangée dans chaque langue, en grand texte, avec beaucoup de pièces', async () => {
     page = await chrome.newPage();
     await page.setViewport({ width: 1280, height: 800, deviceScaleFactor: 1 });
-    await page.goto(`${chrome.server.url}?saison=${NO_SEASON}`, chrome.server.gotoOptions);
+    // Toutes les langues du dépôt, fermées comprises, par la porte d'essai du poste
+    await page.goto(
+      `${chrome.server.url}?saison=${NO_SEASON}&langues=toutes`,
+      chrome.server.gotoOptions
+    );
     await createUserAndSkipIntro(page);
     const rows = [];
     for (const lang of GAME_LANGS) {

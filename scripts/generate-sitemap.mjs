@@ -8,7 +8,11 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { LANGS } from './lib/languages.cjs';
+import { LANGUAGES } from '../js/core/languages.js';
+
+// Seules les langues offertes aux joueurs sont annoncées : une langue encore fermée n'a pas de
+// page à montrer
+const LANGS = LANGUAGES.filter(language => language.open === true).map(language => language.code);
 
 // Configuration
 const BASE_URL = 'https://leapmultix.jls42.org';

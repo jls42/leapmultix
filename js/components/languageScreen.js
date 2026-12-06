@@ -8,7 +8,13 @@
  * dans la page une fois fermée, Échap et le retour du téléphone la ferment, le focus y
  * reste tant qu'elle est ouverte puis revient au bouton qui l'a ouverte.
  */
-import { LANGUAGES, gameLanguage, isGameLanguage, languageCode } from '../core/languages.js';
+import {
+  gameLanguage,
+  isOfferedLanguage,
+  languageCode,
+  offeredLanguage,
+  offeredLanguages,
+} from '../core/languages.js';
 import { changeLanguage, getTranslation } from '../utils-es6.js';
 import Storage from '../core/storage.js';
 import { createIcon } from './icons.js';
@@ -37,21 +43,21 @@ function label(key, fallback) {
 /** @returns {string} Code de la langue du jeu en cours */
 export function currentLanguage() {
   try {
-    return gameLanguage(Storage.loadLanguage?.()).code;
+    return offeredLanguage(Storage.loadLanguage?.()).code;
   } catch {
     // Stockage refusé (navigation privée stricte) : la langue d'origine du jeu
-    return gameLanguage(null).code;
+    return offeredLanguage(null).code;
   }
 }
 
 /**
- * Langues du jeu réglées sur l'appareil, dans l'ordre de ses préférences
+ * Langues offertes par le jeu réglées sur l'appareil, dans l'ordre de ses préférences
  * @param {{languages?: readonly string[], language?: string}} [nav]
  * @returns {string[]} Codes, sans doublon
  */
 export function deviceLanguages(nav = globalThis.navigator) {
   const tags = nav?.languages?.length ? nav.languages : [nav?.language];
-  return [...new Set(tags.filter(isGameLanguage).map(languageCode))];
+  return [...new Set(tags.filter(tag => isOfferedLanguage(tag)).map(languageCode))];
 }
 
 /**
@@ -176,7 +182,8 @@ export const LanguageScreen = {
     // Les langues de l'appareil dans l'ordre de ses préférences, les autres dans celui du jeu
     const onDevice = deviceLanguages();
     const device = onDevice.map(code => gameLanguage(code));
-    const others = LANGUAGES.filter(language => !onDevice.includes(language.code));
+    const offered = offeredLanguages();
+    const others = offered.filter(language => !onDevice.includes(language.code));
     const body = this.element.querySelector('.language-screen-body');
     const list = languages => {
       const group = document.createElement('ul');
@@ -186,7 +193,7 @@ export const LanguageScreen = {
     };
     // Aucune langue de l'appareil dans le jeu, ou toutes : une seule liste, sans titre
     if (device.length === 0 || others.length === 0) {
-      body.replaceChildren(list(LANGUAGES));
+      body.replaceChildren(list(offered));
       return;
     }
     body.replaceChildren(

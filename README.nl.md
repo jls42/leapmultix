@@ -132,7 +132,7 @@ LeapMultix biedt in **alle modi** een volledige training van de 4 rekenbewerking
 ### 🌍 Algemene functies
 
 - **Meerdere gebruikers**: één profiel per kind, met de voortgang; op een computer in de klas worden voornamen gesorteerd, verschijnt vanaf 10 spelers een filter, is er een prullenbak met een bewaartermijn van 30 dagen en kunnen spelers in een bestand worden opgeslagen
-- **Meertalig**: 15 talen (Frans, Engels, Spaans, Portugees, Duits, Italiaans, Nederlands, Zweeds, Pools, Roemeens, Hindi, Arabisch, Japans, Koreaans en Chinees), waarbij Arabisch van rechts naar links wordt gelezen; de taal kies je met de knop ‘Taal’ in het menu
+- **Meertalig**: ondersteuning voor Frans, Engels en Spaans
 - **Personalisatie**: avatars (de eerste is vrij te kiezen, de andere worden ontgrendeld met tijdens het spelen verdiende munten en kosten elk 50 munten), kleurenthema's en achtergronden
 - **Toegankelijkheid**: volledige toetsenbordnavigatie, ondersteuning voor aanraking, pauzeren in Arcade, tekstgrootte en hoog contrast; gecontroleerd met axe-core, zonder WCAG-overtredingen van niveau A of AA op de doorlopen schermen
 - **Opgenomen stem**: het spel kan vragen en aanmoedigingen voorlezen met een vooraf opgenomen synthetische stem, met automatische terugval op de stem van het apparaat. De stemmen staan niet in deze repository: de website leapmultix.jls42.org gebruikt Lucie voor Frans, Sulafat voor Engels en Spaans, en biedt voor Frans de keuze tussen Sulafat en Marie en voor Engels Jane (zie [Opgenomen stem](#-opgenomen-stem))
@@ -707,8 +707,6 @@ De door de auteur aangeboden website levert opgenomen synthetische stemmen:
 - in Brits-Engels, Spaans uit Spanje en Braziliaans-Portugees **Sulafat**, gemaakt met Google Cloud Text-to-Speech (stem Chirp 3 HD);
 - naar keuze van de speler **Sulafat** in het Frans, om van de ene taal naar de andere dezelfde stem te behouden;
 - eveneens naar keuze van de speler **Marie** in het Frans en **Jane** in het Engels, gemaakt met Mistral AI (Voxtral TTS).
-
-In de elf andere talen leest het spel voor met de stem van het apparaat.
 
 De clips bevinden zich in een privérepository en in een aparte S3-bucket, die via CloudFront wordt aangeboden op `/voice/*`. Ze worden één keer gegenereerd: tijdens het spelen wordt niets naar deze services verzonden. In de instellingen toont het menu ‘Stem’ de stemmen voor de taal wanneer er meerdere zijn, en vermeldt de aanduiding de service van de stem die wordt gehoord.
 

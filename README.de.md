@@ -134,7 +134,7 @@ LeapMultix bietet in **allen Modi** ein umfassendes Training der vier Grundreche
 ### 🌍 Modusübergreifende Funktionen
 
 - **Mehrere Benutzer**: ein Profil pro Kind mit seinem Fortschritt; auf einem Klassenrechner sortierte Vornamen, Filter ab 10 Spielern, ein Papierkorb mit 30 Tagen Aufbewahrungsfrist und Sicherung der Spieler in einer Datei
-- **Mehrsprachig**: 15 Sprachen (Französisch, Englisch, Spanisch, Portugiesisch, Deutsch, Italienisch, Niederländisch, Schwedisch, Polnisch, Rumänisch, Hindi, Arabisch, Japanisch, Koreanisch und Chinesisch), Arabisch wird von rechts nach links gelesen; die Sprache wird über die Schaltfläche „Sprache“ im Menü gewählt
+- **Mehrsprachig**: Unterstützung für Französisch, Englisch und Spanisch
 - **Personalisierung**: Avatare (der erste ist frei wählbar, die anderen werden mit beim Spielen verdienten Münzen freigeschaltet, jeweils 50 Münzen), Farbschemata, Hintergründe
 - **Barrierefreiheit**: vollständige Tastaturnavigation, Touch-Unterstützung, Pause im Arcade-Modus, Textgröße und hoher Kontrast; mit axe-core geprüft, ohne Verstöße gegen WCAG der Stufe A oder AA auf den getesteten Bildschirmen
 - **Aufgezeichnete Stimme**: Das Spiel kann Fragen und Ermutigungen mit einer vorab aufgezeichneten synthetischen Stimme vorlesen und greift automatisch auf die Stimme des Geräts zurück. Die Stimmen sind nicht in diesem Repository enthalten: Die Website leapmultix.jls42.org stellt Lucie auf Französisch sowie Sulafat auf Englisch und Spanisch bereit; auf Französisch kann zwischen Sulafat und Marie gewählt werden, auf Englisch steht Jane zur Verfügung (siehe [Aufgezeichnete Stimme](#-aufgenommene-stimme))
@@ -708,8 +708,6 @@ Die vom Autor bereitgestellte Website verwendet aufgezeichnete synthetische Stim
 - auf britischem Englisch, spanischem Spanisch und brasilianischem Portugiesisch **Sulafat**, erstellt mit Google Cloud Text-to-Speech (Stimme Chirp 3 HD);
 - nach Wahl des Spielers **Sulafat** auf Französisch, um von einer Sprache zur anderen dieselbe Stimme beizubehalten;
 - ebenfalls nach Wahl des Spielers **Marie** auf Französisch und **Jane** auf Englisch, erstellt mit Mistral AI (Voxtral TTS).
-
-In den elf anderen Sprachen liest das Spiel mit der Stimme des Geräts vor.
 
 Die Clips befinden sich in einem privaten Repository und in einem dafür vorgesehenen S3-Bucket, der über CloudFront unter `/voice/*` bereitgestellt wird. Sie werden einmalig erzeugt: Während des Spiels wird nichts an diese Dienste gesendet. In den Einstellungen bietet das Menü „Stimme“ die Stimmen der jeweiligen Sprache an, wenn mehrere verfügbar sind, und der Hinweis nennt den Dienst der gerade gehörten Stimme.
 

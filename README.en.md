@@ -133,7 +133,7 @@ LeapMultix provides comprehensive practice with all 4 arithmetic operations in *
 ### 🌍 Cross-Cutting Features
 
 - **Multiple users**: one profile per child, with their progress; on a classroom computer, first names are sorted, a filter appears from 10 players onward, deleted profiles remain in the trash for 30 days, and player data can be saved to a file
-- **Multilingual**: 15 languages (French, English, Spanish, Portuguese, German, Italian, Dutch, Swedish, Polish, Romanian, Hindi, Arabic, Japanese, Korean and Chinese), with Arabic read from right to left; the language is chosen with the “Language” button in the menu
+- **Multilingual**: French, English, Spanish and Portuguese; the language is chosen with the “Language” button in the menu
 - **Customization**: avatars (choose the first one freely, unlock the others with coins earned by playing, 50 coins each), color themes, backgrounds
 - **Accessibility**: full keyboard navigation, touch support, pausing in Arcade, text sizing, and high contrast; checked with axe-core, with no WCAG Level A or AA violations on the tested screens
 - **Recorded voice**: the game can read questions and encouragement aloud using a pre-recorded synthetic voice, with automatic fallback to the device voice. The voices are not included in this repository: the leapmultix.jls42.org website uses Lucie in French, Sulafat in English and Spanish, and offers a choice between Sulafat and Marie in French and Jane in English (see [Recorded Voice](#-recorded-voice))
@@ -610,7 +610,7 @@ contextual states, which sets the minimum versions:
 
 ## 🌍 Localization
 
-The game is translated into 15 languages: French (the reference language), English, Spanish, Portuguese, German, Italian, Dutch, Swedish, Polish, Romanian, Hindi, Arabic, Japanese, Korean and Chinese.
+The game is translated into 15 languages: French (the reference language), English, Spanish, Portuguese, German, Italian, Dutch, Swedish, Polish, Romanian, Hindi, Arabic, Japanese, Korean and Chinese. Four are offered to players: French, English, Spanish and Portuguese. The others stay closed until they have their recorded voice (`open` in the list of languages).
 
 The list of languages lives in `js/core/languages.js` (code, name in its own script, reading direction, language requested from the device voice). Adding a language means one entry in that list and its `assets/translations/<code>.json` file: the tests then say what is still missing.
 
@@ -713,8 +713,6 @@ The site provided by the author serves recorded synthetic voices:
 - in British English, Spanish from Spain and Brazilian Portuguese, **Sulafat**, created with Google Cloud Text-to-Speech (Chirp 3 HD voice);
 - at the player's option, **Sulafat** in French, to keep the same voice from one language to the next;
 - also at the player's option, **Marie** in French and **Jane** in English, created with Mistral AI (Voxtral TTS).
-
-In the eleven other languages, the game reads with the device voice.
 
 The clips are stored in a private repository and a dedicated S3 bucket, served by CloudFront at `/voice/*`. They are generated once: during gameplay, nothing is sent to these services. In the settings, the “Voice” menu offers the voices available for the language when there are several, and the attribution names the service behind the voice being heard.
 

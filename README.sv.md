@@ -134,7 +134,7 @@ LeapMultix erbjuder fullständig träning i de fyra räknesätten i **alla läge
 ### 🌍 Övergripande funktioner
 
 - **Flera användare**: en profil per barn med individuella framsteg; på en klassrumsdator sorteras förnamnen, filtrering aktiveras från 10 spelare, papperskorgen sparar i 30 dagar och spelarna kan säkerhetskopieras till en fil
-- **Flerspråkig**: 15 språk (franska, engelska, spanska, portugisiska, tyska, italienska, nederländska, svenska, polska, rumänska, hindi, arabiska, japanska, koreanska och kinesiska), där arabiska läses från höger till vänster; språket väljs med knappen ”Språk” i menyn
+- **Flerspråkig**: Stöd för franska, engelska och spanska
 - **Anpassning**: avatarer (den första kan väljas fritt, övriga låses upp med mynt som tjänas genom att spela och kostar 50 mynt styck), färgteman och bakgrunder
 - **Tillgänglighet**: fullständig tangentbordsnavigering, stöd för pekskärm, paus i arkadläget, textstorlek och hög kontrast; kontrollerad med axe-core utan WCAG-överträdelser på nivå A eller AA på de granskade skärmarna
 - **Inspelad röst**: spelet kan läsa upp frågor och uppmuntrande meddelanden med en förinspelad syntetisk röst och växlar automatiskt till enhetens röst vid behov. Rösterna finns inte i detta arkiv: webbplatsen leapmultix.jls42.org använder Lucie på franska, Sulafat på engelska och spanska samt valfritt Sulafat och Marie på franska och Jane på engelska (se [Inspelad röst](#-inspelad-röst))
@@ -708,8 +708,6 @@ Webbplatsen som tillhandahålls av upphovspersonen erbjuder inspelade syntetiska
 - på brittisk engelska, spanska från Spanien och brasiliansk portugisiska **Sulafat**, skapad med Google Cloud Text-to-Speech (rösten Chirp 3 HD);
 - som spelarens val **Sulafat** på franska, för att behålla samma röst från ett språk till ett annat;
 - också som spelarens val **Marie** på franska och **Jane** på engelska, skapade med Mistral AI (Voxtral TTS).
-
-På de elva andra språken läser spelet med enhetens röst.
 
 Klippen finns i ett privat repository och i en särskild S3-bucket, som levereras av CloudFront via `/voice/*`. De genereras en gång: medan spelet körs skickas ingenting till dessa tjänster. I inställningarna visar menyn ”Röst” språkets röster när det finns flera, och informationstexten anger tjänsten bakom rösten som hörs.
 

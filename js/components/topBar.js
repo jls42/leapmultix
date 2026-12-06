@@ -21,7 +21,7 @@ import UserManager from '../userManager.js';
 import { UserState } from '../core/userState.js';
 import { singleActivation } from '../ui-feedback.js';
 import { createIcon, setIcon } from './icons.js';
-import { gameLanguage } from '../core/languages.js';
+import { offeredLanguage } from '../core/languages.js';
 import { LanguageScreen, currentLanguage } from './languageScreen.js';
 
 const tableSettingsListeners = new WeakSet();
@@ -315,7 +315,7 @@ function applyEffectsState(button, enabled = readEffectsEnabled(), soundOn = isS
 function applyLanguageState(button, activeLang) {
   const value = button.querySelector('.language-btn-value');
   if (!value) return;
-  const { code, name } = gameLanguage(activeLang);
+  const { code, name } = offeredLanguage(activeLang);
   value.lang = code;
   value.textContent = name;
 }

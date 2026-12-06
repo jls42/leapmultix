@@ -1,6 +1,9 @@
 /**
  * Écran « Langue » : ce qu'il liste, dans quel ordre, ce qu'un choix fait, et la tenue au
  * clavier. La langue elle-même ne change pas ici : `changeLanguage` est simulée.
+ * L'écran est essayé avec toutes les langues du dépôt, par la porte d'essai des postes de
+ * développement (« ?langues=toutes ») ; le dernier bloc le regarde comme un joueur le voit,
+ * langues fermées absentes.
  */
 import { afterEach, beforeEach, describe, expect, jest, test } from '@jest/globals';
 import Storage from '../../js/core/storage.js';
@@ -46,12 +49,15 @@ beforeEach(() => {
   });
   Storage.saveLanguage('fr');
   setDeviceLanguages(['fr-FR', 'fr']);
+  // jsdom sert la page depuis « localhost » : la porte d'essai y ouvre les langues fermées
+  history.replaceState(null, '', '/?langues=toutes');
 });
 
 afterEach(() => {
   LanguageScreen.close();
   document.body.innerHTML = '';
   document.body.style.overflow = '';
+  history.replaceState(null, '', '/');
 });
 
 describe('langues de l’appareil', () => {
@@ -273,5 +279,37 @@ describe('écran « Langue »', () => {
     opener.focus();
     expect(press('Tab').defaultPrevented).toBe(true);
     expect(document.activeElement).toBe(screen().querySelector('.language-screen-back'));
+  });
+});
+
+describe('langues fermées : ce que voit un joueur', () => {
+  const OPEN = LANGUAGES.filter(language => language.open === true).map(language => language.code);
+
+  beforeEach(() => {
+    history.replaceState(null, '', '/');
+  });
+
+  test('seules les langues ouvertes sont proposées, dans l’ordre du jeu', () => {
+    setDeviceLanguages(['tr-TR']);
+    LanguageScreen.open(opener);
+    expect(codes()).toEqual(OPEN);
+    expect(OPEN).not.toContain('ko');
+  });
+
+  test('une langue fermée réglée sur l’appareil ne compte pas', () => {
+    expect(deviceLanguages({ languages: ['ko-KR', 'en-US', 'de-DE'] })).toEqual(['en']);
+    setDeviceLanguages(['ko-KR', 'en-US']);
+    LanguageScreen.open(opener);
+    expect(codes()).toEqual(['en', ...OPEN.filter(code => code !== 'en')]);
+  });
+
+  test('une langue fermée restée dans le stockage se lit comme le français, sans y être récrite', () => {
+    Storage.saveLanguage('ko');
+    expect(currentLanguage()).toBe('fr');
+    LanguageScreen.open(opener);
+    expect(
+      options().find(option => option.getAttribute('aria-current') === 'true').dataset.lang
+    ).toBe('fr');
+    expect(Storage.loadLanguage()).toBe('ko');
   });
 });

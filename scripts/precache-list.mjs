@@ -9,8 +9,8 @@
 //   feuilles chargés par leur chemin (« js/….js » de lazy-loader.js, « css/….css »
 //   d'optional-styles-loader.js) ;
 // - les polices des feuilles de style ;
-// - les sons, traductions et images que nomment ces modules : chemin écrit en entier,
-//   gabarit rapproché des fichiers présents (« assets/images/arcade/${avatar}_head… »),
+// - les sons, traductions (des langues ouvertes seulement, js/core/languages.js) et images que
+//   nomment ces modules : chemin écrit en entier, gabarit rapproché des fichiers présents (« assets/images/arcade/${avatar}_head… »),
 //   nom de fichier seul (« snake_apple.png ») ou nom de sprite (loadSpriteSync('chemin'))
 //   cherchés dans assets/images ;
 // - un fond illustré par avatar : le jeu en tire un au hasard, et hors ligne le service
@@ -38,6 +38,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { relativeImportSpecifiers } from './version-module-urls.mjs';
 import { arcadeOfflineImages } from '../js/arcade-sprite-catalog.js';
+import { LANGUAGES } from '../js/core/languages.js';
 import { isSeasonalImage } from '../js/core/seasons.js';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -363,6 +364,21 @@ function firstBackgrounds(index) {
   return [...firsts.values()];
 }
 
+/** Traduction d'une langue : « /assets/translations/<code>.json » */
+const TRANSLATION = /^\/assets\/translations\/([a-z]{2})\.json$/;
+const OPEN_LANGUAGES = new Set(
+  LANGUAGES.filter(language => language.open === true).map(language => language.code)
+);
+
+/**
+ * La traduction d'une langue fermée (js/core/languages.js) : le jeu ne la charge pas, elle n'a
+ * rien à faire dans ce que chaque joueur télécharge à l'installation
+ */
+const isClosedTranslation = sitePath => {
+  const code = TRANSLATION.exec(sitePath)?.[1];
+  return code !== undefined && !OPEN_LANGUAGES.has(code);
+};
+
 /**
  * Liste de préchargement du dépôt
  * @param {string} [root]
@@ -375,7 +391,7 @@ export function buildPrecacheList(root = ROOT) {
   // Images des fêtes (js/core/seasons.js) : quelques jours par an, pas à chaque installation ;
   // hors ligne, l'image classique les remplace
   const all = [...found, ...firstBackgrounds(index), ...arcade].filter(
-    sitePath => !isSeasonalImage(path.posix.basename(sitePath))
+    sitePath => !isSeasonalImage(path.posix.basename(sitePath)) && !isClosedTranslation(sitePath)
   );
   const isImage = sitePath => IMAGE_FAMILY.test(sitePath) || sitePath.startsWith(GENERATED);
   return {

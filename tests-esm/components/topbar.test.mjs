@@ -3,7 +3,7 @@ import { setTranslations } from '../../js/i18n-store.js';
 import Storage from '../../js/core/storage.js';
 import { eventBus } from '../../js/core/eventBus.js';
 import fs from 'node:fs';
-import { GAME_LANGS } from '../helpers/languages.mjs';
+import { CLOSED_LANGS, GAME_LANGS, OPEN_LANGS } from '../helpers/languages.mjs';
 import { LANGUAGES } from '../../js/core/languages.js';
 
 const { TopBar } = await import('../../js/components/topBar.js');
@@ -144,10 +144,16 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(value.lang).toBe('fr');
 
     document.getElementById('slide7').appendChild(bar);
-    for (const code of GAME_LANGS) {
+    for (const code of OPEN_LANGS) {
       TopBar.updateLanguageButtons(code);
       expect(value.lang).toBe(code);
       expect(value.textContent).toBe(LANGUAGES.find(language => language.code === code).name);
+    }
+    // Une langue encore fermée ne s'affiche pas : la touche nomme le français
+    for (const code of CLOSED_LANGS) {
+      TopBar.updateLanguageButtons(code);
+      expect(value.lang).toBe('fr');
+      expect(value.textContent).toBe('Français');
     }
   });
 
@@ -162,7 +168,7 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(bar.querySelector('.top-bar-nav').classList.contains('is-open')).toBe(false);
     const screen = document.querySelector('.language-screen');
     expect(screen.hidden).toBe(false);
-    expect(screen.querySelectorAll('.language-option')).toHaveLength(GAME_LANGS.length);
+    expect(screen.querySelectorAll('.language-option')).toHaveLength(OPEN_LANGS.length);
     expect(screen.contains(document.activeElement)).toBe(true);
 
     screen.querySelector('.language-screen-back').click();

@@ -6,6 +6,11 @@
  *
  * Une langue de plus : une entrée ici, son fichier `assets/translations/<code>.json`, puis
  * les tests disent ce qui manque encore.
+ *
+ * Toutes les langues de cette liste ne sont pas offertes aux joueurs : une langue reste fermée
+ * tant qu'elle n'a pas sa voix enregistrée. Fermée, elle garde ses textes, ses scripts et ses
+ * tests, mais le jeu ne la propose pas, ne la choisit pas de lui-même et ne la charge pas.
+ * L'ouvrir : `open: true` ici, puis les tests disent quelles pages la citer.
  */
 
 /**
@@ -16,15 +21,17 @@
  * @property {string} speech - Langue demandée à la voix de l'appareil (BCP 47)
  * @property {boolean} [recorded] - Vrai quand le jeu a une voix enregistrée dans cette langue
  *   (scripts/voice/voices.json) ; sinon c'est la voix de l'appareil qui lit
+ * @property {boolean} [open] - Vrai quand la langue est offerte aux joueurs ; une langue ne
+ *   s'ouvre qu'avec sa voix enregistrée
  */
 
 /** @type {readonly GameLanguage[]} */
 export const LANGUAGES = Object.freeze(
   [
-    { code: 'fr', name: 'Français', dir: 'ltr', speech: 'fr-FR', recorded: true },
-    { code: 'en', name: 'English', dir: 'ltr', speech: 'en-US', recorded: true },
-    { code: 'es', name: 'Español', dir: 'ltr', speech: 'es-ES', recorded: true },
-    { code: 'pt', name: 'Português', dir: 'ltr', speech: 'pt-BR', recorded: true },
+    { code: 'fr', name: 'Français', dir: 'ltr', speech: 'fr-FR', recorded: true, open: true },
+    { code: 'en', name: 'English', dir: 'ltr', speech: 'en-US', recorded: true, open: true },
+    { code: 'es', name: 'Español', dir: 'ltr', speech: 'es-ES', recorded: true, open: true },
+    { code: 'pt', name: 'Português', dir: 'ltr', speech: 'pt-BR', recorded: true, open: true },
     { code: 'de', name: 'Deutsch', dir: 'ltr', speech: 'de-DE' },
     { code: 'it', name: 'Italiano', dir: 'ltr', speech: 'it-IT' },
     { code: 'nl', name: 'Nederlands', dir: 'ltr', speech: 'nl-NL' },
@@ -72,6 +79,54 @@ export function isGameLanguage(tag) {
  */
 export function gameLanguage(tag) {
   return BY_CODE.get(languageCode(tag)) ?? BY_CODE.get(DEFAULT_LANGUAGE);
+}
+
+/** Postes de développement : les seuls où la porte d'essai des langues fermées existe */
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+/**
+ * Porte d'essai : sur un poste de développement, « ?langues=toutes » offre aussi les langues
+ * fermées, pour les essayer avant leur ouverture. Elle n'existe pas sur le site.
+ * @param {{hostname?: string, search?: string}|undefined} location
+ * @returns {boolean}
+ */
+function previewsClosedLanguages(location) {
+  if (!location || !LOCAL_HOSTS.has(location.hostname)) return false;
+  return new URLSearchParams(location.search ?? '').get('langues') === 'toutes';
+}
+
+/**
+ * Langues offertes aux joueurs, dans l'ordre de la liste : celles que le jeu propose, choisit
+ * de lui-même et charge
+ * @param {{hostname?: string, search?: string}} [location] - Adresse de la page
+ * @returns {readonly GameLanguage[]}
+ */
+export function offeredLanguages(location = globalThis.location) {
+  return previewsClosedLanguages(location)
+    ? LANGUAGES
+    : LANGUAGES.filter(language => language.open === true);
+}
+
+/**
+ * Vrai si cette langue est offerte aux joueurs
+ * @param {unknown} tag - « de », « de-AT »…
+ * @param {{hostname?: string, search?: string}} [location] - Adresse de la page
+ * @returns {boolean}
+ */
+export function isOfferedLanguage(tag, location = globalThis.location) {
+  const code = languageCode(tag);
+  return offeredLanguages(location).some(language => language.code === code);
+}
+
+/**
+ * La langue offerte qui répond à une demande : la sienne si le jeu l'offre, sinon le français.
+ * Une langue fermée restée dans un stockage se lit donc comme le français, sans y être récrite.
+ * @param {unknown} tag - « fr », « pt-BR », ou n'importe quoi d'autre
+ * @param {{hostname?: string, search?: string}} [location] - Adresse de la page
+ * @returns {GameLanguage}
+ */
+export function offeredLanguage(tag, location = globalThis.location) {
+  return isOfferedLanguage(tag, location) ? gameLanguage(tag) : BY_CODE.get(DEFAULT_LANGUAGE);
 }
 
 /**
