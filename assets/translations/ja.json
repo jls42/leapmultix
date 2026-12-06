@@ -31,7 +31,7 @@
       "mismatch": "ペアじゃないよ。もう一回！",
       "cardHidden": "上から{row}番目、左から{col}番目：うらむきのカード",
       "cardShown": "上から{row}番目、左から{col}番目：{content}",
-      "cardFound": "上から{row}番目、左から{col}番目：{content}、見つけたペア",
+      "cardFound": "上から{row}番目、左から{col}番目：{content}、ペアがそろった",
       "welcome": "かけ算のペアをぜんぶ見つけよう！",
       "intro": "かけ算とその答えのペアを見つけよう！",
       "controls": {
@@ -105,8 +105,8 @@
   "challenge_medium": "ふつう（60びょう）",
   "challenge_mode": "チャレンジモード",
   "challenge_mode_title": "チャレンジ",
-  "challenge_result_message_excellent": "すばらしい！九九をよくおぼえているね！",
-  "challenge_result_message_extraordinary": "ものすごいきろく！九九はもうかんぺきだね！",
+  "challenge_result_message_excellent": "すばらしい！計算がよくできているね！",
+  "challenge_result_message_extraordinary": "ものすごいきろく！計算はもうかんぺきだね！",
   "challenge_result_message_good": "よくできました！そのちょうし！",
   "challenge_result_message_keep_practicing": "れんしゅうをつづけよう。きっとうまくなるよ！",
   "challenge_results_title": "チャレンジのけっか",
@@ -186,7 +186,7 @@
   "difficulty_medium": "ふつう",
   "discovery_click_multiplication": "上のかけ算を一つえらんでね",
   "discovery_click_operation": "上の計算を一つえらんでね。",
-  "discovery_desc": "九九を見て、おぼえよう",
+  "discovery_desc": "計算を絵で見て、おぼえよう",
   "discovery_lab_intro": "だんをえらぶと、絵で一つずつ見られるよ。",
   "discovery_lab_intro_operations": "レベルをえらぶと、計算を絵で一つずつ見られるよ。",
   "addition": "たし算",
@@ -244,7 +244,7 @@
   "multiinvaders_desc": "まちがった答えをもったモンスターをうとう。正しい答えには、まほうをかけられた友だちがかくれているよ。うたなければ、たすけられるよ！",
   "multiinvaders_instruction": "まちがった答えをうとう。正しい答えはうたないでね。たすけをまつ友だちがかくれているよ！",
   "multimiam_mode_title": "MultiMiam",
-  "multisnake_desc": "正しい答えを食べて、ヘビを大きくしよう。まちがった答えと自分のしっぽには気をつけて！",
+  "multisnake_desc": "正しい答えを食べて、ヘビを大きくしよう。まちがった答えと自分のしっぽに気をつけて！",
   "multisnake_title": "MultiSnake",
   "new_badge_unlocked": "新しいバッジをゲット",
   "new_user_label": "きみの名前",
@@ -353,7 +353,7 @@
   "mnemonic_8": "8のだん：あいての数をばいにするのを、三回くりかえすよ。",
   "mnemonic_9": "9のだん：9 × 1から9 × 10まで、答えの数字をたすと9になるよ（たとえば9 × 5 = 45で、4 + 5 = 9）。",
   "mnemonic_10": "10のだん：あいての数の後ろに0をつけるだけ。",
-  "division_tip_multiples": "{divisor}のだんの答えは、{divisor}のばい数だよ。あまりを出さずに、同じ数ずつ{divisor}こに分けられるんだ。こういう数を「{divisor}でわりきれる」といって、{divisor}はその数のやく数の一つだよ。",
+  "division_tip_multiples": "{divisor}のだんの答えは、{divisor}のばい数だよ。あまりを出さずに、同じ数ずつ{divisor}グループに分けられるんだ。こういう数を「{divisor}でわりきれる」といって、{divisor}はその数のやく数の一つだよ。",
   "division_tip_2": "一のくらいが0、2、4、6、8の数は、2でわりきれるよ。こういう数をぐう数というよ。",
   "division_tip_3": "数字をぜんぶたした答えが3のばい数なら、その数は3でわりきれるよ（たとえば345: 3 + 4 + 5 = 12）。",
   "division_tip_5": "一のくらいが0か5の数は、5でわりきれるよ。",
@@ -467,8 +467,8 @@
   "no_scores_yet": "スコアはまだないよ",
   "problem_templates": [
     "りんごが{table, plural, other {#こ}}ずつ入ったはこが、{num, plural, other {#こ}}あるよ。りんごはぜんぶで何こ？",
-    "{num, plural, other {#人}}ずつのグループを、{table, plural, other {#グループ}}つくったよ。子どもはぜんぶで何人？",
-    "ロケットが、{num, plural, other {#マス}}ずつ{table, plural, other {#回}}ジャンプするよ。ぜんぶで何マスすすむ？"
+    "{table, plural, other {#人}}ずつのグループを、{num, plural, other {#グループ}}つくったよ。子どもはぜんぶで何人？",
+    "ロケットが、{table, plural, other {#マス}}ずつ{num, plural, other {#回}}ジャンプするよ。ぜんぶで何マスすすむ？"
   ],
   "problem_templates_addition": [
     "かごにチョコレートが{a, plural, other {#こ}}あるよ。そこへ{b, plural, other {#こ}}入れると、チョコレートはぜんぶで何こ？",
