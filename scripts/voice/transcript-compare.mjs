@@ -246,7 +246,8 @@ const ARABIC_NUMBERS = [
 const ARABIC_HEARD = [
   [0, 'سفر'],
   [2, 'اثنان اثنين ثنين اتنين اثناني'],
-  [3, 'تلاتة تلاثة ثلاتة'],
+  // « ث » rendu « س », comme le disent bien des lecteurs du Levant
+  [3, 'تلاتة تلاثة ثلاتة سلاثة سلاسة ثلاسة'],
   [8, 'تمانية ثمنية تمنية'],
   // « ع » rendu « ح » : « ستة حشر », « يساوي حشرة »
   [10, 'حشر حشرة'],
@@ -260,7 +261,7 @@ WORDS.ar = {
       forms.split(' ').map(form => [foldArabic(form), value])
     )
   ),
-  hundreds: ['مئة', 'مائة'].map(foldArabic),
+  hundreds: ['مئة', 'مائة', 'ميا'].map(foldArabic),
   thousands: ['ألف', 'آلاف'].map(foldArabic),
   joiners: [],
   // « وعشرون », et l'article que Whisper ajoute parfois (« قسمة الثمانية ») ; le plus long d'abord
@@ -434,6 +435,17 @@ const ARABIC_UNIT_WORDS = [...ARABIC_NUMBERS, ...ARABIC_HEARD]
 // (« 3 و 30 », « 6.90 », « 4 وستون » pour 33, 96, 64 ; « 4 10 », « 9 عشر » pour 14, 19), et les
 // signes à la place des mots. Deux unités (« 3 و 6 ») restent deux nombres : le clip s'écoute.
 WHISPER_SPELLINGS.ar = [
+  // « 700 وستون », « 3500 واحد » : les centaines en chiffres, la suite en lettres (760, 3501)
+  [
+    new RegExp(`(?<!\\d)(\\d*[1-9]00)\\s*و?\\s*(${ARABIC_TENS_WORDS})(?![\\p{L}\\p{N}])`, 'gu'),
+    (_match, hundreds, tens) => String(Number(hundreds) + ARABIC_TENS.get(tens)),
+  ],
+  [
+    /(?<!\d)(\d*[1-9]00)\s+و?(?:واحد|احد)(?![\p{L}\p{N}])/gu,
+    (_match, hundreds) => String(Number(hundreds) + 1),
+  ],
+  // « 507 و60 » : la centaine et l'unité, puis la dizaine (567)
+  [/(?<!\d)([1-9])0([1-9])\s*و\s*([2-9])0(?!\d)/g, '$1$3$2'],
   // « 32 و 30 » : le nombre déjà écrit, puis sa dizaine redite
   [/(?<!\d)([2-9])([1-9])\s*و\s*\1(?:0)(?!\d)/g, '$1$2'],
   // « أربعة 10 », « أحد 10 » : l'unité en lettres, « عشر » en chiffres
