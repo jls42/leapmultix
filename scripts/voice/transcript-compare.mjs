@@ -202,7 +202,8 @@ function foldArabic(text) {
 }
 
 /**
- * Hindi : une seule écriture par mot. Le nukta tombe (« हज़ार », « हजार »), le chandrabindu se
+ * Hindi : une seule écriture par mot. « ड़ » et « ढ़ » se ramènent à « र », qu'on entend à leur
+ * place (« अड़तीस », « अरतीस »), le nukta tombe ailleurs (« हज़ार », « हजार »), le chandrabindu se
  * ramène à l'anusvara (« पाँच », « पांच »), et les chiffres devanagari deviennent ceux du jeu.
  * Les signes voyelles restent : ce sont eux qui distinguent les mots.
  * @param {string} text
@@ -211,8 +212,9 @@ function foldArabic(text) {
 function foldHindi(text) {
   return text
     .normalize('NFD')
-    .replaceAll('़', '')
-    .replaceAll('ँ', 'ं')
+    .replaceAll(/[डढ]\u093c/g, 'र')
+    .replaceAll('\u093c', '')
+    .replaceAll('\u0901', '\u0902')
     .normalize('NFC')
     .replaceAll(/[०-९]/g, digit => String(digit.codePointAt(0) - 0x966));
 }
@@ -303,18 +305,79 @@ const HINDI_VARIANTS = [
   ...Array.from({ length: 9 }, (_, i) => [91 + i, hindiNumberWords(91 + i).replace(/नवे$/, 'नबे')]),
 ];
 
-// Chaque nombre de 0 à 99 a son mot : la table vient du module qui les écrit pour la voix.
+/** Lettres hindies ramenées à leur son le plus proche : aspirées, rétroflexes, voyelles longues */
+const HINDI_PLAIN = new Map(
+  Object.entries({
+    ख: 'क',
+    घ: 'ग',
+    छ: 'च',
+    झ: 'ज',
+    ठ: 'त',
+    ट: 'त',
+    ढ: 'द',
+    ड: 'द',
+    थ: 'त',
+    ध: 'द',
+    फ: 'प',
+    भ: 'ब',
+    ण: 'न',
+    श: 'स',
+    ष: 'स',
+    ई: 'इ',
+    ऊ: 'उ',
+    ऐ: 'ए',
+    औ: 'ओ',
+    'ी': 'ि',
+    'ू': 'ु',
+    'ै': 'े',
+    'ौ': 'ो',
+  })
+);
+
+/**
+ * Clé sonore d'un mot hindi : Whisper écrit les nombres comme il les entend (« सोला » pour
+ * « सोलह », « उन्चास » pour « उनचास », « अरतालीस » pour « अड़तालीस »). Aspirées et rétroflexes
+ * rejoignent leur consonne simple, « ड़ » devient « र », les voyelles longues leur brève, le
+ * « ह » ou le « ा » final et les lettres doublées tombent. Deux paires de nombres se confondent
+ * alors (« सात » et « साठ », « सत्रह » et « सत्तर ») : voir HINDI_SAME_SOUND.
+ * @param {string} word
+ * @returns {string}
+ */
+function hindiSoundKey(word) {
+  const flat = word
+    .normalize('NFD')
+    .replaceAll(/[डढ]\u093c/g, 'र')
+    .replaceAll(/[\u093c\u0901\u0902\u0903\u094d]/g, '');
+  const plain = [...flat].map(letter => HINDI_PLAIN.get(letter) ?? letter).join('');
+  return plain
+    .replace(/ह$/, '')
+    .replace(/ा$/, '')
+    .replaceAll(/(.)\1+/gu, '$1');
+}
+
+/** Nombres que leur clé sonore ne distingue pas : entendre l'un pour l'autre n'est pas une faute */
+const HINDI_SAME_SOUND = [
+  [7, 60],
+  [17, 70],
+];
+
+// Chaque nombre de 0 à 99 a son mot : la table vient du module qui les écrit pour la voix, rangée
+// par clé sonore (le plus petit nombre d'abord : « सात » vaut 7, qui seul précède « सौ »).
 // « सौ » et « हज़ार » multiplient ce qui précède (« एक सौ आठ », « दो हज़ार दो सौ तेरह »)
 WORDS.hi = {
-  units: Object.fromEntries([
-    ...Array.from({ length: 100 }, (_, n) => [foldHindi(hindiNumberWords(n)), n]),
-    ...HINDI_VARIANTS.map(([value, form]) => [foldHindi(form), value]),
-  ]),
-  hundreds: ['सौ'].map(foldHindi),
-  thousands: ['हज़ार'].map(foldHindi),
+  units: Object.fromEntries(
+    [
+      ...Array.from({ length: 100 }, (_, n) => [hindiSoundKey(hindiNumberWords(n)), n]),
+      ...HINDI_VARIANTS.map(([value, form]) => [hindiSoundKey(form), value]),
+    ].reverse()
+  ),
+  hundreds: ['सौ'].map(hindiSoundKey),
+  thousands: ['हज़ार'].map(hindiSoundKey),
   joiners: [],
   // « 1000, 10 से विभाज्य है » : la virgule sépare deux nombres que rien d'autre ne sépare
   clauses: /,\s+/,
+  key: hindiSoundKey,
+  sameSound: HINDI_SAME_SOUND,
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
@@ -360,6 +423,10 @@ function isNumberWord(token, words) {
  * reste entier)
  */
 function numberToken(token, words) {
+  if (words?.key) {
+    const key = words.key(token);
+    return isNumberWord(key, words) ? key : token;
+  }
   if (!words?.prefixes || isNumberWord(token, words)) return token;
   for (const prefix of words.prefixes) {
     const bare = token.startsWith(prefix) ? token.slice(prefix.length) : '';
@@ -533,6 +600,22 @@ WHISPER_SPELLINGS.ar = [
   ],
 ];
 
+// Hindi : Whisper écrit en lettres latines les mots venus de l'anglais, et les signes à la place
+// des mots
+WHISPER_SPELLINGS.hi = [
+  [/\bquiz\b/gi, 'क्विज़'],
+  [/\bstopwatch\b/gi, 'स्टॉपवॉच'],
+  [/\badventure\b/gi, 'एडवेंचर'],
+  [/\barcade\b/gi, 'आर्केड'],
+  [/\bmode\b/gi, 'मोड'],
+  [/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 गुणा '],
+  [/(\d)\s*\+\s*(?=\d)/g, '$1 जमा '],
+  [/(\d)\s*-\s*(?=\d)/g, '$1 घटा '],
+  [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 भाग '],
+  [/(\d)\s*=\s*(?=\d)/g, '$1 बराबर '],
+  [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
+];
+
 /** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
 const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');
 
@@ -558,9 +641,17 @@ export function compareTranscript(expected, heard, lang) {
   const b = normalizeForComparison(respelled(heard, lang), lang);
   const expectedNumbers = numbersOf(a);
   const heardNumbers = numbersOf(b);
+  // Même son : mêmes centaines, et des deux derniers chiffres que la langue confond à l'oreille
+  // (hindi : 270 « दो सौ सत्तर » relu 217)
+  const sameSound = (n, m) =>
+    n === m ||
+    (Math.floor(n / 100) === Math.floor(m / 100) &&
+      (WORDS[lang]?.sameSound ?? []).some(
+        pair => pair.includes(n % 100) && pair.includes(m % 100)
+      ));
   const numbersMatch =
     expectedNumbers.length === heardNumbers.length &&
-    expectedNumbers.every((n, i) => n === heardNumbers[i]);
+    expectedNumbers.every((n, i) => sameSound(n, heardNumbers[i]));
   // Les accents ne comptent pas dans la ressemblance ; les nombres, déjà lus, ne changent pas
   const similarity =
     1 -

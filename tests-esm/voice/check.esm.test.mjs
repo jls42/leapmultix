@@ -79,6 +79,11 @@ describe('Nombres en lettres ramenés en chiffres', () => {
     ['hi', 'पांच जमा छः', '5 जमा 6'],
     ['hi', '७ गुणा ८', '7 गुणा 8'],
     ['hi', 'एक हज़ार, दस से विभाज्य है', '1000 10 से विभाज्य है'],
+    // Nombres écrits par Whisper comme il les entend : la clé sonore les retrouve
+    ['hi', 'सही जवाब सोला है', 'सही जवाब 16 है'],
+    ['hi', 'सही जवाब उन्चास है', 'सही जवाब 49 है'],
+    ['hi', 'सही जवाब अरतालीस है', 'सही जवाब 48 है'],
+    ['hi', 'सही जवाब असी है', 'सही जवाब 80 है'],
   ])('%s : %s', (lang, text, expected) => {
     expect(normalizeForComparison(text, lang).join(' ')).toBe(expected);
   });
@@ -121,6 +126,14 @@ describe('Séparateur des milliers écrit par Whisper', () => {
     ['ar', 'كم يساوي 30 قسمة 3؟', 'كم يساوي 3 قسمة 3؟', true],
     ['ar', '54 قسمة 6 يساوي 8', '45 قسم 6 يساوي 8', true],
     ['ar', '6 زائد كم يساوي 13؟', 'زايد كم يساوي 13؟', true],
+    // Hindi : « सात » et « साठ » se confondent à l'oreille de Whisper, les mots anglais sortent
+    // en lettres latines ; un autre nombre reste signalé
+    ['hi', 'ओह, नहीं! सही जवाब 60 है।', 'ओ, नहीं, सही जवाब साथ है.', false],
+    ['hi', 'ओह, नहीं! सही जवाब 7 है।', 'ओ, नहीं, सही जवाब साथ है.', false],
+    ['hi', 'ओह, नहीं! सही जवाब 17 है।', 'ओ, नहीं, सही जवाब सत्रा है.', false],
+    ['hi', 'ओह, नहीं! सही जवाब 39 है।', 'ओ नहीं, सही जवाब 49 है.', true],
+    ['hi', 'क्विज़ मोड', 'quiz mode', false],
+    ['hi', '10 गुणा 3 कितना होता है?', '10 x 3 कितना होता है?', false],
     ['fr', '2213 est divisible par 3', '2 213 est divisible par 3.', false],
     ['fr', '2213 est divisible par 3', '2\u202f213 est divisible par 3.', false],
     // Un séparateur ne vaut que devant trois chiffres : deux nombres restent deux nombres
