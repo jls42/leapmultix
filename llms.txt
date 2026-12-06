@@ -1,8 +1,8 @@
 # LeapMultix
 
 > Free, open-source mental math game for children aged 6 to 12: multiplication
-> tables, addition, subtraction and division. Available in French, English and
-> Spanish. No ads, no account, works offline.
+> tables, addition, subtraction and division. Available in French, English,
+> Spanish and Portuguese. No ads, no account, works offline.
 
 LeapMultix runs in the browser and can be installed as an app. It offers six
 game modes and seven arcade mini-games, with a recorded voice that reads the

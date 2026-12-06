@@ -706,7 +706,7 @@ npm run serve
 
 Il sito offerto dall'autore fornisce voci sintetiche registrate:
 
-- in francese, **Lucie**, creata con ElevenLabs (modello Eleven v3);
+- in francese, **Lucie**, creata con ElevenLabs (modello Eleven v4);
 - in inglese britannico e in spagnolo di Spagna, **Sulafat**, creata con Google Cloud Text-to-Speech (voce Chirp 3 HD);
 - a scelta del giocatore, **Sulafat** in francese, per mantenere la stessa voce nelle tre lingue;
 - sempre a scelta del giocatore, **Marie** in francese e **Jane** in inglese, create con Mistral AI (Voxtral TTS).
@@ -717,7 +717,7 @@ Le clip risiedono in un repository privato e in un bucket S3 dedicato, distribui
 
 La pipeline è gestita dagli script in `scripts/voice/` e viene eseguita sul computer del proprietario, mai nella CI pubblica. Le chiavi dei fornitori (ElevenLabs per Lucie, Google Cloud Text-to-Speech per Sulafat, Mistral per Marie e Jane) rimangono in un file `.env` esterno al repository, passato tramite `node --env-file`: nessuna chiave entra in git. Lo skill Claude Code [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) illustra la procedura passo dopo passo (quality gate, approvazioni, riprese); i dettagli sono disponibili in [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Stimare** le frasi rimanenti e i caratteri da pagare (Eleven v3: circa 0,53 crediti per carattere; Chirp 3 HD: 30 $ per milione di caratteri, con il primo milione di ogni mese gratuito; Voxtral TTS: 16 $ per milione).
+1. **Stimare** le frasi rimanenti e i caratteri da pagare (Eleven v4: circa 0,44 crediti per carattere; Chirp 3 HD: 30 $ per milione di caratteri, con il primo milione di ogni mese gratuito; Voxtral TTS: 16 $ per milione).
 2. **Generare**. Eseguendo nuovamente lo stesso comando si riprende ciò che manca. Quando i crediti sono esauriti, lo script si arresta correttamente (codice 3) senza lasciare file scritti solo in parte. `--max-total-chars` limita la spesa cumulativa della versione: ogni risposta pagata viene registrata non appena ricevuta in un registro che sopravvive a un arresto improvviso. Per Google e Mistral, che non forniscono alcun saldo consultabile, questa è l'unica protezione.
 3. **Controllare**: ogni frase dispone della propria clip e ogni MP3 è valido. Whisper trascrive quindi localmente ogni clip e il controllo segnala i numeri compresi erroneamente e le durate anomale. `voice:review` esegue in sequenza Whisper, questo controllo e la pagina di ascolto con un solo comando.
 4. **Ascoltare** nella pagina di ascolto (`voice:listen`) le clip segnalate e un campione di forme femminili («une fois 7»), che Whisper non distingue. Ogni clip dispone di una casella «da rifare», che la aggiunge all'elenco delle clip scartate.

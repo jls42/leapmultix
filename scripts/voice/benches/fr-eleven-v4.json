@@ -1,0 +1,66 @@
+{
+  "id": "fr-eleven-v4",
+  "lang": "fr",
+  "name": "Lucie en v4",
+  "title": "Lucie avec le nouveau modèle v4 ?",
+  "intro": "ElevenLabs a sorti une nouvelle génération de modèles, Eleven v4. Lucie, la voix par défaut du français, dit ici les mêmes phrases avec le modèle d'aujourd'hui (v3, clips déjà publiés) et avec les deux modèles v4. À écouter surtout : les nombres, « une fois 7 », « 11 », le ton des bravos, et si la voix reste la même d'une phrase à l'autre.",
+  "question": "Quel modèle sonne le mieux pour le jeu ?",
+  "none": "Aucune différence qui vaille : garder v3",
+  "note": "Ce banc ne décide que du modèle. Réenregistrer tout le français resterait une décision à part.",
+  "voices": [
+    {
+      "slug": "lucie-v3",
+      "name": "Lucie v3",
+      "note": "celle du jeu aujourd'hui",
+      "version": "lucie-v3-3"
+    },
+    {
+      "slug": "lucie-v4",
+      "name": "Lucie v4",
+      "note": "nouveau modèle",
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      },
+      "saidOverrides": {
+        "50 moins 1 ?": "50 moins z'un ?",
+        "6 moins 1 ?": "6 moins z'un ?",
+        "15 moins 1 ?": "15 moins z'un ?"
+      }
+    },
+    {
+      "slug": "lucie-v4-turbo",
+      "name": "Lucie v4 Turbo",
+      "note": "nouveau modèle, moitié prix",
+      "provider": "elevenlabs",
+      "voiceId": "YxrwjAKoUKULGd0g8K9Y",
+      "model": "eleven_v4_turbo",
+      "languageCode": "fr",
+      "sourceFormat": "mp3_44100_128",
+      "settings": {
+        "stability": 0.5,
+        "similarity_boost": 0.75
+      },
+      "saidOverrides": {
+        "50 moins 1 ?": "50 moins z'un ?",
+        "6 moins 1 ?": "6 moins z'un ?",
+        "15 moins 1 ?": "15 moins z'un ?"
+      }
+    }
+  ],
+  "include": [
+    "6 fois 7 ?",
+    "50 moins 1 ?",
+    "108 divisé par 12 ?",
+    "6 moins 1 ?",
+    "15 moins 1 ?",
+    "6 plus 4 ?",
+    "10 moins 4 ?"
+  ],
+  "size": 26
+}

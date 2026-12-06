@@ -30,6 +30,7 @@ const LANGUAGES = [
   { code: 'fr', short: 'FR', name: 'Français' },
   { code: 'en', short: 'EN', name: 'English' },
   { code: 'es', short: 'ES', name: 'Español' },
+  { code: 'pt', short: 'PT', name: 'Português' },
 ];
 
 /**

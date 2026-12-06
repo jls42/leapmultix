@@ -10,7 +10,7 @@ const path = require('node:path');
 
 const translationsDir = path.join(__dirname, '..', 'assets', 'translations');
 const refLang = 'fr';
-const otherLangs = ['en', 'es'];
+const otherLangs = ['en', 'es', 'pt'];
 
 // Ensure predictable alphabetical ordering regardless of runtime locale settings
 const alphabeticalCompare = (a, b) => a.localeCompare(b);

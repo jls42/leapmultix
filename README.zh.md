@@ -687,7 +687,7 @@ npm run serve
 
 作者提供的网站会播放已录制的合成语音：
 
-- 法语使用 **Lucie**，由 ElevenLabs 创建（Eleven v3 模型）；
+- 法语使用 **Lucie**，由 ElevenLabs 创建（Eleven v4 模型）；
 - 英式英语和西班牙西班牙语使用 **Sulafat**，由 Google Cloud Text-to-Speech 创建（Chirp 3 HD 语音）；
 - 玩家也可以在法语中选择 **Sulafat**，从而在三种语言中保持相同的声音；
 - 玩家还可以选择法语的 **Marie** 和英语的 **Jane**，它们由 Mistral AI 创建（Voxtral TTS）。
@@ -698,7 +698,7 @@ npm run serve
 
 该流水线编写在 `scripts/voice/` 中，只在所有者的电脑上运行，绝不会在公共 CI 中运行。服务提供商的密钥（Lucie 使用 ElevenLabs、Sulafat 使用 Google Cloud Text-to-Speech、Marie 和 Jane 使用 Mistral）保存在仓库外的 `.env` 文件中，并通过 `node --env-file` 传入：任何密钥都不会进入 git。Claude Code skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) 会逐步执行流程（门禁、确认、恢复）；详细说明见 [`docs/voix-enregistree.md`](docs/voix-enregistree.md)。
 
-1. **估算**剩余句子数量和需要付费的字符数（Eleven v3：每个字符约 0.53 个额度；Chirp 3 HD：每百万字符 30 美元，每月首个一百万字符免费；Voxtral TTS：每百万字符 16 美元）。
+1. **估算**剩余句子数量和需要付费的字符数（Eleven v4：每个字符约 0.44 个额度；Chirp 3 HD：每百万字符 30 美元，每月首个一百万字符免费；Voxtral TTS：每百万字符 16 美元）。
 2. **生成**。重新运行同一命令会继续生成缺失内容。当额度耗尽时，脚本会正常停止（代码 3），不会留下写入不完整的文件。`--max-total-chars` 限制该版本的累计支出：每次收到付费响应后都会立即登记到记录中，即使进程突然中止，记录也会保留。对于无法查询余额的 Google 和 Mistral，这是唯一的保护措施。
 3. **检查**：每个句子都有对应的音频片段，并且每个 MP3 都有效。随后 Whisper 会在本地转录每个片段，检查程序会标记听错的数字和异常时长。`voice:review` 可通过一条命令依次运行 Whisper、该检查以及试听页面。
 4. 在试听页面（`voice:listen`）上**试听**被标记的音频片段，以及一组阴性形式样本（“一次 7”），因为 Whisper 无法区分这些形式。每个片段都有一个“重新生成”复选框，选中后会将其加入弃用片段列表。

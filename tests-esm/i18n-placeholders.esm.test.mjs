@@ -6,7 +6,7 @@ import { messageArguments } from '../js/core/message-format.js';
 // par le formateur du jeu : « {n, plural, one {# boîte} other {# boîtes}} » compte pour
 // « n », et ses branches ne sont pas prises pour des paramètres.
 
-const LANGS = ['fr', 'en', 'es'];
+const LANGS = ['fr', 'en', 'es', 'pt'];
 
 function flatten(obj, prefix = '', acc = {}) {
   for (const [key, value] of Object.entries(obj || {})) {
