@@ -126,6 +126,15 @@ describe('Séparateur des milliers écrit par Whisper', () => {
     ['ar', 'كم يساوي 30 قسمة 3؟', 'كم يساوي 3 قسمة 3؟', true],
     ['ar', '54 قسمة 6 يساوي 8', '45 قسم 6 يساوي 8', true],
     ['ar', '6 زائد كم يساوي 13؟', 'زايد كم يساوي 13؟', true],
+    // Arabe : un autre mot de calcul, ou un mot que Whisper n'a pas su écrire, est signalé ;
+    // ses autres écritures du même mot passent
+    ['ar', '7 ضرب 8 يساوي 56', '7 زائد 8 يساوي 56', true],
+    ['ar', '10 ضرب 9 يساوي 90', '10 برب 9 يساوي 90', true],
+    ['ar', 'كم يساوي 8 زائد 9؟', 'كم يساوي 8 زايد 9؟', false],
+    ['ar', 'كم يساوي 47 ناقص 36؟', 'كم يساوي 47 ناكص 36؟', false],
+    ['ar', '20 ناقص كم يساوي 9؟', '20-كم يساوي 9؟', false],
+    ['ar', '1000 يقبل القسمة على 3', 'ألف يقبل القسمة على ثلاثة', false],
+    ['ar', '504 يقبل القسمة على 9', '504 يقبل الكسمة على 9', false],
     // Hindi : « सात » et « साठ » se confondent à l'oreille de Whisper, les mots anglais sortent
     // en lettres latines ; un autre nombre reste signalé
     ['hi', 'ओह, नहीं! सही जवाब 60 है।', 'ओ, नहीं, सही जवाब साथ है.', false],
@@ -138,6 +147,10 @@ describe('Séparateur des milliers écrit par Whisper', () => {
     ['hi', '40 भाग 4 कितना होता है?', '40 भागचार कितना होता है?', false],
     ['hi', '49 भाग 7 कितना होता है?', '49 भाकसात कितना होता है?', false],
     ['hi', '18 घटा 2 कितना होता है?', '18 खटादो कितना होता है?', false],
+    // Hindi : un autre mot de calcul est signalé, même avec les bons nombres
+    ['hi', '7 गुणा 8 कितना होता है?', '7 जमा 8 कितना होता है?', true],
+    ['hi', '18 घटा 2 कितना होता है?', '18 भाग 2 कितना होता है?', true],
+    ['hi', '2 जमा 4 कितना होता है?', '2 चमा 4 कितना होता है?', false],
     ['hi', '3 जमा 6 कितना होता है?', 'तीन जमा छे कितना होता है?', false],
     ['hi', '19 जमा 1 कितना होता है?', '19 जमाए कितना होता है?', false],
     ['hi', '39 घटा 26 कितना होता है?', '49 खटा 26 कितना होता है?', false],
@@ -406,6 +419,48 @@ describe('Contrôle du rangement des clips', () => {
     expect(report.transcripts.flagged.map(f => [f.key, f.heard])).toEqual([
       [second[0], 'Combien font une fois six ?'],
     ]);
+  });
+
+  test('seconde écoute : un clip signalé est confirmé quand une écoute de son contenu actuel entend la phrase', async () => {
+    const entries = await Promise.all(phrases.map(p => addClip(p)));
+    await saveManifest(entries);
+    const [first, second] = entries;
+    const wrong = 'Combien font une fois six ?';
+    const report = await check({
+      transcripts: [
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz 2' },
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz', listen: 'silence' },
+        { key: second[0], sha256: second[1].sha256, heard: wrong },
+        // Réécouté et toujours faux : il reste signalé, avec ce que la seconde écoute a entendu
+        { key: second[0], sha256: second[1].sha256, heard: wrong, listen: 'silence' },
+        // La seconde écoute d'un autre contenu (clip refait depuis) ne confirme rien
+        { key: second[0], sha256: 'ancien-contenu', heard: second[1].text, listen: 'vocabulaire' },
+      ],
+    });
+    expect(report.transcripts.checked).toBe(2);
+    expect(report.transcripts.stale).toBe(0);
+    expect(report.transcripts.confirmed).toBe(1);
+    expect(report.transcripts.flagged.map(f => [f.key, f.heard, f.heardAgain])).toEqual([
+      [second[0], wrong, [wrong]],
+    ]);
+  });
+
+  test('seconde écoute : elle ne remplace pas la première, même écrite après elle', async () => {
+    const entries = await Promise.all(phrases.map(p => addClip(p)));
+    await saveManifest(entries);
+    const [first, second] = entries;
+    const report = await check({
+      transcripts: [
+        // Juste à la première écoute, faux à la seconde (jamais lancée en pratique) : juste
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz' },
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz 2', listen: 'silence' },
+        // Une seconde écoute seule ne vaut pas transcription du clip
+        { key: second[0], sha256: second[1].sha256, heard: second[1].text, listen: 'silence' },
+      ],
+    });
+    expect(report.transcripts.checked).toBe(1);
+    expect(report.transcripts.flagged).toEqual([]);
+    expect(report.transcripts.confirmed).toBe(0);
   });
 
   test('durées anormales et transcriptions douteuses : signalées, sans rendre incohérent', async () => {

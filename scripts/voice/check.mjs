@@ -103,7 +103,8 @@ export function transcriptsFile(lang, version, cwd = process.cwd()) {
  * vaut pour tout contenu. Un clip refait peut revenir à un contenu déjà transcrit : Google
  * redonne parfois, pour la même phrase, le même son à l'octet près, et Whisper ne le
  * retranscrit pas. Seul un clip dont aucune transcription ne porte le contenu actuel est
- * périmé.
+ * périmé. Les lignes d'une seconde écoute (« listen ») ne comptent pas ici : elles ne font que
+ * confirmer un clip que la première écoute signale (voir transcriptReport).
  * @returns {{current: Map<string, Object>, seen: Set<string>}}
  */
 export function currentTranscripts(transcripts, manifest) {
@@ -111,23 +112,50 @@ export function currentTranscripts(transcripts, manifest) {
   const seen = new Set();
   for (const line of transcripts) {
     const entry = manifest.clips[line.key];
-    if (!entry) continue;
+    if (!entry || line.listen) continue;
     seen.add(line.key);
     if (!line.sha256 || line.sha256 === entry.sha256) current.set(line.key, line);
   }
   return { current, seen };
 }
 
-/** Transcriptions comparées aux phrases (voir currentTranscripts) */
+/**
+ * Secondes écoutes du contenu actuel de chaque clip (lignes « listen » de voice:review)
+ * @returns {Map<string, string[]>} Empreinte → ce que chaque écoute de plus a entendu
+ */
+function secondHearings(transcripts, manifest) {
+  const again = new Map();
+  for (const line of transcripts) {
+    const entry = manifest.clips[line.key];
+    if (!entry || !line.listen || line.sha256 !== entry.sha256) continue;
+    again.set(line.key, [...(again.get(line.key) ?? []), line.heard]);
+  }
+  return again;
+}
+
+/**
+ * Transcriptions comparées aux phrases (voir currentTranscripts). Un clip que la première
+ * écoute signale est confirmé quand une seconde écoute de son contenu actuel entend la phrase :
+ * Whisper ne se trompe pas deux fois de la même façon sur un clip juste, et il ne connaît
+ * jamais la phrase attendue. Un clip confirmé n'est plus à réécouter.
+ */
 export function transcriptReport(transcripts, manifest, lang) {
   const { current, seen } = currentTranscripts(transcripts, manifest);
+  const again = secondHearings(transcripts, manifest);
   const flagged = [];
+  let confirmed = 0;
   for (const [key, { heard }] of current) {
     const entry = manifest.clips[key];
     const result = compareTranscript(entry.text, heard, lang);
-    if (result.flagged) flagged.push({ key, text: entry.text, said: entry.said, heard, ...result });
+    if (!result.flagged) continue;
+    const heardAgain = again.get(key) ?? [];
+    if (heardAgain.some(other => !compareTranscript(entry.text, other, lang).flagged)) {
+      confirmed += 1;
+    } else {
+      flagged.push({ key, text: entry.text, said: entry.said, heard, heardAgain, ...result });
+    }
   }
-  return { checked: current.size, stale: seen.size - current.size, flagged };
+  return { checked: current.size, stale: seen.size - current.size, flagged, confirmed };
 }
 
 /**
@@ -228,6 +256,9 @@ export function printSummary(report) {
   if (report.transcripts) {
     lines.push(
       `  Whisper : ${report.transcripts.checked} transcrits, ${report.transcripts.flagged.length} à réécouter` +
+        (report.transcripts.confirmed
+          ? `, ${report.transcripts.confirmed} confirmés à la seconde écoute`
+          : '') +
         (report.transcripts.stale
           ? `, ${report.transcripts.stale} transcriptions périmées (relancer Whisper)`
           : '')

@@ -478,6 +478,16 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
 
      Avec `--compare ecartes.txt`, elle construit la page avant/après.
 
+     **Seconde écoute** (arabe, hindi, coréen : `secondListenings` de
+     `scripts/voice/transcript-compare.mjs`) : entre les étapes 1 et 2, les clips que Whisper
+     signale sont réécoutés deux fois, le son entre deux silences de 0,6 s (Whisper avale
+     parfois le premier mot d'un clip qui démarre net), puis de même avec le vocabulaire de la
+     langue (mots de calcul et nombres, jamais la phrase attendue : il fixe l'écriture, « 빼기 »
+     plutôt que « 백이 »). Un clip que l'une de ces écoutes entend juste est confirmé et quitte
+     la liste ; le résumé dit combien. Ces écoutes s'ajoutent au fichier de transcriptions
+     (lignes `"listen"`) sans remplacer la première, qui seule dit qu'un clip est transcrit.
+     Dans une langue sans seconde écoute, rien ne change.
+
    - `npm run voice:check -- --lang fr --probe` : chaque phrase a son clip, manifeste et
      fichiers concordent, chaque MP3 est valide et n'a pas bougé depuis sa génération.
    - **Whisper, en local** (modèle `large-v3-turbo`, GPU si présent) :

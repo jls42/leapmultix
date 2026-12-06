@@ -570,9 +570,50 @@ const numbersOf = words => words.filter(word => /^\d+$/.test(word)).map(Number);
 function operatorsOf(text, lang) {
   const operators = WORDS[lang]?.operators;
   if (!operators) return [];
+  // Une langue dont les mots de calcul s'écrivent de plusieurs façons les reconnaît elle-même
+  if (typeof operators === 'function') return operators(text);
   const glued = String(text).replaceAll(/\s+/g, '');
   return [...glued.matchAll(new RegExp(operators.join('|'), 'g'))].map(match => match[0]);
 }
+
+/**
+ * Mots de calcul arabes, dans l'écriture pliée et tels que Whisper les écrit aussi : « و » ou
+ * l'article collés devant, hamza tombée (« زايد »), « ك » pour « ق » (« ناكص », « الكسمة »), nom ou verbe
+ * de la même racine (« القسمة », « تقسيم », « نقص »)
+ */
+const ARABIC_OPERATORS = [
+  ['ضرب', /^(?:و|ال)?ضرب/u],
+  ['زائد', /^و?زا[ئيءى]?د/u],
+  ['ناقص', /^و?(?:نا[قك]ص|نقص)/u],
+  ['قسمة', /^(?:ال|و|ت)?[قك]سم/u],
+];
+
+/** Mots de calcul d'une phrase arabe, dans l'ordre, chacun sous son nom */
+function arabicOperators(text) {
+  return tokens(text, 'ar')
+    .map(word => ARABIC_OPERATORS.find(([, pattern]) => pattern.test(word))?.at(0))
+    .filter(Boolean);
+}
+WORDS.ar.operators = arabicOperators;
+
+/**
+ * Mots de calcul d'une phrase hindie, dans l'ordre : reconnus à leur clé sonore, consonnes
+ * voisines comprises (« खटा », « चमा », « भाक »), collés ou non au nombre qui suit
+ */
+function hindiOperators(text) {
+  const names = HINDI_OPERATORS.filter(word => word !== 'बराबर').map(word => [
+    word,
+    looseHindi(hindiSoundKey(word)),
+  ]);
+  return tokens(text, 'hi')
+    .flatMap(word => splitHindiOperator(word, WORDS.hi))
+    .map(word => {
+      const key = looseHindi(hindiSoundKey(word));
+      return names.find(([, name]) => key.startsWith(name))?.at(0);
+    })
+    .filter(Boolean);
+}
+WORDS.hi.operators = hindiOperators;
 
 function editDistance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
@@ -669,7 +710,7 @@ WHISPER_SPELLINGS.ar = [
   [/(?<!\d)([2-9])([1-9])\s*و\s*\1(?:0)(?!\d)/g, '$1$2'],
   // « أربعة 10 », « أحد 10 » : l'unité en lettres, « عشر » en chiffres
   [new RegExp(`(?<![\\p{L}\\p{N}])(${ARABIC_UNIT_WORDS}|احد|احدي)\\s+10(?!\\d)`, 'gu'), '$1 عشر'],
-  [/(\d)\s*-\s*(?=\d)/g, '$1 ناقص '],
+  [/(\d)\s*-\s*(?=\d|كم)/g, '$1 ناقص '],
   [/(\d)\s*[x×]\s*(?=\d)/gi, '$1 ضرب '],
   [/(\d)\s*\+\s*(?=\d)/g, '$1 زائد '],
   [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 قسمة '],
@@ -729,6 +770,36 @@ WHISPER_SPELLINGS.ko = [
   [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 나누기 '],
   [/(\d)\s*=\s*(?=\d)/g, '$1 답은 '],
 ];
+
+/**
+ * Vocabulaire donné à Whisper pour une seconde écoute : les mots de calcul et les nombres de la
+ * langue, jamais une phrase du jeu. Il fixe l'écriture (« 빼기 » plutôt que « 백이 »), pas ce
+ * qui est dit.
+ */
+const LISTENING_VOCABULARY = {
+  ar: 'حساب. ضرب، زائد، ناقص، قسمة، يساوي، كم يساوي. صفر، واحد، اثنان، ثلاثة، أربعة، خمسة، ستة، سبعة، ثمانية، تسعة، عشرة، أحد عشر، اثنا عشر، عشرون، ثلاثون، أربعون، خمسون، ستون، سبعون، ثمانون، تسعون، مئة، ألف.',
+  hi: 'गणित। गुणा, जमा, घटा, भाग, बराबर, कितना होता है। शून्य, एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस, ग्यारह, बारह, तेरह, चौदह, पंद्रह, सोलह, सत्रह, अठारह, उन्नीस, बीस, तेईस, तीस, चालीस, पचास, साठ, सत्तर, अस्सी, नब्बे, सौ, हज़ार।',
+  ko: '수학. 곱하기, 더하기, 빼기, 나누기, 답은, 얼마일까요, 같을까요, 나누어떨어져요. 영, 일, 이, 삼, 사, 오, 육, 칠, 팔, 구, 십, 십일, 십이, 이십, 삼십, 사십, 오십, 육십, 칠십, 팔십, 구십, 백, 천.',
+};
+
+/** Silence mis autour du clip à la seconde écoute : Whisper avale parfois un premier mot net */
+const LEAD_SILENCE_SECONDS = 0.6;
+
+/**
+ * Secondes écoutes d'une langue, dans l'ordre : le clip entre deux silences, puis de même avec
+ * le vocabulaire de la langue. Aucune pour une langue qui n'en déclare pas : sa première écoute
+ * fait seule foi.
+ * @param {string} lang
+ * @returns {Array<{name: string, leadSilence: number, prompt?: string}>}
+ */
+export function secondListenings(lang) {
+  const prompt = Object.hasOwn(LISTENING_VOCABULARY, lang) ? LISTENING_VOCABULARY[lang] : null;
+  if (!prompt) return [];
+  return [
+    { name: 'silence', leadSilence: LEAD_SILENCE_SECONDS },
+    { name: 'vocabulaire', leadSilence: LEAD_SILENCE_SECONDS, prompt },
+  ];
+}
 
 /** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
 const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');

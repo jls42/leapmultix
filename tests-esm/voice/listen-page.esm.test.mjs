@@ -174,6 +174,20 @@ describe('Page d’écoute : clips signalés', () => {
     expect(summary).toContain('3 clips signalés (Whisper : 2, durée : 1)');
   });
 
+  test('seconde écoute : un clip confirmé quitte la page, un clip resté faux montre sa première écoute', async () => {
+    const store = await standardStore();
+    store.transcripts.push(
+      { ...heard(WRONG, 'Combien font 7 fois 5 ?'), listen: 'silence' },
+      { ...heard(TRAPPED, TRAPPED.text), listen: 'silence' }
+    );
+    const { html, summary } = listenPage(store);
+    const flagged = cardsOf(new JSDOM(html).window.document, MUST);
+    expect(flagged.map(card => card.key)).toEqual([WRONG.key, SLOW.key]);
+    // La carte montre ce que la première écoute a entendu, pas la seconde
+    expect(flagged[0].rows.Whisper).toBe('Combien font 7 fois 6 ?');
+    expect(summary).toContain('2 clips signalés (Whisper : 1, durée : 1)');
+  });
+
   test('sans transcriptions : seules les durées signalent, et la page le dit', async () => {
     const { manifest } = await standardStore();
     const { html } = listenPage({ manifest, transcripts: [] });
