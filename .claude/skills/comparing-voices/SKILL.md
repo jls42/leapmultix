@@ -30,7 +30,7 @@ fois la voix choisie, toute la langue se génère avec le skill `generating-voic
   - un banc de 4 candidates coûte environ 2 500 caractères ;
   - Google Chirp 3 HD : le premier million de caractères du mois est offert, puis 30 $ le
     million ; la consommation du mois ne se lit que dans la console Google Cloud ;
-  - Mistral : 16 $ le million ; ElevenLabs : environ 0,53 crédit par caractère.
+  - Mistral : 16 $ le million ; ElevenLabs : environ 0,44 crédit par caractère (Eleven v4).
 - **Le choix revient au propriétaire** : ne jamais cocher la page ni écrire son choix à sa
   place. Whisper signale, il ne tranche pas.
 
@@ -112,3 +112,12 @@ fois la voix choisie, toute la langue se génère avec le skill `generating-voic
 - **Dossier du banc** (hors git, dans le dépôt privé) : `raw/` (bruts payés), `billed.jsonl`
   (registre du plafond), `manifests/`, `transcripts.jsonl`, `clips/`.
 - **Stockage partagé** : les appels exacts de `db` sont dans le skill `artifact-capabilities`.
+- **Autre modèle pour une voix déjà dans le jeu** : recopier ses textes dits sur la candidate
+  (champ `saidOverrides` de la voix du banc, comme dans `voices.json`). Sans eux, le banc
+  compare des textes différents : le 6/12/2026, Lucie v4 n'avait pas « moins z'un », Lucie v3
+  si.
+- **Le banc ajoute ses phrases pièges** à celles de `include` : un banc de 4 phrases en coûte
+  9 par voix.
+- **Whisper n'entend ni une liaison ni un « six » dit « si »** : le banc peut afficher 0 doute
+  sur une voix qui les rate. Ces défauts se mesurent en phonèmes (skill
+  `generating-voice-clips`, étape 5).

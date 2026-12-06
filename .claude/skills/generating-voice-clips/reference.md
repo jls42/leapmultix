@@ -32,10 +32,10 @@ Les erreurs sont des `ProviderError` (`providers/common.mjs`), classées par kin
 
 Le classement est propre à chaque fournisseur :
 
-|             | ElevenLabs (fr)                                      | Google (en, es)                                                                                | Mistral (Jane en anglais, Marie en français)                               |
+|             | ElevenLabs (fr)                                      | Google (en, es, pt)                                                                            | Mistral (Jane en anglais, Marie en français)                               |
 | ----------- | ---------------------------------------------------- | ---------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | Clé         | `ELEVENLABS_API_KEY`, en-tête `xi-api-key`           | `GOOGLE_TTS_API_KEY` (classique, `AIza…`), en-tête `x-goog-api-key`                            | `MISTRAL_API_KEY`, en-tête `Authorization: Bearer`                         |
-| Coût        | en-tête `character-cost` (≈ 0,53 crédit/caractère)   | inconnu de l'API ; 30 $ le million de caractères, le premier million du mois offert            | inconnu de l'API ; 16 $ le million de caractères                           |
+| Coût        | en-tête `character-cost` (≈ 0,44 crédit/caractère)   | inconnu de l'API ; 30 $ le million de caractères, le premier million du mois offert            | inconnu de l'API ; 16 $ le million de caractères                           |
 | Solde       | `credits()` lisible, `--reserve`                     | aucun : `--max-total-chars` obligatoire                                                        | aucun : `--max-total-chars` obligatoire                                    |
 | 401 / 403   | clé refusée (`auth`)                                 | clé refusée (`auth`), sauf 403 `BILLING_DISABLED` (`quota`) ; 400 `API_KEY_INVALID` : `auth`   | 401 clé refusée ; **403 : modération**, la phrase seule échoue (`request`) |
 | Voix        | bibliothèque (préavis de 730 jours), `publicOwnerId` | Chirp 3 HD, une voix par langue (`es-ES-Chirp3-HD-Sulafat`) ; 400 « does not exist » : `voice` | voix prête (`retention_notice` : 30), ou clonage avec consentement         |
@@ -211,7 +211,13 @@ retraité sans nouvel appel ; un clip de plus de 30 s (hallucination du modèle)
 3. **Règles du texte dit** pour la langue (`said-text.mjs`) : le test
    `tests-esm/voice/said-text.esm.test.mjs` exige que chaque mot qui suit un nombre dans le
    corpus soit classé. L'anglais n'en a pas besoin.
-4. **Mention « voix de synthèse »** : `recorded_voice_hint_<provider>` (fr, en, es) nomme le
+   - Avec une langue de plus viennent aussi : `scripts/voice/transcript-compare.mjs`
+     (mots-nombres de la langue, écritures de Whisper, contrôle strict), le verrou des pages
+     juridiques (la date dans chaque langue), les espaces insécables des astuces chiffrées et
+     la page hors ligne.
+   - Faire relire la traduction par un relecteur qui la retraduit **avant** de voir le
+     français : il trouve ce qu'une relecture côte à côte laisse passer.
+4. **Mention « voix de synthèse »** : `recorded_voice_hint_<provider>` (dans chaque langue) nomme le
    service de la voix entendue, d'après le `provider` de l'index ; `recorded_voice_hint` de la
    langue sert quand l'index ne le donne pas, et doit nommer le service de sa voix par défaut.
    Elles partent en ligne **avant** l'index de la langue, puisque la case s'affiche dès que la

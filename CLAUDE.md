@@ -1,7 +1,8 @@
 # Guide du dépôt LeapMultix
 
 Jeu de calcul mental pour enfants de 6 à 12 ans : modules ES servis tels quels (pas de bundler),
-textes en français, anglais et espagnol. Ce guide reste court : les détails sont dans les fichiers
+textes en plusieurs langues (un fichier par langue dans `assets/translations/`, le français
+fait référence). Ce guide reste court : les détails sont dans les fichiers
 cités par leur chemin, à lire quand le sujet se présente (aucun n'est importé). Les règles de
 `.claude/rules/` se chargent d'elles-mêmes quand on touche leurs fichiers.
 
@@ -18,7 +19,7 @@ npm run verify           # lint + test + test:esm avec couverture et seuils : la
 npm run format:check     # Prettier (npm run format pour corriger)
 npm run lint             # ESLint sur js/** (les scripts : npx eslint <fichiers>)
 npx stylelint "css/**/*.css"
-npm run i18n:compare     # en et es synchronisés avec fr
+npm run i18n:compare     # chaque langue synchronisée avec fr
 npm run precache:update  # liste de préchargement hors ligne de sw.js
 npm run assets:generate  # variantes WebP des images (assets/generated-images, non versionné)
 npm run voice:corpus     # phrases lues à voix haute, par langue
@@ -69,14 +70,15 @@ Avant tout commit : `npm run format:check` (sinon `npm run format`), `npm run li
 ## Données, textes, pages et images
 
 - Un profil déjà enregistré se lit à l'identique : une nouvelle donnée s'ajoute sans rien effacer.
-- Textes en fr, en et es ensemble, pluriels ICU (`{n, plural, one {# boîte} other {# boîtes}}`),
-  mêmes paramètres dans les trois langues : `.claude/rules/traductions.md`.
+- Textes dans toutes les langues ensemble, pluriels ICU
+  (`{n, plural, one {# boîte} other {# boîtes}}`), mêmes paramètres dans chaque langue :
+  `.claude/rules/traductions.md`.
 - **Une phrase lue à voix haute modifiée se réenregistre avant sa mise en prod** : clips de chaque
   voix, payants, accord du propriétaire. `tests-esm/voice/corpus.esm.test.mjs` échoue exprès pour
   le rappeler. Marche à suivre : `.claude/rules/phrases-parlees.md`.
 - **Pages juridiques** (`#slide9` mentions légales, `#slide10` politique de confidentialité, dans
   `index.html`) : un texte modifié change sa date de révision, clé `legal_last_updated` ou
-  `privacy_last_updated` en fr, en et es, et la date écrite dans `index.html`. Le verrou
+  `privacy_last_updated` dans chaque langue, et la date écrite dans `index.html`. Le verrou
   `tests-esm/legal-pages.lock.json` l'exige (`tests-esm/legal-pages.esm.test.mjs`).
 - Images : sources haute définition, variantes WebP produites par `npm run assets:generate` ;
   réglages et pièges : `.claude/rules/images.md`.
