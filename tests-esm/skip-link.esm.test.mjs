@@ -34,7 +34,7 @@ describe('lien d’évitement « Aller aux modes »', () => {
     );
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])('%s : son libellé est traduit', lang => {
+  test.each(['fr', 'en', 'es', 'pt', 'id'])('%s : son libellé est traduit', lang => {
     const key = link.dataset.translate;
     expect(typeof translations(lang)[key]).toBe('string');
     expect(translations(lang)[key].length).toBeGreaterThan(3);

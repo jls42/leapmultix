@@ -110,13 +110,13 @@ describe('Clavier et sorties de partie (E2E)', () => {
   }, 40000);
 
   test('pendant une partie, la langue ne se change pas ; elle revient avec l’écran de fin', async () => {
-    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt']);
+    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt', 'id']);
     await startQuiz(page);
     expect(await visibleLanguages(page)).toEqual([]);
     await page.click('#quiz-abandon');
     await answerGameDialog(page, true);
     await page.waitForSelector('#slide5.active-slide', { visible: true });
-    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt']);
+    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt', 'id']);
   }, 30000);
 
   test('les flèches restent dans la grille des réponses', async () => {

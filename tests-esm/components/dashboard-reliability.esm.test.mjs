@@ -13,7 +13,10 @@ const { Dashboard } = await import('../../js/components/dashboard.js');
 const { UserManager } = await import('../../js/userManager.js');
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const LANG = Object.fromEntries(
-  ['fr', 'en', 'es', 'pt'].map(lang => [lang, JSON.parse(read(`assets/translations/${lang}.json`))])
+  ['fr', 'en', 'es', 'pt', 'id'].map(lang => [
+    lang,
+    JSON.parse(read(`assets/translations/${lang}.json`)),
+  ])
 );
 const DASHBOARD_HTML = read('index.html').match(/<section id="slide7"[\s\S]*?<\/section>/)[0];
 
@@ -82,7 +85,7 @@ describe('Tableau de bord : accords et nombres dans la langue du jeu', () => {
   });
 
   test('un badge inconnu est signalé dans la console avec un texte de chaque langue', () => {
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of ['fr', 'en', 'es', 'pt', 'id']) {
       expect([lang, typeof LANG[lang].badge_info_not_found]).toEqual([lang, 'string']);
       expect(LANG[lang].badge_info_not_found).toContain('{badgeId}');
     }

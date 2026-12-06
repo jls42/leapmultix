@@ -38,7 +38,7 @@ function main() {
     return unused.sort((a, b) => a.localeCompare(b));
   }
 
-  const langs = ['fr', 'en', 'es', 'pt'];
+  const langs = ['fr', 'en', 'es', 'pt', 'id'];
   const missing = new Map(langs.map(lang => [lang, computeMissing(lang)]));
   const unused = new Map(langs.map(lang => [lang, computeUnused(lang)]));
 

@@ -140,5 +140,23 @@
       "leadSeconds": 0.15,
       "trailSeconds": 0.08
     }
+  },
+  "id": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "id-ID-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "id-ID",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
   }
 }

@@ -28,7 +28,7 @@ describe('i18n-store : la langue ne compose jamais librement une adresse', () =>
     setCurrentLanguage('fr');
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])(
+  test.each(['fr', 'en', 'es', 'pt', 'id'])(
     'la langue livrée « %s » est demandée telle quelle',
     async lang => {
       await fetchTranslations(lang);

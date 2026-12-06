@@ -83,6 +83,13 @@ const preferredVoiceRegistry = new Map([
       remote: ['Google português do Brasil', 'pt-BR-Standard-A'],
     },
   ],
+  [
+    'id',
+    {
+      local: ['Damayanti'],
+      remote: ['Google Bahasa Indonesia', 'id-ID-Standard-A'],
+    },
+  ],
 ]);
 
 const defaultPreferredVoices = { local: [], remote: [] };
@@ -804,6 +811,9 @@ export function updateSpeechVoice(langCode) {
       break;
     case 'pt':
       voiceLang = 'pt-BR';
+      break;
+    case 'id':
+      voiceLang = 'id-ID';
       break;
     default:
       voiceLang = 'fr-FR';

@@ -118,6 +118,34 @@ export const WORDS_AFTER_NUMBERS = {
     // « vezes » : l'opération se lit avec le nombre seul (« dois vezes três »)
     other: ['vezes', 'mais', 'menos', 'dividido', 'é', 'estoura', 'estouram', 'para'],
   },
+  // L'indonésien n'accorde rien : tous les mots gardent le nombre tel quel
+  id: {
+    feminine: [],
+    masculine: [],
+    other: [
+      'kotak',
+      'apel',
+      'kelompok',
+      'orang',
+      'petak',
+      'lompatan',
+      'cokelat',
+      'kelereng',
+      'permen',
+      'balon',
+      'pensil',
+      'ekor',
+      'kali',
+      'ditambah',
+      'dikurangi',
+      'dibagi',
+      'sama',
+      'habis',
+      'lagi',
+      'meletus',
+      'kepada',
+    ],
+  },
 };
 
 const FR_TENS = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
@@ -316,6 +344,50 @@ function portugueseNumber(n, feminine = false) {
   return `${head}${joined}${portugueseBelowThousand(rest, feminine)}`;
 }
 
+const ID_UNITS = [
+  'nol',
+  'satu',
+  'dua',
+  'tiga',
+  'empat',
+  'lima',
+  'enam',
+  'tujuh',
+  'delapan',
+  'sembilan',
+];
+
+/** Indonésien, nombre de 0 à 99 : « sepuluh », « sebelas », « dua belas », « dua puluh satu » */
+function indonesianBelowHundred(n) {
+  if (n < 10) return ID_UNITS.at(n);
+  if (n === 10) return 'sepuluh';
+  if (n === 11) return 'sebelas';
+  if (n < 20) return `${ID_UNITS.at(n - 10)} belas`;
+  const unit = n % 10;
+  const tens = `${ID_UNITS.at(Math.floor(n / 10))} puluh`;
+  return unit === 0 ? tens : `${tens} ${ID_UNITS.at(unit)}`;
+}
+
+/** Un compte de centaines ou de milliers : « se » collé pour un (« seratus », « seribu ») */
+function indonesianCount(count, word) {
+  return count === 1 ? `se${word}` : `${ID_UNITS.at(count)} ${word}`;
+}
+
+/** Indonésien, nombre de 0 à 9999 en lettres (« dua ribu dua ratus tiga belas ») */
+function indonesianNumber(n) {
+  if (n < 100) return indonesianBelowHundred(n);
+  const thousands = Math.floor(n / 1000);
+  const hundreds = Math.floor((n % 1000) / 100);
+  const rest = n % 100;
+  return [
+    thousands && indonesianCount(thousands, 'ribu'),
+    hundreds && indonesianCount(hundreds, 'ratus'),
+    rest && indonesianBelowHundred(rest),
+  ]
+    .filter(Boolean)
+    .join(' ');
+}
+
 /**
  * Règles de chaque langue. spelled : chaque nombre qui reste en chiffres s'écrit en lettres.
  * La règle est née avec Jane, voix anglaise qui lisait « 7 por 8 » en anglais (« seven »).
@@ -358,6 +430,14 @@ const RULES = {
     feminine: n => portugueseNumber(n, true),
     masculine: null,
     spelled: n => (n < 10000 ? portugueseNumber(n) : null),
+  },
+  // Ni genre ni accord : seuls les nombres passent en lettres
+  id: {
+    units: [],
+    invariable: () => true,
+    feminine: null,
+    masculine: null,
+    spelled: n => (n < 10000 ? indonesianNumber(n) : null),
   },
 };
 

@@ -56,6 +56,12 @@ describe('Nombres en lettres ramenés en chiffres', () => {
     ['pt', 'mil e cinco', '1005'],
     ['pt', 'dois mil duzentos e treze', '2213'],
     ['pt', 'sete mil e quarenta e um', '7041'],
+    ['id', 'Berapa tujuh kali delapan?', 'berapa 7 kali 8'],
+    ['id', 'dua belas kelereng', '12 kelereng'],
+    ['id', 'dua puluh tiga', '23'],
+    ['id', 'seratus sebelas', '111'],
+    ['id', 'dua ribu dua ratus tiga belas', '2213'],
+    ['id', 'tujuh ribu empat puluh satu', '7041'],
   ])('%s : %s', (lang, text, expected) => {
     expect(normalizeForComparison(text, lang).join(' ')).toBe(expected);
   });

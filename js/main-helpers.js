@@ -25,6 +25,7 @@ const HERO_IMAGE_BY_LANG = {
   en: 'assets/social/leapmultix-social-card.webp',
   es: 'assets/social/leapmultix-social-card.webp',
   pt: 'assets/social/leapmultix-social-card.webp',
+  id: 'assets/social/leapmultix-social-card.webp',
 };
 const HERO_DEFAULT_LANG = 'fr';
 // Repli du message de la mascotte si aucune traduction n'est disponible

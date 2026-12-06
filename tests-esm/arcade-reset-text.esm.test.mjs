@@ -14,7 +14,7 @@ const read = lang => JSON.parse(fs.readFileSync(`assets/translations/${lang}.jso
 const lower = text => text.toLocaleLowerCase();
 const lastWord = text => text.split(/\s+/).at(-1);
 
-describe.each(['fr', 'en', 'es', 'pt'])('« Remettre à zéro » (%s)', lang => {
+describe.each(['fr', 'en', 'es', 'pt', 'id'])('« Remettre à zéro » (%s)', lang => {
   const dict = read(lang);
   const title = formatMessage(dict.reset_scores_confirm, { game: 'MultiSnake' }, lang);
   const detail = formatMessage(dict.reset_scores_confirm_detail, {}, lang);

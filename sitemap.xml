@@ -10,6 +10,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://leapmultix.jls42.org/" />
     <xhtml:link rel="alternate" hreflang="es" href="https://leapmultix.jls42.org/" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://leapmultix.jls42.org/" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://leapmultix.jls42.org/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leapmultix.jls42.org/" />
   </url>
   <url>
@@ -21,6 +22,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://leapmultix.jls42.org/modes.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://leapmultix.jls42.org/modes.html" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://leapmultix.jls42.org/modes.html" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://leapmultix.jls42.org/modes.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leapmultix.jls42.org/modes.html" />
   </url>
   <url>
@@ -32,6 +34,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://leapmultix.jls42.org/parents.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://leapmultix.jls42.org/parents.html" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://leapmultix.jls42.org/parents.html" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://leapmultix.jls42.org/parents.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leapmultix.jls42.org/parents.html" />
   </url>
   <url>
@@ -43,6 +46,7 @@
     <xhtml:link rel="alternate" hreflang="en" href="https://leapmultix.jls42.org/pwa.html" />
     <xhtml:link rel="alternate" hreflang="es" href="https://leapmultix.jls42.org/pwa.html" />
     <xhtml:link rel="alternate" hreflang="pt" href="https://leapmultix.jls42.org/pwa.html" />
+    <xhtml:link rel="alternate" hreflang="id" href="https://leapmultix.jls42.org/pwa.html" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://leapmultix.jls42.org/pwa.html" />
   </url>
 </urlset>

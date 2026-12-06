@@ -357,6 +357,7 @@ describe('deploy.sh : ce qui ne part jamais', () => {
       'assets/translations/en.json',
       'assets/translations/es.json',
       'assets/translations/fr.json',
+      'assets/translations/id.json',
       'assets/translations/pt.json',
     ]);
   });

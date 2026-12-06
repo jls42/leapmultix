@@ -13,7 +13,7 @@ const { SEASONS, findSeason, isInSeason, seasonDays } = await import('../../js/c
 
 const css = fs.readFileSync('css/themes.css', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const translations = ['fr', 'en', 'es', 'pt'].map(lang => [
+const translations = ['fr', 'en', 'es', 'pt', 'id'].map(lang => [
   lang,
   JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')),
 ]);

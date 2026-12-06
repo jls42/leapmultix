@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const LOCK = JSON.parse(read('tests-esm/legal-pages.lock.json'));
 const PAGE = new DOMParser().parseFromString(read('index.html'), 'text/html');
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const LANGS = ['fr', 'en', 'es', 'pt', 'id'];
 const TRANSLATIONS = new Map(
   LANGS.map(lang => [
     lang,
@@ -42,7 +42,7 @@ describe.each(PAGES)('page juridique #%s', id => {
     if (current !== lastRevision(id).empreinte) {
       throw new Error(
         `Le texte de « ${titre} » a changé : ajoutez une révision au verrou ` +
-          `(tests-esm/legal-pages.lock.json) avec la date du jour en fr, en, es, pt et l'empreinte ` +
+          `(tests-esm/legal-pages.lock.json) avec la date du jour en fr, en, es, pt, id et l'empreinte ` +
           `${current}, puis mettez cette date dans index.html et dans la clé ${entry(id).cle}.`
       );
     }

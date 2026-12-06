@@ -179,6 +179,31 @@ const WORDS = {
     thousands: ['mil'],
     joiners: ['e'],
   },
+  // Indonésien : « puluh » multiplie par dix ce qui précède (« dua puluh tiga » : 23), « belas »
+  // ajoute dix (« dua belas » : 12), « ratus » et « ribu » multiplient ; « se » collé vaut un
+  id: {
+    units: {
+      nol: 0,
+      satu: 1,
+      dua: 2,
+      tiga: 3,
+      empat: 4,
+      lima: 5,
+      enam: 6,
+      tujuh: 7,
+      delapan: 8,
+      sembilan: 9,
+      sepuluh: 10,
+      sebelas: 11,
+      belas: 10,
+      seratus: 100,
+      seribu: 1000,
+    },
+    tens: ['puluh'],
+    hundreds: ['ratus'],
+    thousands: ['ribu'],
+    joiners: [],
+  },
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris) */
@@ -191,16 +216,30 @@ function tokens(text) {
 }
 
 /**
+ * Mot qui multiplie ce qui précède, ou null : les milliers multiplient tout (« deux mille » :
+ * 2000) ; les centaines et les dizaines ne multiplient que la partie sous leur rang (« deux
+ * mille deux cent treize » : 2213, pas 200 213 ; « dua puluh tiga » : 23)
+ */
+function multiplied(value, token, words) {
+  if (words.thousands.includes(token)) return (value || 1) * 1000;
+  const ranks = [
+    [words.hundreds, 1000],
+    [words.tens ?? [], 100],
+  ];
+  const rank = ranks.find(([list]) => list.includes(token));
+  if (!rank) return null;
+  const below = value % rank[1];
+  return value - below + (below || 1) * (rank[1] / 10);
+}
+
+/**
  * Ajoute un mot-nombre à la valeur en cours (null si le mot ne s'y enchaîne pas). « mille »
  * multiplie ce qui précède (« deux mille » : 2000) ; « cent » ne multiplie que la partie sous
  * mille (« deux mille deux cent treize » : 2213, pas 200 213)
  */
 function extend(value, token, words, previous) {
-  if (words.thousands.includes(token)) return (value || 1) * 1000;
-  if (words.hundreds.includes(token)) {
-    const belowThousand = value % 1000;
-    return value - belowThousand + (belowThousand || 1) * 100;
-  }
+  const scaled = multiplied(value, token, words);
+  if (scaled !== null) return scaled;
   const unit = words.units[token];
   if (unit === undefined) return null;
   // Français : « quatre-vingt(s) » vaut 80, pas 4 + 20
@@ -270,7 +309,7 @@ export const MIN_SIMILARITY = 0.5;
  * règle de base : sans transcriptions pour le régler, ses homophones le noieraient d'alertes.
  */
 const STRICT = { minSimilarity: 0.85, maxExtraWords: 1 };
-export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT };
+export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT, id: STRICT };
 
 /**
  * Écritures de Whisper sans défaut de voix, ramenées aux mots de la phrase avant la
@@ -303,6 +342,11 @@ const WHISPER_SPELLINGS = {
     [/\b([2-9]0) e ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
     [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
     [/(\d)\s*[x×]\s*(\d)/gi, '$1 vezes $2'],
+  ],
+  id: [
+    [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
+    [/(\d)\s*-\s*(\d)/g, '$1 dikurangi $2'],
+    [/(\d)\s*[x×]\s*(\d)/gi, '$1 kali $2'],
   ],
 };
 

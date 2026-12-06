@@ -60,7 +60,7 @@ describe('Soustraction : tirage des calculs', () => {
 
   test('les exemples des niveaux faciles de l’Aventure sont des calculs que le niveau pose', () => {
     const easy = new Set(sub.enumerateOperands('easy').map(key));
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of ['fr', 'en', 'es', 'pt', 'id']) {
       const texts = JSON.parse(
         readFileSync(new URL(`../../assets/translations/${lang}.json`, import.meta.url), 'utf8')
       );

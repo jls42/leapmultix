@@ -15,7 +15,7 @@ import {
   DIVISION_LEVELS,
 } from '../../js/modes/discovery-data.js';
 
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const LANGS = ['fr', 'en', 'es', 'pt', 'id'];
 const dictionaries = Object.fromEntries(
   LANGS.map(lang => [
     lang,
@@ -73,7 +73,7 @@ const DIGIT_SUM_EXAMPLE =
   /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+), \p{L}+ (\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu;
 
 /** « de 3 × 1 à 3 × 10 », « from 9 × 1 to 9 × 10 » : la plage où l'astuce est vraie */
-const STATED_RANGE = /(\d+)\u00a0×\u00a0(\d+) (?:à|to|a) (\d+)\u00a0×\u00a0(\d+)/g;
+const STATED_RANGE = /(\d+)\u00a0×\u00a0(\d+) (?:à|to|a|sampai) (\d+)\u00a0×\u00a0(\d+)/g;
 
 const digitSum = n => [...String(n)].reduce((total, digit) => total + Number(digit), 0);
 

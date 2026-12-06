@@ -157,7 +157,34 @@ describe('Texte dit : en portugais du Brésil, les nombres en lettres et l’acc
   });
 });
 
-describe.each(['fr', 'es', 'pt'])('%s : mots qui suivent un nombre', lang => {
+describe('Texte dit : en indonésien, les nombres en lettres, sans accord', () => {
+  const SAID = new Map([
+    ['7 kali 8 sama dengan 54', 'tujuh kali delapan sama dengan lima puluh empat'],
+    ['Berapa 21 dibagi 3?', 'Berapa dua puluh satu dibagi tiga?'],
+    ['Tabel perkalian 7', 'Tabel perkalian tujuh'],
+    ['Ada 1 kotak berisi 2 apel', 'Ada satu kotak berisi dua apel'],
+    ['0, 10, 11, 12, 19', 'nol, sepuluh, sebelas, dua belas, sembilan belas'],
+    ['20, 21, 99', 'dua puluh, dua puluh satu, sembilan puluh sembilan'],
+    ['100, 101, 111, 200', 'seratus, seratus satu, seratus sebelas, dua ratus'],
+    ['345', 'tiga ratus empat puluh lima'],
+    ['1000, 1011, 1100', 'seribu, seribu sebelas, seribu seratus'],
+    ['2213, 7041', 'dua ribu dua ratus tiga belas, tujuh ribu empat puluh satu'],
+    ['Tahun 12026', 'Tahun 12026'],
+  ]);
+
+  test('chaque phrase donne son texte dit', () => {
+    const got = new Map([...SAID.keys()].map(text => [text, saidText(text, 'id')]));
+    expect(got).toEqual(SAID);
+  });
+
+  test('le corpus indonésien dit ne garde aucun chiffre, et rien ne s’y accorde', () => {
+    const corpus = buildCorpus('id');
+    expect(corpus.map(phrase => saidText(phrase.text, 'id')).filter(t => /\d/.test(t))).toEqual([]);
+    expect(corpus.filter(phrase => hasAgreement(phrase.text, 'id'))).toEqual([]);
+  });
+});
+
+describe.each(['fr', 'es', 'pt', 'id'])('%s : mots qui suivent un nombre', lang => {
   const corpus = buildCorpus(lang);
   const seen = new Set(corpus.flatMap(phrase => wordsAfterNumbers(phrase.text)));
   const classified = Object.values(WORDS_AFTER_NUMBERS[lang]).flat();

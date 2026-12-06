@@ -3,26 +3,31 @@
     "fr": 879,
     "en": 879,
     "es": 879,
-    "pt": 879
+    "pt": 879,
+    "id": 879
   },
   "missingKeys": {
     "en": [],
     "es": [],
-    "pt": []
+    "pt": [],
+    "id": []
   },
   "extraKeys": {
     "en": [],
     "es": [],
-    "pt": []
+    "pt": [],
+    "id": []
   },
   "emptyValues": {
     "en": [],
     "es": [],
-    "pt": []
+    "pt": [],
+    "id": []
   },
   "typeMismatches": {
     "en": [],
     "es": [],
-    "pt": []
+    "pt": [],
+    "id": []
   }
 }

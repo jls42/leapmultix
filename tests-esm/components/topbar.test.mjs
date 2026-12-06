@@ -122,14 +122,20 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(choice.querySelector('.dashboard-btn, .personalization-btn')).toBeNull();
   });
 
-  test('langues : boutons texte FR/EN/ES/PT, nom de la langue, une seule active', () => {
+  test('langues : boutons texte FR/EN/ES/PT/ID, nom de la langue, une seule active', () => {
     const bar = TopBar.buildTopBarElement('slide7');
     const langs = [...bar.querySelectorAll('.lang-btn')];
-    expect(langs.map(b => b.textContent)).toEqual(['FR', 'EN', 'ES', 'PT']);
+    expect(langs.map(b => b.textContent)).toEqual(['FR', 'EN', 'ES', 'PT', 'ID']);
     // Le nom accessible reste le texte visible (WCAG 2.5.3) ; le nom complet est l'infobulle
     expect(langs.every(b => !b.hasAttribute('aria-label'))).toBe(true);
-    expect(langs.map(b => b.title)).toEqual(['Français', 'English', 'Español', 'Português']);
-    expect(langs.map(b => b.lang)).toEqual(['fr', 'en', 'es', 'pt']);
+    expect(langs.map(b => b.title)).toEqual([
+      'Français',
+      'English',
+      'Español',
+      'Português',
+      'Bahasa Indonesia',
+    ]);
+    expect(langs.map(b => b.lang)).toEqual(['fr', 'en', 'es', 'pt', 'id']);
     expect(langs.filter(b => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     expect(bar.querySelector('.language-selector').getAttribute('role')).toBe('group');
 
@@ -138,6 +144,7 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(langs.map(b => b.getAttribute('aria-pressed'))).toEqual([
       'false',
       'true',
+      'false',
       'false',
       'false',
     ]);
@@ -784,7 +791,7 @@ describe('TopBar : mots sous les icônes', () => {
     document.body.innerHTML = '';
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])(
+  test.each(['fr', 'en', 'es', 'pt', 'id'])(
     '%s : chaque mot affiché est contenu dans le nom accessible de son bouton (WCAG 2.5.3)',
     lang => {
       setTranslations(JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')));

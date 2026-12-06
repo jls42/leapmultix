@@ -324,7 +324,7 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
     await page.goto(`${chrome.server.url}?saison=${NO_SEASON}`, chrome.server.gotoOptions);
     await createUserAndSkipIntro(page);
     const rows = [];
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of ['fr', 'en', 'es', 'pt', 'id']) {
       await page.click(`#slide1 .lang-btn[data-lang="${lang}"]`);
       await page.waitForFunction(
         expected => document.querySelector('#slide1 .lang-btn.active')?.dataset.lang === expected,
@@ -355,6 +355,6 @@ describe('Menu de la barre du haut pendant une partie (E2E)', () => {
         );
       }
     }
-    expect(rows).toEqual(Array(16).fill({ oneRow: true, overflow: 0, sliderOk: true }));
+    expect(rows).toEqual(Array(20).fill({ oneRow: true, overflow: 0, sliderOk: true }));
   }, 90000);
 });

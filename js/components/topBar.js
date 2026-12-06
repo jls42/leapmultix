@@ -31,6 +31,7 @@ const LANGUAGES = [
   { code: 'en', short: 'EN', name: 'English' },
   { code: 'es', short: 'ES', name: 'Español' },
   { code: 'pt', short: 'PT', name: 'Português' },
+  { code: 'id', short: 'ID', name: 'Bahasa Indonesia' },
 ];
 
 /**

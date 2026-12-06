@@ -19,25 +19,25 @@ const pages = [
     url: '/',
     changefreq: 'weekly',
     priority: 1,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: ['fr', 'en', 'es', 'pt', 'id'],
   },
   {
     url: '/modes.html',
     changefreq: 'weekly',
     priority: 0.8,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: ['fr', 'en', 'es', 'pt', 'id'],
   },
   {
     url: '/parents.html',
     changefreq: 'weekly',
     priority: 0.7,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: ['fr', 'en', 'es', 'pt', 'id'],
   },
   {
     url: '/pwa.html',
     changefreq: 'weekly',
     priority: 0.6,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: ['fr', 'en', 'es', 'pt', 'id'],
   },
 ];
 
