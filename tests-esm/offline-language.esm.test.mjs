@@ -8,9 +8,10 @@ import { GAME_LANGS } from './helpers/languages.mjs';
 const PAGE = fs.readFileSync('offline.html', 'utf8');
 const { showOfflineLanguage } = await import('../js/offline-language.js');
 
-/** La page hors ligne posée dans le document du test */
+/** La page hors ligne lue comme un navigateur la lit, posée dans le document du test */
 function mountPage() {
-  document.documentElement.innerHTML = /<body>([\s\S]*)<\/body>/.exec(PAGE)[1];
+  const page = new DOMParser().parseFromString(PAGE, 'text/html');
+  document.body.replaceChildren(...page.body.children);
   delete document.documentElement.dataset.offlineLang;
   return [...document.querySelectorAll('.offline-lang')];
 }

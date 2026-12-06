@@ -88,8 +88,52 @@ export function hasRecordedVoice(tag) {
 const LTR_ISOLATE = '\u2066';
 const POP_ISOLATE = '\u2069';
 
-/** Un calcul écrit dans une phrase : « 3 × 8 = 24 », « 2 + 4 = 6 », « 7 × ? = 56 » */
-const CALCULATION = /(?:\d+|\?)(?:[\u00a0 ]?[×+−÷=][\u00a0 ]?(?:\d+|\?))+/g;
+/** Un terme d'un calcul : un nombre, ou le « ? » d'une question à trou */
+const OPERAND = /\d+|\?/y;
+/** Un signe entre deux termes, avec ou sans espace (insécable ou non) de chaque côté */
+const SIGN = /[\u00a0 ]?[×+−÷=][\u00a0 ]?/y;
+
+/**
+ * Place qui suit ce motif s'il se trouve exactement ici
+ * @param {RegExp} pattern - Motif collant (drapeau y)
+ * @param {string} text
+ * @param {number} at
+ * @returns {number} -1 s'il n'y est pas
+ */
+function endOf(pattern, text, at) {
+  pattern.lastIndex = at;
+  return pattern.test(text) ? pattern.lastIndex : -1;
+}
+
+/**
+ * Place qui suit « signe puis terme » (« × 8 », « = 24 ») s'ils se trouvent ici
+ * @param {string} text
+ * @param {number} at
+ * @returns {number} -1 s'ils n'y sont pas
+ */
+function endOfStep(text, at) {
+  const afterSign = endOf(SIGN, text, at);
+  return afterSign === -1 ? -1 : endOf(OPERAND, text, afterSign);
+}
+
+/**
+ * Fin du calcul qui commence ici : un terme, puis au moins un « signe, terme »
+ * (« 3 × 8 = 24 », « 2 + 4 = 6 », « 7 × ? = 56 »)
+ * @param {string} text
+ * @param {number} start
+ * @returns {number} -1 quand aucun calcul ne commence ici
+ */
+function calculationEnd(text, start) {
+  const afterFirst = endOf(OPERAND, text, start);
+  if (afterFirst === -1) return -1;
+  let end = -1;
+  let next = endOfStep(text, afterFirst);
+  while (next !== -1) {
+    end = next;
+    next = endOfStep(text, end);
+  }
+  return end;
+}
 
 /**
  * Garde chaque calcul d'une phrase dans son sens d'écriture, de gauche à droite : dans une
@@ -98,7 +142,17 @@ const CALCULATION = /(?:\d+|\?)(?:[\u00a0 ]?[×+−÷=][\u00a0 ]?(?:\d+|\?))+/g;
  * @returns {string}
  */
 export function isolateCalculations(text) {
-  return text.replaceAll(CALCULATION, calculation => `${LTR_ISOLATE}${calculation}${POP_ISOLATE}`);
+  let isolated = '';
+  let at = 0;
+  while (at < text.length) {
+    const end = calculationEnd(text, at);
+    // Pas de calcul ici : le nombre entier, ou le caractère, passe tel quel
+    const next = end === -1 ? Math.max(endOf(OPERAND, text, at), at + 1) : end;
+    const piece = text.slice(at, next);
+    isolated += end === -1 ? piece : `${LTR_ISOLATE}${piece}${POP_ISOLATE}`;
+    at = next;
+  }
+  return isolated;
 }
 
 /**
