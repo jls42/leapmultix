@@ -294,8 +294,12 @@ const WHISPER_SPELLINGS = {
     [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
     [/(\d)\s*[x×]\s*(\d)/gi, '$1 por $2'],
   ],
+  // « Quanto a 4 mais 17? » pour « Quanto é… » (68 clips de Sulafat sur 1 907 : en phonèmes, ils se
+  // disent comme ceux que Whisper écrit « é ») et « taboada », autre graphie de « tabuada »
   pt: [
     [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
+    [/\bquanto a(?= \d)/gi, 'quanto é'],
+    [/\btaboada\b/gi, 'tabuada'],
     [/\b([2-9]0) e ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
     [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
     [/(\d)\s*[x×]\s*(\d)/gi, '$1 vezes $2'],

@@ -69,6 +69,10 @@ describe('Séparateur des milliers écrit par Whisper', () => {
     ['es', '2709 es divisible entre 9', '2.790 es divisible entre 9.', true],
     ['pt', '2709 é divisível por 9', '2.709 é divisível por 9.', false],
     ['pt', '2709 é divisível por 9', '2.790 é divisível por 9.', true],
+    // Écritures de Whisper sans défaut de voix : « Quanto a » devant un nombre, « taboada »
+    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 17?', false],
+    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 70?', true],
+    ['pt', 'Tabuada do 9', 'Taboada do 9', false],
     ['fr', '2213 est divisible par 3', '2 213 est divisible par 3.', false],
     ['fr', '2213 est divisible par 3', '2\u202f213 est divisible par 3.', false],
     // Un séparateur ne vaut que devant trois chiffres : deux nombres restent deux nombres
