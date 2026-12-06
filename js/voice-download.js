@@ -107,8 +107,16 @@ async function offer(lang) {
     cancelLabel: deps.translate('voice_download_later'),
     emphasis: 'confirm',
   });
-  if (accepted) await startVoiceDownload(lang);
-  else rememberDecline(lang);
+  if (!accepted) {
+    rememberDecline(lang);
+    return;
+  }
+  try {
+    await startVoiceDownload(lang);
+  } catch {
+    // Affichage du départ impossible : la voix reste à télécharger, le bouton des réglages aussi
+    failed(lang);
+  }
 }
 
 /**
@@ -165,7 +173,9 @@ export async function initVoiceDownload(deps = defaultDeps()) {
     });
   });
   deps.eventBus.on('languageChanged', () => {
-    checkVoiceDownload().catch(() => {});
+    checkVoiceDownload().catch(() => {
+      // Appli sans réponse : rien à proposer, le prochain changement de langue redemande
+    });
   });
   await checkVoiceDownload();
 }
@@ -197,7 +207,9 @@ export function attachVoiceDownloadSetting(doc = globalThis.document) {
       progress.textContent = progressText(current, state.deps?.translate ?? getTranslation);
   };
   button.addEventListener('click', () => {
-    startVoiceDownload().catch(() => {});
+    startVoiceDownload().catch(() => {
+      // Départ impossible : le bouton reste là pour redemander
+    });
   });
   (state.deps?.eventBus ?? eventBus).on('voice:download-changed', sync);
   sync();
