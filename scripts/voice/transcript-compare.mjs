@@ -707,22 +707,23 @@ WHISPER_SPELLINGS.hi = [
 /** Unités sino-coréennes : syllabe → valeur (« 일 » : 1 … « 구 » : 9) */
 const KOREAN_UNITS = new Map([...'일이삼사오육칠팔구'].map((syllable, i) => [syllable, i + 1]));
 
-// Coréen, relevé sur les clips de Sulafat : Whisper écrit la dizaine en chiffres et l'unité en
-// lettres quand une particule suit (« 10일과 » pour « 십일과 », 11 ; « 10이와 » pour 12), une
+// Coréen, relevé sur les clips de Sulafat : Whisper écrit souvent la dizaine en chiffres et
+// l'unité en lettres (« 10일 » pour « 십일 », 11 ; « 10이와 » pour « 십이와 », 12 와), une
 // lettre latine pour un nombre d'une syllabe dit seul (« E » pour « 이 », « O » pour « 오 »),
 // « 백이 » ou « 배기 » pour « 빼기 » (seule la tension de la consonne les sépare), et les signes à
 // la place des mots
 WHISPER_SPELLINGS.ko = [
   [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
   [
-    /(?<!\d)(\d*[1-9]0)([일이삼사오육칠팔구])(?=[와과](?![가-힣]))/g,
+    /(?<!\d)(\d*[1-9]0)([일이삼사오육칠팔구])(?=[와과]?(?![가-힣\d]))/g,
     (_match, tens, unit) => String(Number(tens) + KOREAN_UNITS.get(unit)),
   ],
   [/(?<![\p{L}\p{N}])E(?![\p{L}\p{N}])/gu, '2'],
   [/(?<![\p{L}\p{N}])O(?![\p{L}\p{N}])/gu, '5'],
   [/(\d)\s*-\s*100이(?![가-힣])/g, '$1 빼기'],
   [/(\d)\s*(?:백이|배기)(?![가-힣])/g, '$1 빼기'],
-  [/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 곱하기 '],
+  // « 4x 얼마가 » : le signe, même sans nombre après lui (question à trou)
+  [/(\d)\s*[x×*](?![a-z])\s*/gi, '$1 곱하기 '],
   [/(\d)\s*\+\s*(?=\d)/g, '$1 더하기 '],
   [/(\d)\s*[-−]\s*(?=\d)/g, '$1 빼기 '],
   [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 나누기 '],

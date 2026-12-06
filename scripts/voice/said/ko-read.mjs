@@ -22,6 +22,8 @@ const VALUES = new Map([
   ...Array.from({ length: 10000 }, (_, n) => [numberWords(n), n]),
   ...Array.from({ length: 99 }, (_, i) => [numberWords(i + 1, { native: true }), i + 1]),
   ...Array.from({ length: 99 }, (_, i) => [numberWords(i + 1, { counter: true }), i + 1]),
+  // « 새 모둠 » : Whisper écrit ainsi « 세 » (trois), les deux voyelles se disant de même
+  ['새', 3],
 ]);
 
 /** Plus long mot-nombre : « 구천구백구십구 », sept syllabes */
