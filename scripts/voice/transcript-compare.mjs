@@ -398,6 +398,8 @@ function splitHindiOperator(word, words) {
     // Le « ा » qui suit le mot de calcul lui appartient (« जमा|चार ») ou ouvre le nombre
     // (« भाग|आठ » écrit « भागाट »)
     const tail = loose.startsWith(head) ? key.slice(head.length) : '';
+    // « जमाए », « घटाए » : « एक » avalé dans le mot de calcul
+    if (tail === 'ाए' || tail === 'ाइ') return [operator, hindiSoundKey('एक')];
     const rest =
       [tail.replace(/^ा/, ''), tail.replace(/^ा/, 'आ')].find(
         part => part && Object.hasOwn(words.units, part)
@@ -411,6 +413,9 @@ function splitHindiOperator(word, words) {
 const HINDI_SAME_SOUND = [
   [7, 60],
   [17, 70],
+  // Whisper écrit « 49 » quand il entend « उनतालीस » (39) : mesuré en phonèmes sur les 85 clips
+  // de Sulafat concernés, tous disent « un-tā-līs »
+  [39, 49],
 ];
 
 // Chaque nombre de 0 à 99 a son mot : la table vient du module qui les écrit pour la voix, rangée
