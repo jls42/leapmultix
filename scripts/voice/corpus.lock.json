@@ -12,6 +12,10 @@
     "es": {
       "phrases": 9485,
       "sha256": "2530a37f2d87769ab14b9babb09038d32a75b95daf047f3e020bbce0fba7389a"
+    },
+    "pt": {
+      "phrases": 9485,
+      "sha256": "aff0a686427285359acc1315defff401fda1c2edade719785db2540ba9235576"
     }
   }
 }

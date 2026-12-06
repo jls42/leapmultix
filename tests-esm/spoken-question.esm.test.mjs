@@ -17,7 +17,7 @@ const {
 } = await import('../js/ui-feedback.js');
 
 const TRANSLATIONS = Object.fromEntries(
-  ['fr', 'en', 'es'].map(lang => [
+  ['fr', 'en', 'es', 'pt'].map(lang => [
     lang,
     JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')),
   ])

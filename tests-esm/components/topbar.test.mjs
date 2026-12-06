@@ -122,20 +122,25 @@ describe('TopBar : icônes SVG, libellés et états', () => {
     expect(choice.querySelector('.dashboard-btn, .personalization-btn')).toBeNull();
   });
 
-  test('langues : boutons texte FR/EN/ES, nom de la langue, une seule active', () => {
+  test('langues : boutons texte FR/EN/ES/PT, nom de la langue, une seule active', () => {
     const bar = TopBar.buildTopBarElement('slide7');
     const langs = [...bar.querySelectorAll('.lang-btn')];
-    expect(langs.map(b => b.textContent)).toEqual(['FR', 'EN', 'ES']);
+    expect(langs.map(b => b.textContent)).toEqual(['FR', 'EN', 'ES', 'PT']);
     // Le nom accessible reste le texte visible (WCAG 2.5.3) ; le nom complet est l'infobulle
     expect(langs.every(b => !b.hasAttribute('aria-label'))).toBe(true);
-    expect(langs.map(b => b.title)).toEqual(['Français', 'English', 'Español']);
-    expect(langs.map(b => b.lang)).toEqual(['fr', 'en', 'es']);
+    expect(langs.map(b => b.title)).toEqual(['Français', 'English', 'Español', 'Português']);
+    expect(langs.map(b => b.lang)).toEqual(['fr', 'en', 'es', 'pt']);
     expect(langs.filter(b => b.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
     expect(bar.querySelector('.language-selector').getAttribute('role')).toBe('group');
 
     document.getElementById('slide7').appendChild(bar);
     TopBar.updateLanguageButtons('en');
-    expect(langs.map(b => b.getAttribute('aria-pressed'))).toEqual(['false', 'true', 'false']);
+    expect(langs.map(b => b.getAttribute('aria-pressed'))).toEqual([
+      'false',
+      'true',
+      'false',
+      'false',
+    ]);
     expect(langs[1].classList.contains('active')).toBe(true);
   });
 
@@ -779,7 +784,7 @@ describe('TopBar : mots sous les icônes', () => {
     document.body.innerHTML = '';
   });
 
-  test.each(['fr', 'en', 'es'])(
+  test.each(['fr', 'en', 'es', 'pt'])(
     '%s : chaque mot affiché est contenu dans le nom accessible de son bouton (WCAG 2.5.3)',
     lang => {
       setTranslations(JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')));

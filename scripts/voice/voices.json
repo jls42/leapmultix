@@ -114,5 +114,31 @@
       "leadSeconds": 0.15,
       "trailSeconds": 0.08
     }
+  },
+  "pt": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "pt-BR-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "pt-BR",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "18 menos 17 é igual a 3": "Dezoito menos dezessete é igual a três.",
+      "3 menos 2 é igual a 0": "Três menos dois é igual a zero.",
+      "10 mais 10?": "Dez mais dez?",
+      "9 vezes 3 é igual a 28": "Nove vezes três é igual a vinte e oito.",
+      "6 mais 6?": "Seis mais seis?",
+      "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
+    }
   }
 }

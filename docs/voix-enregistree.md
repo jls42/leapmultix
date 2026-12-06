@@ -39,6 +39,15 @@ place et ce qui vient ensuite.
       HD britannique et américain, 8 voix Gemini Flash). Le propriétaire retient Sulafat en
       anglais britannique, comme Jane. Jane reste au choix du joueur (menu « Voix »).
     - Coût : 30 $ le million de caractères, mais le premier million de chaque mois est offert.
+  - **Portugais du Brésil : « Sulafat »** aussi (`pt-BR-Chirp3-HD-Sulafat`), depuis le 6/12/2026.
+    - Langue choisie pour son public sur Google Play (Brésil : 2e marché en téléchargements,
+      88 % d'Android) ; Chirp 3 HD n'a pas de voix en portugais du Portugal.
+    - Nombres dits en lettres, comme en espagnol ; « um » et « dois » s'accordent devant un nom
+      féminin (« uma caixa », « duas crianças », « vinte e uma maçãs ») ; l'opération se lit avec
+      le nombre seul (« dois vezes três »), lecture jugée courante en classe au Brésil par deux
+      relectures, sans locuteur natif : à faire entendre à un Brésilien.
+    - Textes traduits puis relus par retraduction vers le français ; essai de 25 clips : Whisper
+      25 sur 25.
       L'espagnol et l'anglais, refaits compris, tiennent dans ce million : 0 $.
     - Le texte dit espagnol garde **tous les nombres en lettres** : Sulafat les dit justes,
       et l'écriture ne laisse aucune lecture au hasard.
