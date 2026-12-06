@@ -30,7 +30,7 @@ const plain = text =>
     .replaceAll(/[\s\u00A0\u202F]+/g, ' ')
     .trim();
 
-const UP_TO = /(?:jusqu['’]à|up to|hasta)\s+(\d+)/i;
+const UP_TO = /(?:jusqu['’]à|up to|hasta|até)\s+(\d+)/i;
 const OPERATIONS = [
   ['addition', ADVENTURE_LEVELS_ADDITION, new Addition(), ({ a, b }) => a + b],
   ['soustraction', ADVENTURE_LEVELS_SUBTRACTION, new Subtraction(), ({ a }) => a],
