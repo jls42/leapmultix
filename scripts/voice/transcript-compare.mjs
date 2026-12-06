@@ -298,6 +298,11 @@ WORDS.ar = {
  */
 const HINDI_VARIANTS = [
   [6, 'छः'],
+  // Écritures de Whisper relevées sur les clips de Sulafat : consonne finale ou voyelle voisine
+  [6, 'छे'],
+  [3, 'तीम'],
+  [4, 'चाल'],
+  [19, 'उन्नेस'],
   [15, 'पन्द्रह'],
   [44, 'चौवालीस'],
   [53, 'तिरेपन'],
@@ -355,6 +360,31 @@ function hindiSoundKey(word) {
     .replaceAll(/(.)\1+/gu, '$1');
 }
 
+/** Mots de calcul du jeu : Whisper les colle parfois au nombre qui suit (« जमाचार », « भागदो ») */
+const HINDI_OPERATORS = ['गुणा', 'जमा', 'घटा', 'भाग', 'बराबर'];
+/** Consonnes que Whisper échange dans ces mots (« खटा », « कटा », « चमा », « भाक ») */
+const HINDI_LOOSE = new Map(Object.entries({ ग: 'क', ज: 'च', ब: 'प', 'ो': 'ु' }));
+const looseHindi = key => [...key].map(letter => HINDI_LOOSE.get(letter) ?? letter).join('');
+
+/**
+ * Un mot de calcul collé au nombre qui le suit, rendu en deux mots : « जमाचार » → « जमा », « चार ».
+ * Le mot n'est coupé que si ce qui reste est un nombre.
+ * @param {string} word
+ * @param {Object} words - Table de la langue (units, key)
+ * @returns {string[]}
+ */
+function splitHindiOperator(word, words) {
+  const key = hindiSoundKey(word);
+  if (Object.hasOwn(words.units, key)) return [word];
+  const loose = looseHindi(key);
+  for (const operator of HINDI_OPERATORS) {
+    const head = looseHindi(hindiSoundKey(operator));
+    const rest = loose.startsWith(head) ? key.slice(head.length).replace(/^ा/, '') : '';
+    if (rest && Object.hasOwn(words.units, rest)) return [operator, rest];
+  }
+  return [word];
+}
+
 /** Nombres que leur clé sonore ne distingue pas : entendre l'un pour l'autre n'est pas une faute */
 const HINDI_SAME_SOUND = [
   [7, 60],
@@ -378,6 +408,7 @@ WORDS.hi = {
   clauses: /,\s+/,
   key: hindiSoundKey,
   sameSound: HINDI_SAME_SOUND,
+  split: splitHindiOperator,
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
@@ -451,7 +482,9 @@ function normalizeClause(text, lang) {
     if (value !== null) out.push(String(value));
     value = null;
   };
-  for (const word of tokens(text, lang)) {
+  const split = words?.split;
+  const heard = split ? tokens(text, lang).flatMap(word => split(word, words)) : tokens(text, lang);
+  for (const word of heard) {
     const token = numberToken(word, words);
     const joins = value !== null && words?.joiners.includes(token);
     const next = words ? extend(value ?? 0, token, words, previous) : null;
