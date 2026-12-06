@@ -56,7 +56,7 @@
 
 ## Beschrijving
 
-LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 12 jaar waarmee ze de 4 rekenbewerkingen onder de knie kunnen krijgen: vermenigvuldigen (×), optellen (+), aftrekken (−) en delen (÷). De applicatie biedt **6 spelmodi** en **7 arcade-minigames** in een intuïtieve, toegankelijke en meertalige interface.
+LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 12 jaar waarmee ze de 4 rekenbewerkingen onder de knie kunnen krijgen: vermenigvuldigen (×), optellen (+), aftrekken (−) en delen (÷). De applicatie biedt **6 spelmodi** en **7 arcademinigames** in een intuïtieve, toegankelijke en meertalige interface.
 
 **Ondersteuning voor meerdere bewerkingen:** alle modi ondersteunen de vier bewerkingen. De keuze wordt op het startscherm gemaakt en geldt voor het volledige traject.
 
@@ -81,7 +81,7 @@ LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 
 |     ![Dashboard: spellen, records en antwoorden van elke modus, uitgesplitst per bewerking](docs/media/08-tableau-de-bord.webp)     |             ![Personalisatie: avatars, thema's, toegankelijkheid](docs/media/09-personnalisation.webp)              |
 | **Dashboard** — spellen en records van elke modus, uitgesplitst per bewerking; sterren en te herhalen tafels voor vermenigvuldigen. | **Personalisatie** — avatars die met munten kunnen worden ontgrendeld, kleurenthema, tekstgrootte en hoog contrast. |
 
-### De arcade-minigames
+### De arcademinigames
 
 Zeven spellen die dezelfde vraag stellen — weergegeven boven het speelveld, met de resterende tijd en levens — maar telkens een andere actie vereisen.
 
