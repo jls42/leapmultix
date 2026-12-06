@@ -914,5 +914,5 @@
   "a11y_back_to_players": "Zurück zu „Wer spielt?“",
   "a11y_sound_off": "Ton aus",
   "a11y_sound_on": "Ton an",
-  "a11y_shortcuts_help": "Tastenkürzel von LeapMultix:\n- Esc: laufendes Spiel aufgeben (nach Bestätigung), sonst zurück zu „Wer spielt?“\n- Tab und Umschalt+Tab: von einem Element zum nächsten wechseln\n- Enter: einen Knopf auslösen\n- Pfeiltasten: sich in einer Gruppe bewegen\n- Strg+M: Ton aus- oder einschalten\n- Strg+H: diese Hilfe"
+  "a11y_shortcuts_help": "Tastenkürzel von LeapMultix:\n- Esc: laufendes Spiel aufgeben (nach Bestätigung), sonst zurück zu „Wer spielt?“\n- Tab und Umschalt+Tab: von einem Element zum nächsten wechseln\n- Enter: eine Schaltfläche aktivieren\n- Pfeiltasten: sich in einer Gruppe bewegen\n- Strg+M: Ton aus- oder einschalten\n- Strg+H: diese Hilfe"
 }
