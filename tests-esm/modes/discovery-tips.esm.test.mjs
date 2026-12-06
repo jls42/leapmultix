@@ -15,7 +15,7 @@ import {
   DIVISION_LEVELS,
 } from '../../js/modes/discovery-data.js';
 
-const LANGS = ['fr', 'en', 'es'];
+const LANGS = ['fr', 'en', 'es', 'pt'];
 const dictionaries = Object.fromEntries(
   LANGS.map(lang => [
     lang,

@@ -121,6 +121,64 @@ const WORDS = {
     thousands: ['mil'],
     joiners: ['y'],
   },
+  // Portugais du Brésil : « dezesseis », « dezessete », « dezenove », « quatorze » ; les
+  // centaines sont des mots entiers (« duzentos »), ajoutés comme les unités
+  pt: {
+    units: {
+      zero: 0,
+      um: 1,
+      uma: 1,
+      dois: 2,
+      duas: 2,
+      três: 3,
+      quatro: 4,
+      cinco: 5,
+      seis: 6,
+      sete: 7,
+      oito: 8,
+      nove: 9,
+      dez: 10,
+      onze: 11,
+      doze: 12,
+      treze: 13,
+      quatorze: 14,
+      catorze: 14,
+      quinze: 15,
+      dezesseis: 16,
+      dezessete: 17,
+      dezoito: 18,
+      dezenove: 19,
+      vinte: 20,
+      trinta: 30,
+      quarenta: 40,
+      cinquenta: 50,
+      sessenta: 60,
+      setenta: 70,
+      oitenta: 80,
+      noventa: 90,
+      cem: 100,
+      cento: 100,
+      duzentos: 200,
+      duzentas: 200,
+      trezentos: 300,
+      trezentas: 300,
+      quatrocentos: 400,
+      quatrocentas: 400,
+      quinhentos: 500,
+      quinhentas: 500,
+      seiscentos: 600,
+      seiscentas: 600,
+      setecentos: 700,
+      setecentas: 700,
+      oitocentos: 800,
+      oitocentas: 800,
+      novecentos: 900,
+      novecentas: 900,
+    },
+    hundreds: [],
+    thousands: ['mil'],
+    joiners: ['e'],
+  },
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris) */
@@ -212,7 +270,7 @@ export const MIN_SIMILARITY = 0.5;
  * règle de base : sans transcriptions pour le régler, ses homophones le noieraient d'alertes.
  */
 const STRICT = { minSimilarity: 0.85, maxExtraWords: 1 };
-export const STRICT_LANGS = { en: STRICT, es: STRICT };
+export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT };
 
 /**
  * Écritures de Whisper sans défaut de voix, ramenées aux mots de la phrase avant la
@@ -235,6 +293,12 @@ const WHISPER_SPELLINGS = {
     [/\b([2-9]0) y ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
     [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
     [/(\d)\s*[x×]\s*(\d)/gi, '$1 por $2'],
+  ],
+  pt: [
+    [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
+    [/\b([2-9]0) e ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
+    [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
+    [/(\d)\s*[x×]\s*(\d)/gi, '$1 vezes $2'],
   ],
 };
 

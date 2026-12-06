@@ -10,17 +10,18 @@ import { pickRandom } from './core/random.js';
 import { formatMessage } from './core/message-format.js';
 
 /**
- * Ramène une langue quelconque à une des trois langues livrées avec l'application.
+ * Ramène une langue quelconque à une des langues livrées avec l'application.
  * La valeur reçue peut venir d'un événement extérieur ou d'un stockage modifié :
  * ce qui ressort est toujours un littéral écrit ici, jamais la valeur d'entrée,
  * pour qu'aucune adresse arbitraire ne puisse être composée.
- * @param {unknown} lang - 'fr', 'en', 'es', ou une variante régionale ('fr-CA')
- * @returns {'fr'|'en'|'es'}
+ * @param {unknown} lang - 'fr', 'en', 'es', 'pt', ou une variante régionale ('fr-CA', 'pt-BR')
+ * @returns {'fr'|'en'|'es'|'pt'}
  */
 function langueLivree(lang) {
   const demandee = typeof lang === 'string' ? lang.toLowerCase().split('-')[0] : '';
   if (demandee === 'en') return 'en';
   if (demandee === 'es') return 'es';
+  if (demandee === 'pt') return 'pt';
   return 'fr';
 }
 

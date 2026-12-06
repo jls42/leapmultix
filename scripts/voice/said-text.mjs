@@ -87,6 +87,37 @@ export const WORDS_AFTER_NUMBERS = {
     ],
     other: ['por', 'más', 'menos', 'dividido', 'es', 'explota', 'explotan', 'a'],
   },
+  pt: {
+    feminine: [
+      'caixa',
+      'caixas',
+      'maçã',
+      'maçãs',
+      'criança',
+      'crianças',
+      'casa',
+      'casas',
+      'bolinha',
+      'bolinhas',
+    ],
+    masculine: [
+      'grupo',
+      'grupos',
+      'salto',
+      'saltos',
+      'chocolate',
+      'chocolates',
+      'pássaro',
+      'pássaros',
+      'bombom',
+      'bombons',
+      'balão',
+      'balões',
+      'lápis',
+    ],
+    // « vezes » : l'opération se lit avec le nombre seul (« dois vezes três »)
+    other: ['vezes', 'mais', 'menos', 'dividido', 'é', 'estoura', 'estouram', 'para'],
+  },
 };
 
 const FR_TENS = { 2: 'vingt', 3: 'trente', 4: 'quarante', 5: 'cinquante', 6: 'soixante' };
@@ -196,6 +227,89 @@ function spanishNumber(n, one = 'uno') {
   return rest === 0 ? head : `${head} ${spanishBelowThousand(rest, one)}`;
 }
 
+const PT_UNITS = [
+  'zero',
+  'um',
+  'dois',
+  'três',
+  'quatro',
+  'cinco',
+  'seis',
+  'sete',
+  'oito',
+  'nove',
+  'dez',
+  'onze',
+  'doze',
+  'treze',
+  'quatorze',
+  'quinze',
+  'dezesseis',
+  'dezessete',
+  'dezoito',
+  'dezenove',
+];
+const PT_TENS = {
+  2: 'vinte',
+  3: 'trinta',
+  4: 'quarenta',
+  5: 'cinquenta',
+  6: 'sessenta',
+  7: 'setenta',
+  8: 'oitenta',
+  9: 'noventa',
+};
+const PT_HUNDREDS = [
+  '',
+  'cento',
+  'duzentos',
+  'trezentos',
+  'quatrocentos',
+  'quinhentos',
+  'seiscentos',
+  'setecentos',
+  'oitocentos',
+  'novecentos',
+];
+/** « 1 » et « 2 » au féminin, devant un nom féminin (« uma caixa », « vinte e duas bolinhas ») */
+const PT_FEMININE = { 1: 'uma', 2: 'duas' };
+
+/** Portugais, nombre de 0 à 99 ; feminine : « um » et « dois » finals deviennent « uma », « duas » */
+function portugueseBelowHundred(n, feminine) {
+  const unitWord = unit => (feminine && PT_FEMININE[unit]) || PT_UNITS[unit];
+  if (n < 3) return unitWord(n);
+  if (n < 20) return PT_UNITS[n];
+  const unit = n % 10;
+  const tens = PT_TENS[Math.floor(n / 10)];
+  return unit === 0 ? tens : `${tens} e ${unitWord(unit)}`;
+}
+
+/** Portugais, nombre de 0 à 999 : « cem » seul pour 100, « cento e oito », « duzentos e treze » */
+function portugueseBelowThousand(n, feminine) {
+  if (n === 100) return 'cem';
+  const hundreds = Math.floor(n / 100);
+  const rest = n % 100;
+  if (hundreds === 0) return portugueseBelowHundred(rest, feminine);
+  if (rest === 0) return PT_HUNDREDS[hundreds];
+  return `${PT_HUNDREDS[hundreds]} e ${portugueseBelowHundred(rest, feminine)}`;
+}
+
+/**
+ * Portugais du Brésil, nombre de 0 à 9999 en lettres. « mil » seul pour 1000 ; « e » après les
+ * milliers quand le reste est sous cent ou une centaine ronde (« mil e cinco », « dois mil e
+ * trezentos »), pas autrement (« dois mil duzentos e treze »). Au-delà de 199, « duzentas »
+ * s'accorderait aussi devant un nom féminin : aucune phrase n'y arrive.
+ */
+function portugueseNumber(n, feminine = false) {
+  const thousands = Math.floor(n / 1000);
+  const rest = n % 1000;
+  if (thousands === 0) return portugueseBelowThousand(rest, feminine);
+  const head = thousands === 1 ? 'mil' : `${PT_UNITS[thousands]} mil`;
+  if (rest === 0) return head;
+  const joined = rest < 100 || rest % 100 === 0 ? ' e ' : ' ';
+  return `${head}${joined}${portugueseBelowThousand(rest, feminine)}`;
+}
+
 /**
  * Règles de chaque langue. spelled : chaque nombre qui reste en chiffres s'écrit en lettres.
  * La règle est née avec Jane, voix anglaise qui lisait « 7 por 8 » en anglais (« seven »).
@@ -230,6 +344,15 @@ const RULES = {
     masculine: n => spanishNumber(n, 'un'),
     spelled: n => (n < 10000 ? spanishNumber(n) : null),
   },
+  // « 1 » et « 2 » s'accordent (« uma caixa », « duas caixas », « vinte e duas ») ; l'opération se
+  // lit avec le nombre seul, au masculin (« dois vezes três »)
+  pt: {
+    units: [1, 2],
+    invariable: n => [11, 12].includes(n % 100),
+    feminine: n => portugueseNumber(n, true),
+    masculine: null,
+    spelled: n => (n < 10000 ? portugueseNumber(n) : null),
+  },
 };
 
 /** Un nombre en chiffres, isolé (ni collé à une lettre, ni à un autre chiffre) */
@@ -247,11 +370,14 @@ export function wordsAfterNumbers(text) {
   return [...String(text).matchAll(NUMBER_BEFORE_WORD)].map(match => match[2].toLowerCase());
 }
 
-/** Première réécriture : les nombres en 1 accordés avec le nom qui les suit */
+/**
+ * Première réécriture : les nombres accordés avec le nom qui les suit, ceux qui finissent par 1
+ * (et par 2 en portugais : units)
+ */
 function agreed(text, rules, words) {
   return String(text).replace(NUMBER_BEFORE_WORD, (digits, _group, word) => {
     const n = Number(digits);
-    if (n % 10 !== 1 || n > 199 || rules.invariable(n)) return digits;
+    if (!(rules.units ?? [1]).includes(n % 10) || n > 199 || rules.invariable(n)) return digits;
     const lower = word.toLowerCase();
     if (words.feminine.includes(lower)) return rules.feminine(n);
     if (rules.masculine && words.masculine.includes(lower)) return rules.masculine(n);

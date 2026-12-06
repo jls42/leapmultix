@@ -29,7 +29,7 @@ describe('Code parental : retiré', () => {
   });
 
   test('plus aucun texte du code parental dans les trois langues', () => {
-    for (const lang of ['fr', 'en', 'es']) {
+    for (const lang of ['fr', 'en', 'es', 'pt']) {
       const keys = Object.keys(JSON.parse(read(`assets/translations/${lang}.json`)));
       // « validate » ne servait qu'au bouton de la fenêtre de vérification
       const orphans = keys.filter(key => key.includes('parental') || key === 'validate');

@@ -111,7 +111,58 @@ describe('Texte dit : en espagnol, les nombres en lettres', () => {
   });
 });
 
-describe.each(['fr', 'es'])('%s : mots qui suivent un nombre', lang => {
+describe('Texte dit : en portugais du Brésil, les nombres en lettres et l’accord de 1 et de 2', () => {
+  test.each([
+    ['7 vezes 8 é igual a 54', 'sete vezes oito é igual a cinquenta e quatro'],
+    // L'opération se lit avec le nombre seul, au masculin
+    ['1 vezes 7?', 'um vezes sete?'],
+    ['2 vezes 3 é igual a 6', 'dois vezes três é igual a seis'],
+    ['Quanto é 21 dividido por 3?', 'Quanto é vinte e um dividido por três?'],
+    ['Errou! A resposta certa é 56.', 'Errou! A resposta certa é cinquenta e seis.'],
+    ['Tabuada do 7', 'Tabuada do sete'],
+    // Devant un nom féminin, « um » et « dois » s'accordent, seuls ou en fin de nombre
+    [
+      'Se eu tenho 1 caixa com 2 maçãs em cada uma',
+      'Se eu tenho uma caixa com duas maçãs em cada uma',
+    ],
+    ['Há 21 grupos de 22 crianças', 'Há vinte e um grupos de vinte e duas crianças'],
+    ['Há 2 pássaros e 12 caixas', 'Há dois pássaros e doze caixas'],
+    [
+      '0, 14, 16, 17, 19, 21, 22, 30, 44, 99',
+      'zero, quatorze, dezesseis, dezessete, dezenove, vinte e um, vinte e dois, trinta, quarenta e quatro, noventa e nove',
+    ],
+    [
+      '100, 101, 108, 121, 200, 345, 999',
+      'cem, cento e um, cento e oito, cento e vinte e um, duzentos, trezentos e quarenta e cinco, novecentos e noventa e nove',
+    ],
+    [
+      '1000, 1005, 1100, 1250, 2213, 2300, 7041',
+      'mil, mil e cinco, mil e cem, mil duzentos e cinquenta, dois mil duzentos e treze, dois mil e trezentos, sete mil e quarenta e um',
+    ],
+    ['2213 é divisível por 3', 'dois mil duzentos e treze é divisível por três'],
+    ['Ano 12026', 'Ano 12026'],
+  ])('%s', (text, said) => {
+    expect(saidText(text, 'pt')).toBe(said);
+  });
+
+  test('aucun chiffre ne reste dans le texte dit d’une phrase du corpus portugais', () => {
+    const left = buildCorpus('pt')
+      .map(phrase => saidText(phrase.text, 'pt'))
+      .filter(said => /\d/.test(said));
+    expect(left).toEqual([]);
+  });
+
+  test.each([
+    ['Se eu tenho 1 caixa com 10 maçãs', true],
+    ['Há 10 grupos de 2 crianças', true],
+    ['2 vezes 7 é igual a 14', false],
+    ['Há 2 pássaros em um galho', false],
+  ])('« %s » porte un accord en genre : %s', (text, expected) => {
+    expect(hasAgreement(text, 'pt')).toBe(expected);
+  });
+});
+
+describe.each(['fr', 'es', 'pt'])('%s : mots qui suivent un nombre', lang => {
   const corpus = buildCorpus(lang);
   const seen = new Set(corpus.flatMap(phrase => wordsAfterNumbers(phrase.text)));
   const classified = Object.values(WORDS_AFTER_NUMBERS[lang]).flat();

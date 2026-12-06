@@ -232,7 +232,7 @@ describe('Le dépôt', () => {
     const fonts = [...read('css/general.css').matchAll(/url\('\.\.\/(assets\/fonts\/[^']+)'\)/g)];
     const expected = [...sounds, ...fonts].map(m => `/${m[1]}`);
     expect(expected.length).toBeGreaterThanOrEqual(7);
-    for (const lang of ['fr', 'en', 'es']) expected.push(`/assets/translations/${lang}.json`);
+    for (const lang of ['fr', 'en', 'es', 'pt']) expected.push(`/assets/translations/${lang}.json`);
     expected.push('/index.html', '/offline.html', '/manifest.json');
     expect(expected.filter(file => !core.has(file))).toEqual([]);
   });

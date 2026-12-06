@@ -9,7 +9,7 @@
          quand le réseau ne répond pas. C’est souvent l’enfant qui la lit : on le
          tutoie, comme dans l’application.
          La CSP de production interdit le script en ligne : la page ne peut pas lire
-         la langue choisie dans l’application. Elle parle donc les trois langues,
+         la langue choisie dans l’application. Elle parle donc toutes les langues du jeu,
          le français d’abord, chaque bloc avec son attribut lang.
          Jetons et socle : hors ligne, le service worker les sert s’il les a en cache ;
          sinon, le repli du bloc <style> ci-dessous prend le relais. -->
@@ -86,7 +86,7 @@
         text-wrap: balance;
       }
 
-      /* Titre d’écran (Headline de DESIGN.md) ; les deux autres langues suivent en
+      /* Titre d’écran (Headline de DESIGN.md) ; les autres langues suivent en
          titre de sous-section, pour que le bloc français reste le premier lu. */
       .offline-card h1 {
         font-size: var(--text-2xl, 2.25rem);
@@ -138,6 +138,13 @@
           intentarlo.
         </p>
         <p class="offline-action"><a class="btn btn-secondary" href="/">Reintentar</a></p>
+      </section>
+      <section class="offline-lang" lang="pt">
+        <h2>Você está sem conexão</h2>
+        <p>
+          Não há internet no momento. Verifique a conexão ou peça ajuda a um adulto e tente de novo.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Tentar de novo</a></p>
       </section>
     </main>
   </body>

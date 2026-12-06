@@ -21,7 +21,7 @@ import {
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const texts = lang => new Map(Object.entries(JSON.parse(read(`assets/translations/${lang}.json`))));
-const LANGS = new Map(['fr', 'en', 'es'].map(lang => [lang, texts(lang)]));
+const LANGS = new Map(['fr', 'en', 'es', 'pt'].map(lang => [lang, texts(lang)]));
 const FR = LANGS.get('fr');
 // Espaces insécables et retours à la ligne ramenés à une espace simple
 const plain = text =>

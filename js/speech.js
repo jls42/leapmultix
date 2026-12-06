@@ -76,6 +76,13 @@ const preferredVoiceRegistry = new Map([
       remote: ['Google español', 'es-US-Standard-A'],
     },
   ],
+  [
+    'pt',
+    {
+      local: ['Luciana', 'Felipe'],
+      remote: ['Google português do Brasil', 'pt-BR-Standard-A'],
+    },
+  ],
 ]);
 
 const defaultPreferredVoices = { local: [], remote: [] };
@@ -794,6 +801,9 @@ export function updateSpeechVoice(langCode) {
       break;
     case 'es':
       voiceLang = 'es-ES';
+      break;
+    case 'pt':
+      voiceLang = 'pt-BR';
       break;
     default:
       voiceLang = 'fr-FR';

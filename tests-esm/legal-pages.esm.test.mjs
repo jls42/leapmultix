@@ -17,7 +17,7 @@ import { createHash } from 'node:crypto';
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const LOCK = JSON.parse(read('tests-esm/legal-pages.lock.json'));
 const PAGE = new DOMParser().parseFromString(read('index.html'), 'text/html');
-const LANGS = ['fr', 'en', 'es'];
+const LANGS = ['fr', 'en', 'es', 'pt'];
 const TRANSLATIONS = new Map(
   LANGS.map(lang => [
     lang,
@@ -42,14 +42,14 @@ describe.each(PAGES)('page juridique #%s', id => {
     if (current !== lastRevision(id).empreinte) {
       throw new Error(
         `Le texte de « ${titre} » a changé : ajoutez une révision au verrou ` +
-          `(tests-esm/legal-pages.lock.json) avec la date du jour en fr, en, es et l'empreinte ` +
+          `(tests-esm/legal-pages.lock.json) avec la date du jour en fr, en, es, pt et l'empreinte ` +
           `${current}, puis mettez cette date dans index.html et dans la clé ${entry(id).cle}.`
       );
     }
     expect(current).toBe(lastRevision(id).empreinte);
   });
 
-  test('la date affichée est celle de la dernière révision, dans les trois langues', () => {
+  test('la date affichée est celle de la dernière révision, dans chaque langue', () => {
     const { cle } = entry(id);
     const shown = section.querySelector('.last-updated');
     expect(shown.dataset.translate).toBe(cle);

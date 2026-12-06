@@ -1,23 +1,28 @@
 {
   "summary": {
-    "fr": 852,
-    "en": 852,
-    "es": 852
+    "fr": 879,
+    "en": 879,
+    "es": 879,
+    "pt": 879
   },
   "missingKeys": {
     "en": [],
-    "es": []
+    "es": [],
+    "pt": []
   },
   "extraKeys": {
     "en": [],
-    "es": []
+    "es": [],
+    "pt": []
   },
   "emptyValues": {
     "en": [],
-    "es": []
+    "es": [],
+    "pt": []
   },
   "typeMismatches": {
     "en": [],
-    "es": []
+    "es": [],
+    "pt": []
   }
 }

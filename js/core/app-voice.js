@@ -10,7 +10,7 @@ export const APP_VOICE_PLUGIN = 'LeapMultixVoice';
 export const APP_VOICE_EVENT = 'voiceLanguage';
 
 /** Langues du jeu, et celle d'un téléphone qui n'en parle aucune */
-export const GAME_LANGUAGES = Object.freeze(['fr', 'en', 'es']);
+export const GAME_LANGUAGES = Object.freeze(['fr', 'en', 'es', 'pt']);
 export const FALLBACK_LANGUAGE = 'en';
 
 /**
