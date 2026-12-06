@@ -238,18 +238,33 @@ const ARABIC_NUMBERS = [
   [2000, 'ألفان ألفين ألفا ألفي'],
 ];
 
-// « و » relie chaque rang au suivant, collé au mot (« وعشرون ») : prefix. « مئة » multiplie ce
+/**
+ * Écritures de Whisper pour des nombres bien dits (essai du 6/12/2026, 4 805 clips de Sulafat) :
+ * le « ث » rendu « ت » ou la voyelle longue perdue (« تمانية », « ثمنية »), « صفر » écrit
+ * « سفر », « اثنين » sans son alif
+ */
+const ARABIC_HEARD = [
+  [0, 'سفر'],
+  [2, 'اثنان اثنين ثنين اتنين اثناني'],
+  [3, 'تلاتة تلاثة ثلاتة'],
+  [8, 'تمانية ثمنية تمنية'],
+  // « ع » rendu « ح » : « ستة حشر », « يساوي حشرة »
+  [10, 'حشر حشرة'],
+];
+
+// « و » relie chaque rang au suivant, collé au mot (« وعشرون ») : prefixes. « مئة » multiplie ce
 // qui précède quand Whisper détache la centaine (« ثلاث مئة »), comme « آلاف » (« ثلاثة آلاف »)
 WORDS.ar = {
   units: Object.fromEntries(
-    ARABIC_NUMBERS.flatMap(([value, forms]) =>
+    [...ARABIC_NUMBERS, ...ARABIC_HEARD].flatMap(([value, forms]) =>
       forms.split(' ').map(form => [foldArabic(form), value])
     )
   ),
   hundreds: ['مئة', 'مائة'].map(foldArabic),
   thousands: ['ألف', 'آلاف'].map(foldArabic),
   joiners: [],
-  prefix: 'و',
+  // « وعشرون », et l'article que Whisper ajoute parfois (« قسمة الثمانية ») ; le plus long d'abord
+  prefixes: ['وال', 'ال', 'و'],
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
@@ -290,13 +305,17 @@ function isNumberWord(token, words) {
 }
 
 /**
- * Mot-nombre porté par un mot : lui-même, ou ce qui suit le mot de liaison collé devant
- * (arabe : « وعشرون » se lit « عشرون » ; « واحد », nombre à lui seul, reste entier)
+ * Mot-nombre porté par un mot : lui-même, ou ce qui suit un mot de liaison collé devant
+ * (arabe : « وعشرون » se lit « عشرون », « الثمانية » « ثمانية » ; « واحد », nombre à lui seul,
+ * reste entier)
  */
 function numberToken(token, words) {
-  if (!words?.prefix || isNumberWord(token, words) || !token.startsWith(words.prefix)) return token;
-  const bare = token.slice(words.prefix.length);
-  return isNumberWord(bare, words) ? bare : token;
+  if (!words?.prefixes || isNumberWord(token, words)) return token;
+  for (const prefix of words.prefixes) {
+    const bare = token.startsWith(prefix) ? token.slice(prefix.length) : '';
+    if (bare && isNumberWord(bare, words)) return bare;
+  }
+  return token;
 }
 
 /**
@@ -398,14 +417,56 @@ const WHISPER_SPELLINGS = {
   ],
 };
 
+/** Dizaines arabes en lettres, écriture pliée : « 4 وستون » se lit 64 */
+const ARABIC_TENS = new Map(
+  ARABIC_NUMBERS.filter(([value]) => value >= 20 && value <= 90).flatMap(([value, forms]) =>
+    forms.split(' ').map(form => [foldArabic(form), value])
+  )
+);
+const ARABIC_TENS_WORDS = [...ARABIC_TENS.keys()].join('|');
+/** Unités arabes de 1 à 9 en lettres, écriture pliée : « أربعة 10 » se lit 14 */
+const ARABIC_UNIT_WORDS = [...ARABIC_NUMBERS, ...ARABIC_HEARD]
+  .filter(([value]) => value >= 1 && value <= 9)
+  .flatMap(([, forms]) => forms.split(' ').map(foldArabic))
+  .join('|');
+
+// Arabe : Whisper écrit souvent un nombre composé comme il s'entend, l'unité puis la dizaine
+// (« 3 و 30 », « 6.90 », « 4 وستون » pour 33, 96, 64 ; « 4 10 », « 9 عشر » pour 14, 19), et les
+// signes à la place des mots. Deux unités (« 3 و 6 ») restent deux nombres : le clip s'écoute.
+WHISPER_SPELLINGS.ar = [
+  // « 32 و 30 » : le nombre déjà écrit, puis sa dizaine redite
+  [/(?<!\d)([2-9])([1-9])\s*و\s*\1(?:0)(?!\d)/g, '$1$2'],
+  // « أربعة 10 », « أحد 10 » : l'unité en lettres, « عشر » en chiffres
+  [new RegExp(`(?<![\\p{L}\\p{N}])(${ARABIC_UNIT_WORDS}|احد|احدي)\\s+10(?!\\d)`, 'gu'), '$1 عشر'],
+  [/(\d)\s*-\s*(?=\d)/g, '$1 ناقص '],
+  [/(\d)\s*[x×]\s*(?=\d)/gi, '$1 ضرب '],
+  [/(\d)\s*\+\s*(?=\d)/g, '$1 زائد '],
+  [/(\d)\s*[÷/]\s*(?=\d)/g, '$1 قسمة '],
+  [/(\d)\s*=\s*(?=\d)/g, '$1 يساوي '],
+  [
+    /(?<!\d)([1-9])(?:\s*و\s*|[.,]\s*|\s+)([2-9]0)(?!\d)/g,
+    (_match, unit, tens) => String(Number(tens) + Number(unit)),
+  ],
+  [
+    new RegExp(`(?<!\\d)([1-9])-?\\s*و\\s*(${ARABIC_TENS_WORDS})(?![\\p{L}\\p{N}])`, 'gu'),
+    (_match, unit, tens) => String(ARABIC_TENS.get(tens) + Number(unit)),
+  ],
+  [
+    /(?<!\d)([1-9])(?:[.,]\s*|\s+)(?:10|عشر|عشره|حشر|حشره)(?![\p{L}\p{N}])/gu,
+    (_match, unit) => String(10 + Number(unit)),
+  ],
+];
+
 /** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
 const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');
 
 /** Transcription aux écritures de Whisper ramenées (voir WHISPER_SPELLINGS) */
 function respelled(heard, lang) {
+  // Les écritures se cherchent dans l'écriture commune de la langue (arabe : sans voyelles)
+  const fold = FOLDS.get(lang);
   return (WHISPER_SPELLINGS[lang] ?? []).reduce(
     (text, [pattern, replacement]) => text.replace(pattern, replacement),
-    String(heard)
+    fold ? fold(String(heard)) : String(heard)
   );
 }
 
