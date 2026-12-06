@@ -56,6 +56,20 @@ describe('Nombres en lettres ramenés en chiffres', () => {
     ['pt', 'mil e cinco', '1005'],
     ['pt', 'dois mil duzentos e treze', '2213'],
     ['pt', 'sete mil e quarenta e um', '7041'],
+    // Arabe : unités avant les dizaines, « و » collé, genre et cas confondus, mots sans voyelles
+    ['ar', 'كم يساوي سبعة ضَرْب ثمانية؟', 'كم يساوي 7 ضرب 8'],
+    ['ar', 'اثنا عشر ناقص اثني عشر يساوي صفر', '12 ناقص 12 يساوي 0'],
+    ['ar', 'ثلاثون ناقص خمسة وعشرين', '30 ناقص 25'],
+    ['ar', 'إحدى وعشرون كرات', '21 كرات'],
+    ['ar', 'ألفان ومئتان وثلاثة عشر', '2213'],
+    ['ar', 'سبعة آلاف وواحد وأربعون', '7041'],
+    ['ar', 'ألف وخمسة', '1005'],
+    ['ar', 'ثمانمئة واثنان وسبعون', '872'],
+    // Écritures de Whisper : graphie ancienne, centaine détachée, chiffres orientaux
+    ['ar', 'مائة وثمانية', '108'],
+    ['ar', 'ثلاث مائة وخمسة وأربعون', '345'],
+    ['ar', '٧ ضرب ٨', '7 ضرب 8'],
+    ['ar', 'واحد زائد واحد', '1 زايد 1'],
   ])('%s : %s', (lang, text, expected) => {
     expect(normalizeForComparison(text, lang).join(' ')).toBe(expected);
   });

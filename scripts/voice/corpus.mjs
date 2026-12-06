@@ -57,7 +57,7 @@ const { getOperation } = await (async () => {
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..');
 export const LOCK_PATH = path.join(ROOT, 'scripts/voice/corpus.lock.json');
 
-export const LANGS = ['fr', 'en', 'es', 'pt'];
+export const LANGS = ['fr', 'en', 'es', 'pt', 'ar'];
 const OPERATORS = ['×', '+', '−', '÷'];
 const LEVELS = ['easy', 'medium', 'hard'];
 

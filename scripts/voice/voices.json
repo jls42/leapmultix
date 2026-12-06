@@ -140,5 +140,23 @@
       "6 mais 6?": "Seis mais seis?",
       "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
     }
+  },
+  "ar": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "ar-XA-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "ar-XA",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
   }
 }

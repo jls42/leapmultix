@@ -181,9 +181,81 @@ const WORDS = {
   },
 };
 
-/** Mots d'une phrase : minuscules, sans ponctuation (tirets compris) */
-function tokens(text) {
-  return String(text)
+/**
+ * Arabe : une seule écriture par mot avant la comparaison. Les voyelles brèves, le tanwin et le
+ * tatweel tombent, la hamza quitte son support (« أ », « إ », « آ » deviennent « ا »), « ة » et
+ * « ى » se ramènent à « ه » et « ي », que Whisper écrit souvent à leur place, les chiffres
+ * orientaux deviennent ceux du jeu, et un « و » collé à des chiffres s'en détache.
+ * @param {string} text
+ * @returns {string}
+ */
+function foldArabic(text) {
+  return text
+    .normalize('NFD')
+    .replaceAll(/[\p{M}ـ]/gu, '')
+    .replaceAll('ة', 'ه')
+    .replaceAll('ى', 'ي')
+    .replaceAll(/[٠-٩]/g, digit => String(digit.codePointAt(0) - 0x660))
+    .replaceAll(/و(?=\d)/g, 'و ');
+}
+
+/** Écriture commune des mots d'une langue, appliquée aux deux côtés de la comparaison */
+const FOLDS = new Map([['ar', foldArabic]]);
+
+/**
+ * Nombres arabes, toutes formes confondues : genre, cas (« عشرون », « عشرين »), duel avec ou
+ * sans son ن, « مئة » et sa graphie ancienne « مائة ». Les unités précèdent les dizaines et
+ * s'y ajoutent (« خمسة وعشرون » : 5 + 20) ; « أحد عشر » se lit de même (1 + 10).
+ */
+const ARABIC_NUMBERS = [
+  [0, 'صفر'],
+  [1, 'واحد واحدة أحد إحدى'],
+  [2, 'اثنان اثنين اثنتان اثنتين اثنا اثني اثنتا اثنتي'],
+  [3, 'ثلاثة ثلاث'],
+  [4, 'أربعة أربع'],
+  [5, 'خمسة خمس'],
+  [6, 'ستة ست'],
+  [7, 'سبعة سبع'],
+  [8, 'ثمانية ثماني ثمان'],
+  [9, 'تسعة تسع'],
+  [10, 'عشرة عشر'],
+  [20, 'عشرون عشرين'],
+  [30, 'ثلاثون ثلاثين'],
+  [40, 'أربعون أربعين'],
+  [50, 'خمسون خمسين'],
+  [60, 'ستون ستين'],
+  [70, 'سبعون سبعين'],
+  [80, 'ثمانون ثمانين'],
+  [90, 'تسعون تسعين'],
+  [200, 'مئتان مئتين مئتا مئتي مائتان مائتين مائتا مائتي'],
+  [300, 'ثلاثمئة ثلاثمائة'],
+  [400, 'أربعمئة أربعمائة'],
+  [500, 'خمسمئة خمسمائة'],
+  [600, 'ستمئة ستمائة'],
+  [700, 'سبعمئة سبعمائة'],
+  [800, 'ثمانمئة ثمانمائة ثمانيمئة ثمانيمائة'],
+  [900, 'تسعمئة تسعمائة'],
+  [2000, 'ألفان ألفين ألفا ألفي'],
+];
+
+// « و » relie chaque rang au suivant, collé au mot (« وعشرون ») : prefix. « مئة » multiplie ce
+// qui précède quand Whisper détache la centaine (« ثلاث مئة »), comme « آلاف » (« ثلاثة آلاف »)
+WORDS.ar = {
+  units: Object.fromEntries(
+    ARABIC_NUMBERS.flatMap(([value, forms]) =>
+      forms.split(' ').map(form => [foldArabic(form), value])
+    )
+  ),
+  hundreds: ['مئة', 'مائة'].map(foldArabic),
+  thousands: ['ألف', 'آلاف'].map(foldArabic),
+  joiners: [],
+  prefix: 'و',
+};
+
+/** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
+function tokens(text, lang) {
+  const fold = FOLDS.get(lang);
+  return (fold ? fold(String(text)) : String(text))
     .normalize('NFC')
     .toLowerCase()
     .split(/[^\p{L}\p{N}]+/u)
@@ -208,6 +280,25 @@ function extend(value, token, words, previous) {
   return value + unit;
 }
 
+/** Le mot est-il un mot-nombre de la langue ? */
+function isNumberWord(token, words) {
+  return (
+    Object.hasOwn(words.units, token) ||
+    words.hundreds.includes(token) ||
+    words.thousands.includes(token)
+  );
+}
+
+/**
+ * Mot-nombre porté par un mot : lui-même, ou ce qui suit le mot de liaison collé devant
+ * (arabe : « وعشرون » se lit « عشرون » ; « واحد », nombre à lui seul, reste entier)
+ */
+function numberToken(token, words) {
+  if (!words?.prefix || isNumberWord(token, words) || !token.startsWith(words.prefix)) return token;
+  const bare = token.slice(words.prefix.length);
+  return isNumberWord(bare, words) ? bare : token;
+}
+
 /**
  * Phrase normalisée : minuscules, sans ponctuation, chaque nombre écrit en lettres
  * remplacé par ses chiffres (« une fois sept » → « 1 fois 7 »).
@@ -224,7 +315,8 @@ export function normalizeForComparison(text, lang) {
     if (value !== null) out.push(String(value));
     value = null;
   };
-  for (const token of tokens(text)) {
+  for (const word of tokens(text, lang)) {
+    const token = numberToken(word, words);
     const joins = value !== null && words?.joiners.includes(token);
     const next = words ? extend(value ?? 0, token, words, previous) : null;
     if (joins) {
@@ -233,7 +325,7 @@ export function normalizeForComparison(text, lang) {
       value = next;
     } else {
       flush();
-      out.push(token);
+      out.push(word);
     }
     previous = token;
   }
