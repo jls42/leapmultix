@@ -303,6 +303,13 @@ const HINDI_VARIANTS = [
   [3, 'तीम'],
   [4, 'चाल'],
   [19, 'उन्नेस'],
+  [1, 'इक'],
+  [7, 'साद'],
+  [13, 'तीरा'],
+  [14, 'चादा'],
+  [16, 'सोरा'],
+  [18, 'ठारा'],
+  [72, 'बातर'],
   [15, 'पन्द्रह'],
   [44, 'चौवालीस'],
   [53, 'तिरेपन'],
@@ -354,10 +361,19 @@ function hindiSoundKey(word) {
     .replaceAll(/[डढ]\u093c/g, 'र')
     .replaceAll(/[\u093c\u0901\u0902\u0903\u094d]/g, '');
   const plain = [...flat].map(letter => HINDI_PLAIN.get(letter) ?? letter).join('');
-  return plain
-    .replace(/ह$/, '')
-    .replace(/ा$/, '')
-    .replaceAll(/(.)\1+/gu, '$1');
+  return (
+    plain
+      // « तीज » pour « तीस », « जवालीस » pour « चवालीस » : « ज » final rendu « स », ailleurs « च »
+      .replace(/ज$/, 'स')
+      .replaceAll('ज', 'च')
+      // « उंतीस », « उनतीस » : la nasale devant une consonne s'écrit ou non
+      .replaceAll(/न(?=[क-ह])/g, '')
+      // « तेईस » entendu « तेस »
+      .replaceAll('ेइ', 'े')
+      .replace(/ह$/, '')
+      .replace(/ा$/, '')
+      .replaceAll(/(.)\1+/gu, '$1')
+  );
 }
 
 /** Mots de calcul du jeu : Whisper les colle parfois au nombre qui suit (« जमाचार », « भागदो ») */
@@ -379,7 +395,13 @@ function splitHindiOperator(word, words) {
   const loose = looseHindi(key);
   for (const operator of HINDI_OPERATORS) {
     const head = looseHindi(hindiSoundKey(operator));
-    const rest = loose.startsWith(head) ? key.slice(head.length).replace(/^ा/, '') : '';
+    // Le « ा » qui suit le mot de calcul lui appartient (« जमा|चार ») ou ouvre le nombre
+    // (« भाग|आठ » écrit « भागाट »)
+    const tail = loose.startsWith(head) ? key.slice(head.length) : '';
+    const rest =
+      [tail.replace(/^ा/, ''), tail.replace(/^ा/, 'आ')].find(
+        part => part && Object.hasOwn(words.units, part)
+      ) ?? '';
     if (rest && Object.hasOwn(words.units, rest)) return [operator, rest];
   }
   return [word];
