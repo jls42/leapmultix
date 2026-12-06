@@ -4,44 +4,46 @@
  * chiffres dans les astuces des tables. Une langue sans son motif ferait passer ces tests
  * sans rien vérifier : chaque langue du jeu a donc le sien ici, et les tests refusent une
  * langue absente (tests-esm/written-promises.esm.test.mjs, tests-esm/modes/discovery-tips.esm.test.mjs).
+ * Les répétitions sont bornées (un nombre du jeu a au plus quatre chiffres) : la recherche
+ * reste linéaire quel que soit le texte lu.
  */
 
 /** « jusqu'à N » : un groupe, le nombre annoncé (avant ou après le mot selon la langue) */
 export const UP_TO = new Map([
-  ['fr', /jusqu['’]à\s+(\d+)/iu],
-  ['en', /up to\s+(\d+)/iu],
-  ['es', /hasta\s+(\d+)/iu],
-  ['pt', /até\s+(\d+)/iu],
-  ['de', /\bbis\s+(\d+)/iu],
-  ['it', /fino a\s+(\d+)/iu],
-  ['nl', /\btot\s+(\d+)/iu],
-  ['sv', /upp till\s+(\d+)/iu],
-  ['pl', /w zakresie\s+(\d+)/iu],
-  ['ro', /până la\s+(\d+)/iu],
-  ['hi', /(\d+)\s+तक/iu],
-  ['ar', /حتى\s+(\d+)/iu],
-  ['ja', /(\d+)まで/iu],
-  ['ko', /(\d+)까지/iu],
-  ['zh', /(\d+)\s*以内/iu],
+  ['fr', /jusqu['’]à\s{1,3}(\d{1,4})/iu],
+  ['en', /up to\s{1,3}(\d{1,4})/iu],
+  ['es', /hasta\s{1,3}(\d{1,4})/iu],
+  ['pt', /até\s{1,3}(\d{1,4})/iu],
+  ['de', /\bbis\s{1,3}(\d{1,4})/iu],
+  ['it', /fino a\s{1,3}(\d{1,4})/iu],
+  ['nl', /\btot\s{1,3}(\d{1,4})/iu],
+  ['sv', /upp till\s{1,3}(\d{1,4})/iu],
+  ['pl', /w zakresie\s{1,3}(\d{1,4})/iu],
+  ['ro', /până la\s{1,3}(\d{1,4})/iu],
+  ['hi', /(\d{1,4})\s{1,3}तक/iu],
+  ['ar', /حتى\s{1,3}(\d{1,4})/iu],
+  ['ja', /(\d{1,4})まで/iu],
+  ['ko', /(\d{1,4})까지/iu],
+  ['zh', /(\d{1,4})\s{0,2}以内/iu],
 ]);
 
 /** « de 3 × 1 à 3 × 10 » : quatre groupes, table, premier facteur, table, dernier facteur */
 export const STATED_RANGE = new Map([
-  ['fr', /(\d+)\u00a0×\u00a0(\d+) à (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['en', /(\d+)\u00a0×\u00a0(\d+) to (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['es', /(\d+)\u00a0×\u00a0(\d+) a (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['pt', /(\d+)\u00a0×\u00a0(\d+) a (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['de', /(\d+)\u00a0×\u00a0(\d+) bis (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['it', /(\d+)\u00a0×\u00a0(\d+) a (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['nl', /(\d+)\u00a0×\u00a0(\d+) tot (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['sv', /(\d+)\u00a0×\u00a0(\d+) till (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['pl', /(\d+)\u00a0×\u00a0(\d+) do (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['ro', /(\d+)\u00a0×\u00a0(\d+) la (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['hi', /(\d+)\u00a0×\u00a0(\d+) से (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['ar', /(\d+)\u00a0×\u00a0(\d+) إلى (\d+)\u00a0×\u00a0(\d+)/gu],
-  ['ja', /(\d+)\u00a0×\u00a0(\d+)から(\d+)\u00a0×\u00a0(\d+)まで/gu],
-  ['ko', /(\d+)\u00a0×\u00a0(\d+)부터 (\d+)\u00a0×\u00a0(\d+)까지/gu],
-  ['zh', /(\d+)\u00a0×\u00a0(\d+) 到 (\d+)\u00a0×\u00a0(\d+)/gu],
+  ['fr', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) à (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['en', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) to (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['es', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) a (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['pt', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) a (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['de', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) bis (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['it', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) a (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['nl', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) tot (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['sv', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) till (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['pl', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) do (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['ro', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) la (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['hi', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) से (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['ar', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) إلى (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
+  ['ja', /(\d{1,4})\u00a0×\u00a0(\d{1,4})から(\d{1,4})\u00a0×\u00a0(\d{1,4})まで/gu],
+  ['ko', /(\d{1,4})\u00a0×\u00a0(\d{1,4})부터 (\d{1,4})\u00a0×\u00a0(\d{1,4})까지/gu],
+  ['zh', /(\d{1,4})\u00a0×\u00a0(\d{1,4}) 到 (\d{1,4})\u00a0×\u00a0(\d{1,4})/gu],
 ]);
 
 /**
@@ -49,20 +51,20 @@ export const STATED_RANGE = new Map([
  * somme). Forme commune : virgule, un mot de la langue, puis la somme
  */
 const COMMON_DIGIT_SUM =
-  /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+), [\p{L}\p{M}]+ (\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu;
+  /(\d{1,4})\u00a0×\u00a0(\d{1,4})\u00a0=\u00a0(\d{1,4}), [\p{L}\p{M}]{1,20} (\d{1,4}(?:\u00a0\+\u00a0\d{1,4}){1,5})\u00a0=\u00a0(\d{1,4})/gu;
 
 const OWN_DIGIT_SUM = new Map([
   [
     'ar',
-    /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+)، \p{L}+ (\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu,
+    /(\d{1,4})\u00a0×\u00a0(\d{1,4})\u00a0=\u00a0(\d{1,4})، \p{L}{1,20} (\d{1,4}(?:\u00a0\+\u00a0\d{1,4}){1,5})\u00a0=\u00a0(\d{1,4})/gu,
   ],
   [
     'ja',
-    /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+)で、(\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu,
+    /(\d{1,4})\u00a0×\u00a0(\d{1,4})\u00a0=\u00a0(\d{1,4})で、(\d{1,4}(?:\u00a0\+\u00a0\d{1,4}){1,5})\u00a0=\u00a0(\d{1,4})/gu,
   ],
   [
     'zh',
-    /(\d+)\u00a0×\u00a0(\d+)\u00a0=\u00a0(\d+)，(\d+(?:\u00a0\+\u00a0\d+)+)\u00a0=\u00a0(\d+)/gu,
+    /(\d{1,4})\u00a0×\u00a0(\d{1,4})\u00a0=\u00a0(\d{1,4})，(\d{1,4}(?:\u00a0\+\u00a0\d{1,4}){1,5})\u00a0=\u00a0(\d{1,4})/gu,
   ],
 ]);
 
