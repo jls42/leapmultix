@@ -662,14 +662,24 @@ export async function initRecordedVoice(deps = defaultDeps()) {
       : null;
   refreshVoiceEngine();
 
+  await reloadVoiceIndex();
+  endFirstDecision(decision);
+}
+
+/**
+ * Relit l'index des voix et rebranche le moteur : au démarrage, puis quand une voix vient
+ * d'arriver dans l'appli Android (js/voice-download.js). Hors ligne, la copie fait foi.
+ * @returns {Promise<void>}
+ */
+export async function reloadVoiceIndex() {
+  const { deps } = state;
+  if (!deps) return;
   const fresh = await fetchVoiceIndex(state.base, deps.fetchImpl);
   // undefined : hors ligne, la copie fait foi
-  if (fresh !== undefined) {
-    state.index = fresh;
-    saveIndexCopy(fresh);
-    refreshVoiceEngine();
-  }
-  endFirstDecision(decision);
+  if (fresh === undefined) return;
+  state.index = fresh;
+  saveIndexCopy(fresh);
+  refreshVoiceEngine();
 }
 
 /** Remet le module à zéro (tests) */
