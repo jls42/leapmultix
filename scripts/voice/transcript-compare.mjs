@@ -5,7 +5,7 @@
 // pas « un » de « une » : les formes féminines s'écoutent (voir docs/voix-enregistree.md).
 
 import { numberWords as hindiNumberWords } from './said/hi-numbers.mjs';
-import { splitKorean } from './said/ko-read.mjs';
+import { soundKey as koreanSoundKey, splitKorean } from './said/ko-read.mjs';
 
 const WORDS = {
   fr: {
@@ -453,6 +453,9 @@ WORDS.ko = {
   // Un mot de calcul entendu pour un autre (« 더하기 » pour « 곱하기 ») ne change que deux
   // syllabes : la ressemblance ne le voit pas, la suite des mots de calcul si
   operators: ['곱하기', '더하기', '빼기', '나누기'],
+  // Whisper écrit « 빼기 » de bien des façons qui se prononcent de même (« 46백이사 », « 16배기 2 ») :
+  // une transcription de même clé sonore que la phrase dit la phrase
+  soundKey: koreanSoundKey,
 };
 
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
@@ -829,7 +832,7 @@ function respelled(heard, lang) {
  * @param {string} expected - Phrase de speak() (ou texte dit)
  * @param {string} heard - Transcription
  * @param {string} lang
- * @returns {{numbersMatch: boolean, operatorsMatch: boolean, similarity: number, extraWords: number, flagged: boolean, expectedNumbers: number[], heardNumbers: number[]}}
+ * @returns {{numbersMatch: boolean, operatorsMatch: boolean, sameSounds: boolean, similarity: number, extraWords: number, flagged: boolean, expectedNumbers: number[], heardNumbers: number[]}}
  */
 export function compareTranscript(expected, heard, lang) {
   const read = respelled(heard, lang);
@@ -859,12 +862,17 @@ export function compareTranscript(expected, heard, lang) {
   const doubtful = strict
     ? similarity < strict.minSimilarity || extraWords > strict.maxExtraWords
     : similarity < MIN_SIMILARITY;
+  // Même suite de sons que la phrase (langues qui ont une clé sonore) : le clip dit la phrase,
+  // quoi que la transcription ait écrit
+  const key = WORDS[lang]?.soundKey;
+  const sameSounds = Boolean(key) && key(expected) === key(heard);
   return {
     numbersMatch,
     operatorsMatch,
+    sameSounds,
     similarity: Math.round(similarity * 1000) / 1000,
     extraWords,
-    flagged: !numbersMatch || !operatorsMatch || doubtful,
+    flagged: !sameSounds && (!numbersMatch || !operatorsMatch || doubtful),
     expectedNumbers,
     heardNumbers,
   };

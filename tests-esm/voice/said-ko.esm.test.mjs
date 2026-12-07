@@ -11,6 +11,7 @@ import assert from 'node:assert/strict';
 import { buildCorpus } from '../../scripts/voice/corpus.mjs';
 import { hasAgreement, saidText } from '../../scripts/voice/said-text.mjs';
 import { NATIVE_COUNTERS, SINO_COUNTERS } from '../../scripts/voice/said/ko.mjs';
+import { soundKey } from '../../scripts/voice/said/ko-read.mjs';
 import {
   compareTranscript,
   normalizeForComparison,
@@ -307,7 +308,6 @@ const HEARD = [
     true,
   ],
   ['7 곱하기 8 답은 56', '7 더하기 8 답은 56', true],
-  ['1 곱하기 7?', '일곱 하기 칠', true],
   ['맞아요, 2!', '맞아요.', true],
   ['맞아요, 0!', '맞아요, 형.', true],
   // Une syllabe fausse dans une annonce courte, un mot de trop : contrôle strict
@@ -315,6 +315,8 @@ const HEARD = [
   ['덧셈, 쉬움', '받셈 쉬움', true],
   ['7 곱하기 8, 얼마일까요?', '7 곱하기 8 얼마일까요 여러분', true],
   // Écritures de Whisper relevées sur les clips de Sulafat, sans défaut de voix
+  // « 일 곱하기 » et « 일곱 하기 » sont les mêmes sons : seule la coupe des mots change
+  ['1 곱하기 7?', '일곱 하기 칠', false],
   ['7 곱하기 8 답은 56', '7 곱하기 8. 답은 56.', false],
   ['7 곱하기 8, 얼마일까요?', '7x8 얼마일까요?', false],
   ['7041 나누기 3, 나누어떨어져요', '7,041 나누기 3 나누어 떨어져요.', false],
@@ -333,6 +335,57 @@ const HEARD = [
   ['아쉬워요! 정답은 5!', '아쉬워요. 정답은 O.', false],
   ['아쉬워요! 정답은 2!', '아쉬워요. 정답은 E', false],
 ];
+
+test('clé sonore : mêmes sons, même clé ; un son de plus ou de moins, une autre clé', () => {
+  // « 빼기 » écrit « 백이 » ou « 배기 », collé ou non, chiffres ou lettres : les mêmes sons
+  const subtraction = soundKey('46 빼기 4, 얼마일까요?');
+  for (const heard of [
+    '46배기사 얼마일까요?',
+    '사십육백이 사, 얼마일까요.',
+    '46 빼기 4 얼마일까요',
+  ]) {
+    assert.equal(soundKey(heard), subtraction, heard);
+  }
+  // Le nombre devant un compteur se lit dans sa série : « 6개 » et « 여섯 개 »
+  assert.equal(soundKey('6개가 터졌어요'), soundKey('여섯 개가 터졌어요'));
+  // Un autre nombre, un nombre en moins, une autre voyelle : pas la même clé
+  for (const other of [
+    '46 빼기 5, 얼마일까요?',
+    '46 빼기, 얼마일까요?',
+    '46 빼기 4, 얼마일까오?',
+  ]) {
+    assert.notEqual(soundKey(other), subtraction, other);
+  }
+  assert.notEqual(soundKey('20 빼기 14'), soundKey('20 빼기 24'));
+  assert.notEqual(soundKey('정답은 29'), soundKey('정답은 20고'));
+  // Ce qui n'est pas du hangeul ne compte pas ; un texte sans hangeul n'a pas de clé
+  assert.equal(soundKey('맞아요, 1!'), soundKey('맞아요 일'));
+  assert.equal(soundKey('7 x 8 ?'), soundKey('칠팔'));
+});
+
+test('comparaison : une transcription de même clé sonore dit la phrase', () => {
+  for (const [text, heard] of [
+    ['46 빼기 4, 얼마일까요?', '46배기사 얼마일까요?'],
+    ['6 빼기 5 답은 1', '육백이 오, 답은, 일.'],
+    ['46 빼기 14, 얼마일까요?', '사십육백이 십사, 얼마일까요.'],
+  ]) {
+    const result = compareTranscript(text, heard, 'ko');
+    assert.equal(result.sameSounds, true, heard);
+    assert.equal(result.flagged, false, heard);
+  }
+  // Presque les mêmes sons ne suffit pas : « 21-29 » pour « 21 빼기 19 » reste signalé
+  for (const [text, heard] of [
+    ['21 빼기 19 답은 2', '21-29 답은 2'],
+    ['16 빼기 2 답은 13', '16배기, 답은 13.'],
+    ['아쉬워요! 정답은 29!', '아쉬워요. 정답은 20고.'],
+  ]) {
+    const result = compareTranscript(text, heard, 'ko');
+    assert.equal(result.sameSounds, false, heard);
+    assert.equal(result.flagged, true, heard);
+  }
+  // Une langue sans clé sonore n'en tient aucun compte
+  assert.equal(compareTranscript('Mode Quiz', 'Mode Quiz', 'fr').sameSounds, false);
+});
 
 test('comparaison : pannes signalées, écritures de Whisper acceptées', () => {
   for (const [text, heard, flagged] of HEARD) {

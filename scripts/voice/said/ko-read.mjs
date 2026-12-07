@@ -12,7 +12,7 @@
 // phrase et sa transcription passant par la même lecture, un mot lu à tort des deux côtés ne
 // fausse rien.
 import { numberWords } from './ko-numbers.mjs';
-import { NATIVE_COUNTERS, SINO_COUNTERS } from './ko.mjs';
+import { NATIVE_COUNTERS, SINO_COUNTERS, said } from './ko.mjs';
 
 /**
  * Mots-nombres → valeur : série sino-coréenne de 0 à 9 999, série native de 1 à 99 dans ses deux
@@ -85,4 +85,46 @@ export function splitKorean(word) {
     .split(/(\d+)/)
     .filter(Boolean)
     .flatMap(part => (/^\d+$/.test(part) ? [part] : readLetters(part)));
+}
+
+/** Consonnes initiales, voyelles et consonnes finales d'une syllabe, dans l'ordre d'Unicode */
+const LEADS = [...'ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ'];
+const VOWELS = [...'ㅏㅐㅑㅒㅓㅔㅕㅖㅗㅘㅙㅚㅛㅜㅝㅞㅟㅠㅡㅢㅣ'];
+const TAILS_OF_SYLLABLE = ['', ...'ㄱㄲㄳㄴㄵㄶㄷㄹㄺㄻㄼㄽㄾㄿㅀㅁㅂㅄㅅㅆㅇㅈㅊㅋㅌㅍㅎ'];
+/** Première syllabe du hangeul, et nombre de syllabes par consonne initiale et par voyelle */
+const FIRST_SYLLABLE = 0xac00;
+const PER_LEAD = 588;
+const PER_VOWEL = 28;
+const SYLLABLES = 11172;
+
+/**
+ * Sons que la transcription ne sépare pas : consonne tendue et consonne simple (« 빼 », « 배 »),
+ * « ㅔ » et « ㅐ », « ㅖ » et « ㅒ »
+ */
+const SAME_SOUND = new Map(
+  Object.entries({ ㄲ: 'ㄱ', ㄸ: 'ㄷ', ㅃ: 'ㅂ', ㅆ: 'ㅅ', ㅉ: 'ㅈ', ㅔ: 'ㅐ', ㅖ: 'ㅒ' })
+);
+const sound = jamo => SAME_SOUND.get(jamo) ?? jamo;
+
+/** Les sons d'une syllabe : consonne initiale (sauf « ㅇ », muet), voyelle, consonne finale */
+function syllableSounds(character) {
+  const rank = character.codePointAt(0) - FIRST_SYLLABLE;
+  if (rank < 0 || rank >= SYLLABLES) return '';
+  const lead = LEADS.at(Math.floor(rank / PER_LEAD));
+  const vowel = VOWELS.at(Math.floor((rank % PER_LEAD) / PER_VOWEL));
+  const tail = TAILS_OF_SYLLABLE.at(rank % PER_VOWEL);
+  return `${lead === 'ㅇ' ? '' : sound(lead)}${sound(vowel)}${sound(tail)}`;
+}
+
+/**
+ * Clé sonore d'un texte coréen : la suite de ses sons, sans espaces ni ponctuation, chaque
+ * nombre en chiffres dit à sa place (said/ko.mjs). Deux textes de même clé se prononcent de
+ * même : « 사십육 빼기 사 » et « 46백이사 », que Whisper écrit pour lui. Une syllabe qui finit par
+ * une consonne devant une voyelle donne les mêmes sons que la consonne reportée (« 백이 »,
+ * « 배기 »).
+ * @param {string} text - Phrase, texte dit ou transcription
+ * @returns {string}
+ */
+export function soundKey(text) {
+  return [...said(text)].map(syllableSounds).join('');
 }
