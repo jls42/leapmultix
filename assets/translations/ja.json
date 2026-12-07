@@ -467,7 +467,7 @@
   "no_scores_yet": "スコアはまだないよ",
   "problem_templates": [
     "りんごが{table, plural, other {#こ}}ずつ入ったはこが、{num, plural, other {#こ}}あるよ。りんごはぜんぶで何こ？",
-    "{table, plural, other {#人}}ずつのグループを、{num, plural, other {#グループ}}つくったよ。子どもはぜんぶで何人？",
+    "{num, plural, =1 {{table, plural, other {#人}}のグループを、1グループつくったよ。子どもはぜんぶで何人？} other {{table, plural, other {#人}}ずつのグループを、#グループつくったよ。子どもはぜんぶで何人？}}",
     "ロケットが、{table, plural, other {#マス}}ずつ{num, plural, other {#回}}ジャンプするよ。ぜんぶで何マスすすむ？"
   ],
   "problem_templates_addition": [
