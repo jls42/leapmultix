@@ -733,6 +733,7 @@ const STRICT_BY_LANG = new Map(Object.entries(STRICT_LANGS));
  * séparateur n'est retiré que devant trois chiffres exactement : « 3,45 » ou « 10 11 » restent
  * deux nombres. Une langue s'ajoute par WHISPER_SPELLINGS.set('xx', […]) : comme WORDS, la table
  * refuse l'ancienne écriture « WHISPER_SPELLINGS.xx = … ».
+ * @type {Map<string, Array<[RegExp, string | ((match: string, ...groups: string[]) => string)]>>}
  */
 const WHISPER_SPELLINGS = Object.preventExtensions(
   new Map(
@@ -797,9 +798,9 @@ function arabicTensAfterHundreds(word, afterAnd) {
 WHISPER_SPELLINGS.set('ar', [
   // « 700 وستون », « 3500 واحد » : les centaines en chiffres, la suite en lettres (760, 3501)
   [
-    /(?<!\d)(\d*[1-9]00)\s*(و\s+)?(\p{L}+)(?![\p{L}\p{N}])/gu,
-    (match, hundreds, and, word) => {
-      const tens = arabicTensAfterHundreds(word, and !== undefined);
+    /(?<!\d)(\d*[1-9]00)(\s*و\s+|\s*)(\p{L}+)(?![\p{L}\p{N}])/gu,
+    (match, hundreds, gap, word) => {
+      const tens = arabicTensAfterHundreds(word, gap.includes('و'));
       return tens === undefined ? match : String(Number(hundreds) + tens);
     },
   ],
