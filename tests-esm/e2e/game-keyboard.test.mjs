@@ -23,10 +23,10 @@ const ROOT = path.resolve(fileURLToPath(import.meta.url), '../../..');
 
 const FR = JSON.parse(fs.readFileSync(path.join(ROOT, 'assets/translations/fr.json'), 'utf8'));
 
-/** Boutons de langue visibles dans la barre de l'écran affiché */
-function visibleLanguages(page) {
-  return page.$$eval('.slide.active-slide .top-bar .lang-btn', buttons =>
-    buttons.filter(button => button.getClientRects().length > 0).map(button => button.dataset.lang)
+/** La touche « Langue » de la barre de l'écran affiché se voit-elle ? */
+function languageButtonShown(page) {
+  return page.$eval('.slide.active-slide .top-bar .language-btn', button =>
+    button.checkVisibility()
   );
 }
 
@@ -110,13 +110,13 @@ describe('Clavier et sorties de partie (E2E)', () => {
   }, 40000);
 
   test('pendant une partie, la langue ne se change pas ; elle revient avec l’écran de fin', async () => {
-    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt']);
+    expect(await languageButtonShown(page)).toBe(true);
     await startQuiz(page);
-    expect(await visibleLanguages(page)).toEqual([]);
+    expect(await languageButtonShown(page)).toBe(false);
     await page.click('#quiz-abandon');
     await answerGameDialog(page, true);
     await page.waitForSelector('#slide5.active-slide', { visible: true });
-    expect(await visibleLanguages(page)).toEqual(['fr', 'en', 'es', 'pt']);
+    expect(await languageButtonShown(page)).toBe(true);
   }, 30000);
 
   test('les flèches restent dans la grille des réponses', async () => {

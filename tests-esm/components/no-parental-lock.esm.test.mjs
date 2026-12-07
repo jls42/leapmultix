@@ -7,6 +7,7 @@
  */
 import { describe, test, expect } from '@jest/globals';
 import { readFileSync, existsSync } from 'node:fs';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const html = read('index.html');
@@ -29,7 +30,7 @@ describe('Code parental : retiré', () => {
   });
 
   test('plus aucun texte du code parental dans les trois langues', () => {
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of GAME_LANGS) {
       const keys = Object.keys(JSON.parse(read(`assets/translations/${lang}.json`)));
       // « validate » ne servait qu'au bouton de la fenêtre de vérification
       const orphans = keys.filter(key => key.includes('parental') || key === 'validate');

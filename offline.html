@@ -8,9 +8,12 @@
     <!-- Page de secours du service worker (sw.js) : elle remplace la page demandée
          quand le réseau ne répond pas. C’est souvent l’enfant qui la lit : on le
          tutoie, comme dans l’application.
-         La CSP de production interdit le script en ligne : la page ne peut pas lire
-         la langue choisie dans l’application. Elle parle donc toutes les langues du jeu,
-         le français d’abord, chaque bloc avec son attribut lang.
+         Elle porte un bloc par langue du jeu, le français d’abord, chacun avec son
+         attribut lang. Un petit module du site (js/offline-language.js, la CSP interdit le
+         script en ligne) ne laisse que le bloc de la langue du joueur ; s’il n’est pas en
+         cache, tous les blocs des langues offertes restent affichés. Le bloc d’une langue
+         encore fermée (js/core/languages.js) porte « data-closed hidden » : il reste masqué
+         jusqu’à son ouverture.
          Jetons et socle : hors ligne, le service worker les sert s’il les a en cache ;
          sinon, le repli du bloc <style> ci-dessous prend le relais. -->
     <link rel="stylesheet" href="/css/themes.css" />
@@ -72,6 +75,17 @@
       }
 
       /* Une rubrique par langue, séparées par un filet */
+      /* Un seul bloc affiché (js/offline-language.js) : ni filet ni marge de séparation */
+      html[data-offline-lang] .offline-lang {
+        margin-top: 0;
+        padding-top: 0;
+        border-top: 0;
+      }
+
+      .offline-lang[hidden] {
+        display: none;
+      }
+
       .offline-lang + .offline-lang {
         margin-top: var(--space-5, 24px);
         padding-top: var(--space-5, 24px);
@@ -146,6 +160,85 @@
         </p>
         <p class="offline-action"><a class="btn btn-secondary" href="/">Tentar de novo</a></p>
       </section>
+      <section class="offline-lang" lang="de" data-closed hidden>
+        <h2>Du bist offline</h2>
+        <p>
+          Im Moment gibt es kein Internet. Prüfe die Verbindung oder bitte einen Erwachsenen um
+          Hilfe und versuch es dann noch einmal.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Neuer Versuch</a></p>
+      </section>
+      <section class="offline-lang" lang="it" data-closed hidden>
+        <h2>Sei offline</h2>
+        <p>
+          In questo momento non c’è Internet. Controlla la connessione o chiedi aiuto a un adulto,
+          poi riprova.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Riprova</a></p>
+      </section>
+      <section class="offline-lang" lang="nl" data-closed hidden>
+        <h2>Je bent offline</h2>
+        <p>
+          Er is nu even geen internet. Controleer de verbinding of vraag een volwassene om hulp, en
+          probeer het dan nog eens.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Opnieuw proberen</a></p>
+      </section>
+      <section class="offline-lang" lang="sv" data-closed hidden>
+        <h2>Du är offline</h2>
+        <p>
+          Det finns inget internet just nu. Kontrollera anslutningen eller be en vuxen om hjälp, och
+          försök sedan igen.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Försök igen</a></p>
+      </section>
+      <section class="offline-lang" lang="pl" data-closed hidden>
+        <h2>Jesteś offline</h2>
+        <p>
+          W tej chwili nie ma internetu. Sprawdź połączenie albo poproś o pomoc kogoś dorosłego, a
+          potem spróbuj ponownie.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Spróbuj ponownie</a></p>
+      </section>
+      <section class="offline-lang" lang="ro" data-closed hidden>
+        <h2>Nu ai internet</h2>
+        <p>
+          Deocamdată nu este internet. Verifică conexiunea sau cere ajutorul unui adult, apoi mai
+          încearcă.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">Mai încearcă</a></p>
+      </section>
+      <section class="offline-lang" lang="hi" data-closed hidden>
+        <h2>तुम ऑफ़लाइन हो</h2>
+        <p>अभी इंटरनेट नहीं है। कनेक्शन देखो या किसी बड़े से मदद माँगो, फिर दोबारा कोशिश करो।</p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">फिर कोशिश करो</a></p>
+      </section>
+      <section class="offline-lang" lang="ar" dir="rtl" data-closed hidden>
+        <h2>لا يوجد اتصال بالإنترنت</h2>
+        <p>الإنترنت غير متوفر الآن. تحقق من الاتصال أو اطلب مساعدة شخص كبير، ثم حاول مجددًا.</p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">حاول مجددًا</a></p>
+      </section>
+      <section class="offline-lang" lang="ja" data-closed hidden>
+        <h2>インターネットにつながっていないよ</h2>
+        <p>
+          今はインターネットがつかえないよ。つながっているかたしかめるか、おとなの人にてつだってもらってから、もう一回やってみてね。
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">もう一回やってみる</a></p>
+      </section>
+      <section class="offline-lang" lang="ko" data-closed hidden>
+        <h2>인터넷이 끊겼어요</h2>
+        <p>
+          지금은 인터넷에 연결되어 있지 않아요. 연결을 확인하거나 어른에게 도와 달라고 한 다음 다시
+          해 보세요.
+        </p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">다시 시도</a></p>
+      </section>
+      <section class="offline-lang" lang="zh" data-closed hidden>
+        <h2>你现在离线了</h2>
+        <p>现在没有网络。请检查网络连接，或者请大人帮忙，然后再试一次。</p>
+        <p class="offline-action"><a class="btn btn-secondary" href="/">再试一次</a></p>
+      </section>
     </main>
+    <script type="module" src="/js/offline-language.js"></script>
   </body>
 </html>

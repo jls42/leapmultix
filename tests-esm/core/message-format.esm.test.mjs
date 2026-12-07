@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@jest/globals';
 import fs from 'node:fs';
 import { formatMessage, messageArguments, pluralCategory } from '../../js/core/message-format.js';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const BOITES = '{n, plural, one {# boîte} other {# boîtes}}';
 
@@ -98,7 +99,7 @@ describe('core/message-format', () => {
   });
 
   describe('énoncés traduits', () => {
-    const LANGS = ['fr', 'en', 'es', 'pt'];
+    const LANGS = GAME_LANGS;
     const KEYS = [
       'problem_templates',
       'problem_templates_addition',

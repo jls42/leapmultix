@@ -605,11 +605,9 @@ stanów kontekstowych, co określa minimalne wersje:
 
 ## 🌍 Lokalizacja
 
-Pełna obsługa wielu języków:
+Gra jest przetłumaczona na 15 języków: francuski (język odniesienia), angielski, hiszpański, portugalski, niemiecki, włoski, niderlandzki, szwedzki, polski, rumuński, hindi, arabski, japoński, koreański i chiński.
 
-- **Francuski** (język domyślny)
-- **Angielski**
-- **Hiszpański**
+Lista języków znajduje się w `js/core/languages.js` (kod, nazwa we własnym piśmie, kierunek czytania, język, o który gra prosi głos urządzenia). Dodanie języka to jeden wpis na tej liście i jego plik `assets/translations/<code>.json`: testy wskażą potem, czego brakuje.
 
 ### Zarządzanie tłumaczeniami
 
@@ -633,7 +631,7 @@ Pełna obsługa wielu języków:
 
 **`npm run i18n:compare`** — porównywanie plików tłumaczeń z fr.json (plikiem referencyjnym)
 
-Ten skrypt (`scripts/compare-translations.cjs`) zapewnia synchronizację wszystkich plików językowych:
+Ten skrypt (`scripts/compare-translations.mjs`) zapewnia synchronizację wszystkich plików językowych:
 
 **Funkcje:**
 
@@ -707,8 +705,8 @@ npm run serve
 Witryna udostępniana przez autora oferuje nagrane głosy syntetyczne:
 
 - po francusku **Lucie**, utworzoną za pomocą ElevenLabs (model Eleven v4);
-- w brytyjskiej odmianie angielskiego i europejskiej odmianie hiszpańskiego **Sulafat**, utworzoną za pomocą Google Cloud Text-to-Speech (głos Chirp 3 HD);
-- według wyboru gracza **Sulafat** po francusku, aby zachować ten sam głos we wszystkich trzech językach;
+- w brytyjskiej odmianie angielskiego, europejskiej odmianie hiszpańskiego i brazylijskiej odmianie portugalskiego **Sulafat**, utworzoną za pomocą Google Cloud Text-to-Speech (głos Chirp 3 HD);
+- według wyboru gracza **Sulafat** po francusku, aby zachować ten sam głos w różnych językach;
 - również według wyboru gracza **Marie** po francusku i **Jane** po angielsku, utworzone za pomocą Mistral AI (Voxtral TTS).
 
 Klipy znajdują się w prywatnym repozytorium oraz w dedykowanym buckecie S3, udostępnianym przez CloudFront pod adresem `/voice/*`. Są generowane jednorazowo: podczas gry nic nie jest wysyłane do tych usług. W ustawieniach menu „Głos” pozwala wybrać głosy dostępne dla danego języka, jeśli jest ich kilka, a informacja obok wskazuje usługę, z której pochodzi słyszany głos.

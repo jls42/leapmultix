@@ -13,11 +13,12 @@
 import { describe, test, expect } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const read = path => readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 const LOCK = JSON.parse(read('tests-esm/legal-pages.lock.json'));
 const PAGE = new DOMParser().parseFromString(read('index.html'), 'text/html');
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const LANGS = GAME_LANGS;
 const TRANSLATIONS = new Map(
   LANGS.map(lang => [
     lang,

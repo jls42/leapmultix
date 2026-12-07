@@ -605,11 +605,9 @@ stările contextuale, ceea ce stabilește versiunile minime:
 
 ## 🌍 Localizare
 
-Compatibilitate multilingvă completă:
+Jocul este tradus în 15 limbi: franceză (limba de referință), engleză, spaniolă, portugheză, germană, italiană, neerlandeză, suedeză, poloneză, română, hindi, arabă, japoneză, coreeană și chineză.
 
-- **Franceză** (limba implicită)
-- **Engleză**
-- **Spaniolă**
+Lista limbilor se află în `js/core/languages.js` (cod, nume în propria scriere, sens de citire, limba cerută vocii dispozitivului). A adăuga o limbă înseamnă o intrare în această listă și fișierul ei `assets/translations/<code>.json`: apoi testele arată ce mai lipsește.
 
 ### Gestionarea traducerilor
 
@@ -633,7 +631,7 @@ Compatibilitate multilingvă completă:
 
 **`npm run i18n:compare`** - Compararea fișierelor de traducere cu fr.json (referință)
 
-Acest script (`scripts/compare-translations.cjs`) asigură sincronizarea tuturor fișierelor de limbă:
+Acest script (`scripts/compare-translations.mjs`) asigură sincronizarea tuturor fișierelor de limbă:
 
 **Funcționalități:**
 
@@ -707,8 +705,8 @@ npm run serve
 Site-ul oferit de autor furnizează voci sintetizate și înregistrate:
 
 - în franceză, **Lucie**, creată cu ElevenLabs (modelul Eleven v4);
-- în engleza britanică și spaniola din Spania, **Sulafat**, creată cu Google Cloud Text-to-Speech (vocea Chirp 3 HD);
-- la alegerea jucătorului, **Sulafat** în franceză, pentru păstrarea aceleiași voci în toate cele trei limbi;
+- în engleza britanică, spaniola din Spania și portugheza din Brazilia, **Sulafat**, creată cu Google Cloud Text-to-Speech (vocea Chirp 3 HD);
+- la alegerea jucătorului, **Sulafat** în franceză, pentru păstrarea aceleiași voci de la o limbă la alta;
 - tot la alegerea jucătorului, **Marie** în franceză și **Jane** în engleză, create cu Mistral AI (Voxtral TTS).
 
 Clipurile se află într-un depozit privat și într-un bucket S3 dedicat, furnizat prin CloudFront la `/voice/*`. Acestea sunt generate o singură dată: în timpul jocului nu este trimis nimic către aceste servicii. În setări, meniul „Voce” oferă vocile disponibile pentru limbă atunci când aceasta are mai multe, iar mențiunea indică serviciul corespunzător vocii auzite.

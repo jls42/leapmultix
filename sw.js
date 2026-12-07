@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v119'; // bump to trigger client update
+const VERSION = 'v120'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -205,6 +205,7 @@ const PRECACHE_CORE = [
   '/js/components/dashboard.js',
   '/js/components/icons.js',
   '/js/components/infoBar.js',
+  '/js/components/languageScreen.js',
   '/js/components/loadErrorNotice.js',
   '/js/components/operationModeAvailability.js',
   '/js/components/operationSelector.js',
@@ -226,6 +227,7 @@ const PRECACHE_CORE = [
   '/js/core/divisibility.js',
   '/js/core/eventBus.js',
   '/js/core/GameMode.js',
+  '/js/core/languages.js',
   '/js/core/mainInit.js',
   '/js/core/message-format.js',
   '/js/core/mode-stats.js',
@@ -295,6 +297,7 @@ const PRECACHE_CORE = [
   '/js/multiturbo-engine.js',
   '/js/multiturbo-renderer.js',
   '/js/notifications.js',
+  '/js/offline-language.js',
   '/js/optional-styles-loader.js',
   '/js/plausible-init.js',
   '/js/questionGenerator.js',

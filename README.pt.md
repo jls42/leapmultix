@@ -134,7 +134,7 @@ LeapMultix oferece um treino completo das 4 operações aritméticas em **todos 
 ### 🌍 Funcionalidades transversais
 
 - **Vários utilizadores**: um perfil por criança, com o respetivo progresso; num computador de sala de aula, nomes ordenados, filtro a partir de 10 jogadores, reciclagem durante 30 dias e cópia de segurança dos jogadores num ficheiro
-- **Multilingue**: suporte para francês, inglês e espanhol
+- **Multilingue**: francês, inglês, espanhol e português; o idioma escolhe-se com o botão «Idioma» do menu
 - **Personalização**: avatares (o primeiro à escolha, os restantes desbloqueados com as moedas ganhas ao jogar, 50 moedas cada), temas de cores e fundos
 - **Acessibilidade**: navegação completa por teclado, suporte tátil, pausa no Arcade, tamanho do texto e contraste elevado; verificada com axe-core, sem violações WCAG de nível A ou AA nos ecrãs percorridos
 - **Voz gravada**: o jogo consegue ler perguntas e incentivos com uma voz sintetizada pré-gravada, recorrendo automaticamente à voz do dispositivo como alternativa. As vozes não estão neste repositório: o site leapmultix.jls42.org disponibiliza Lucie em francês, Sulafat em inglês e espanhol e, à escolha, Sulafat e Marie em francês e Jane em inglês (consulte [Voz gravada](#-voz-gravada))
@@ -605,11 +605,9 @@ estados contextuais, o que define os requisitos mínimos:
 
 ## 🌍 Localização
 
-Suporte multilingue completo:
+O jogo está traduzido em 15 idiomas: francês (idioma de referência), inglês, espanhol, português, alemão, italiano, neerlandês, sueco, polaco, romeno, hindi, árabe, japonês, coreano e chinês. Quatro são oferecidos aos jogadores: francês, inglês, espanhol e português. Os outros ficam fechados até terem a sua voz gravada (`open` na lista de idiomas).
 
-- **Francês** (idioma predefinido)
-- **Inglês**
-- **Espanhol**
+A lista de idiomas está em `js/core/languages.js` (código, nome na sua própria escrita, sentido de leitura, idioma pedido à voz do dispositivo). Acrescentar um idioma é uma entrada nessa lista e o seu ficheiro `assets/translations/<code>.json`: depois, os testes dizem o que falta.
 
 ### Gestão das traduções
 
@@ -633,7 +631,7 @@ Suporte multilingue completo:
 
 **`npm run i18n:compare`** - Comparar os ficheiros de tradução com fr.json (referência)
 
-Este script (`scripts/compare-translations.cjs`) assegura a sincronização de todos os ficheiros de idioma:
+Este script (`scripts/compare-translations.mjs`) assegura a sincronização de todos os ficheiros de idioma:
 
 **Funcionalidades:**
 
@@ -707,8 +705,8 @@ npm run serve
 O site disponibilizado pelo autor fornece vozes de síntese gravadas:
 
 - em francês, **Lucie**, criada com ElevenLabs (modelo Eleven v4);
-- em inglês britânico e em espanhol de Espanha, **Sulafat**, criada com Google Cloud Text-to-Speech (voz Chirp 3 HD);
-- à escolha do jogador, **Sulafat** em francês, para manter a mesma voz nos três idiomas;
+- em inglês britânico, em espanhol de Espanha e em português do Brasil, **Sulafat**, criada com Google Cloud Text-to-Speech (voz Chirp 3 HD);
+- à escolha do jogador, **Sulafat** em francês, para manter a mesma voz de um idioma para o outro;
 - também à escolha do jogador, **Marie** em francês e **Jane** em inglês, criadas com Mistral AI (Voxtral TTS).
 
 Os clips encontram-se num repositório privado e num bucket S3 dedicado, servido pelo CloudFront em `/voice/*`. São gerados uma única vez: durante o jogo, nada é enviado para estes serviços. Nas definições, o menu «Voz» apresenta as vozes do idioma quando há várias, e a indicação identifica o serviço da voz ouvida.

@@ -24,6 +24,7 @@ import {
   totalBytes,
 } from '../../scripts/precache-list.mjs';
 import { SEASONS } from '../../js/core/seasons.js';
+import { CLOSED_LANGS, OPEN_LANGS } from '../helpers/languages.mjs';
 
 const ROOT = path.resolve('.');
 const read = file => fs.readFileSync(path.join(ROOT, file), 'utf8');
@@ -227,14 +228,17 @@ describe('Le dépôt', () => {
     expect([...lazy, ...dynamic].filter(file => !core.has(file))).toEqual([]);
   });
 
-  test('les sons, les polices, les trois traductions et la page hors ligne sont gardés', () => {
+  test('les sons, les polices, les traductions des langues ouvertes et la page hors ligne sont gardés', () => {
     const sounds = [...read('js/core/audio.js').matchAll(/'(assets\/sounds\/[^']+\.wav)'/g)];
     const fonts = [...read('css/general.css').matchAll(/url\('\.\.\/(assets\/fonts\/[^']+)'\)/g)];
     const expected = [...sounds, ...fonts].map(m => `/${m[1]}`);
     expect(expected.length).toBeGreaterThanOrEqual(7);
-    for (const lang of ['fr', 'en', 'es', 'pt']) expected.push(`/assets/translations/${lang}.json`);
+    for (const lang of OPEN_LANGS) expected.push(`/assets/translations/${lang}.json`);
     expected.push('/index.html', '/offline.html', '/manifest.json');
     expect(expected.filter(file => !core.has(file))).toEqual([]);
+    // Une langue encore fermée ne se télécharge pas à l'installation
+    expect(CLOSED_LANGS.length).toBeGreaterThan(0);
+    expect(CLOSED_LANGS.filter(lang => core.has(`/assets/translations/${lang}.json`))).toEqual([]);
   });
 
   test('les avatars, sprites des jeux et logos sont des images gardées', () => {
@@ -265,8 +269,11 @@ describe('Le dépôt', () => {
     expect([...list.core, ...list.images].filter(file => seasonal.test(file))).toEqual([]);
   });
 
-  test('taille bornée : le code sous 4 Mo, et jamais un dossier d’images entier', () => {
-    expect(totalBytes(ROOT, list.core)).toBeLessThan(4 * 1024 * 1024);
+  // Les traductions des quinze langues pèsent près de 1 Mo sur le disque (bien moins une fois
+  // compressées par le serveur) : elles sont toutes gardées, pour qu'un changement de langue
+  // marche hors ligne
+  test('taille bornée : le code sous 6 Mo, et jamais un dossier d’images entier', () => {
+    expect(totalBytes(ROOT, list.core)).toBeLessThan(6 * 1024 * 1024);
     // assets/images/arcade compte plus de 700 images : un gabarit trop large les prendrait
     expect(list.images.length).toBeLessThan(500);
   });

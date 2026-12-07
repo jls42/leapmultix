@@ -237,52 +237,41 @@
   z-index: var(--z-overlay);
 }
 
-/* --- Langue : trois touches texte groupées, la langue active est pleine --- */
-.language-selector {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  padding: 2px;
-  background-color: var(--color-surface-sunken);
-  border: 1px solid var(--color-border-strong);
-  border-radius: var(--radius-md);
+/* --- Langue : une touche nomme la langue en cours et ouvre l'écran « Langue » (plus bas) --- */
+.top-bar .language-btn {
+  gap: var(--space-2);
+  inline-size: auto;
+  padding-inline: var(--space-3);
+}
+
+.language-btn-value {
+  font-size: var(--text-sm);
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  white-space: nowrap;
+}
+
+/* Le chevron ne se montre que dans le menu du téléphone, où la touche est une ligne */
+.language-btn-chevron {
+  display: none;
 }
 
 /* Pendant une partie (son « Abandonner » est affiché), la langue ne change pas : le choix
    revient avec l'écran suivant. Il ne s'atteint plus par erreur, ni au clavier ni au doigt. */
-.slide:has(.game-quit, .arcade-game-ui) .top-bar .language-selector {
+.slide:has(.game-quit, .arcade-game-ui) .top-bar .language-btn {
   display: none;
 }
 
-.lang-btn {
-  min-inline-size: 44px;
-  min-block-size: 44px;
-  padding: 0 var(--space-2);
-  font-family: var(--font-text);
-  font-size: var(--text-sm);
-  font-weight: 700;
-  line-height: 1;
-  color: var(--color-ink-muted);
-  background: transparent;
-  border: 0;
-  border-radius: var(--radius-sm);
-  cursor: pointer;
-  transition:
-    background-color var(--dur-fast) var(--ease-out),
-    color var(--dur-fast) var(--ease-out);
-}
-
-@media (hover: hover) {
-  .lang-btn:hover {
-    color: var(--color-ink);
-    background-color: var(--color-action-tint);
+@media (min-width: 1240px) {
+  /* Comme les touches voisines : l'icône, et dessous le nom de la langue */
+  .top-bar .language-btn {
+    flex-direction: column;
+    gap: 2px;
+    min-inline-size: 56px;
+    block-size: auto;
+    min-block-size: 56px;
+    padding: var(--space-1) var(--space-2);
   }
-}
-
-.lang-btn.active,
-.lang-btn[aria-pressed='true'] {
-  color: var(--color-on-action);
-  background-color: var(--color-action);
 }
 
 /* --- Son --- */
@@ -431,10 +420,6 @@
     min-inline-size: 44px;
   }
 
-  .top-bar-nav .language-selector {
-    margin-inline-end: var(--space-2);
-  }
-
   .top-bar-nav .change-user-btn {
     margin-inline-start: var(--space-2);
   }
@@ -470,14 +455,6 @@
     overscroll-behavior: contain;
   }
 
-  .top-bar-nav .language-selector {
-    display: flex;
-  }
-
-  .top-bar-nav .lang-btn {
-    flex: 1;
-  }
-
   /* Dans le menu, chaque bouton montre son icône et son libellé */
   /* Un libellé long (« … coupés avec le son », en trois langues) passe sur deux ou trois
      lignes : la touche grandit avec lui au lieu de le laisser dépasser */
@@ -497,6 +474,29 @@
     overflow: visible;
     white-space: normal;
     clip-path: none;
+  }
+
+  /* Langue : « Langue », puis la langue en cours au bout de la ligne, et un chevron : la
+     ligne ouvre un écran */
+  .top-bar-nav .language-btn {
+    padding-inline: var(--space-3);
+  }
+
+  .top-bar-nav .language-btn-value {
+    margin-inline-start: auto;
+    font-size: inherit;
+    font-weight: 400;
+    color: var(--color-ink);
+  }
+
+  .top-bar-nav .language-btn-chevron {
+    display: block;
+    flex: none;
+    color: var(--color-ink-muted);
+  }
+
+  :root[dir='rtl'] .language-btn-chevron {
+    transform: scaleX(-1);
   }
 
   /* Volume : la touche « Son », qui coupe tout, est déjà dans la barre. Le menu garde le
@@ -645,5 +645,214 @@
 
   .top-bar--slide0 .global-volume-controls {
     margin-inline-start: auto;
+  }
+}
+
+/* ===========================================
+   Écran « Langue » (js/components/languageScreen.js), ouvert par la touche « Langue ».
+   Téléphone : il prend tout l'écran, comme un réglage. Grand écran : une fenêtre posée sur
+   un voile. Les langues sont une liste à plat, séparées d'un filet ; la langue en cours est
+   teintée et cochée (la coche double la couleur).
+   =========================================== */
+.language-screen {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  /* Une seule case, à la taille de l'écran : la liste défile dedans, pas la page */
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+}
+
+.language-screen[hidden] {
+  display: none;
+}
+
+.language-screen-scrim {
+  position: absolute;
+  inset: 0;
+  background-color: var(--color-scrim-modal);
+}
+
+.language-screen-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  inline-size: 100%;
+  block-size: 100%;
+  /* Hors de l'encoche de caméra et de la barre de geste (css/general.css : --safe-*) */
+  padding: calc(var(--space-3) + var(--safe-top)) calc(var(--space-3) + var(--safe-right)) 0
+    calc(var(--space-3) + var(--safe-left));
+  text-align: start;
+  color: var(--color-ink);
+  background-color: var(--color-surface);
+  animation: language-screen-in var(--dur-slow) var(--ease-out-quint);
+}
+
+@keyframes language-screen-in {
+  from {
+    opacity: 0;
+    transform: translateX(24px);
+  }
+}
+
+.language-screen-bar {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: var(--space-3);
+  padding-block-end: var(--space-3);
+}
+
+.language-screen-back {
+  flex: none;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+}
+
+:root[dir='rtl'] .language-screen-back .icon {
+  transform: scaleX(-1);
+}
+
+.language-screen-title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 700;
+  color: var(--color-ink-heading);
+}
+
+.language-screen-body {
+  flex: 1;
+  min-block-size: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-block-end: calc(var(--space-4) + var(--safe-bottom));
+}
+
+.language-heading {
+  margin: var(--space-4) var(--space-2) var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 600;
+  color: var(--color-ink-heading);
+}
+
+.language-heading:first-child {
+  margin-block-start: 0;
+}
+
+.language-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.language-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: 100%;
+  min-block-size: 56px;
+  padding: var(--space-2) var(--space-3);
+  font: inherit;
+  text-align: start;
+  color: var(--color-ink);
+  background: transparent;
+  border: 0;
+  border-block-end: 1px solid var(--color-border);
+  border-radius: 0;
+  cursor: pointer;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+
+.language-list > li:last-child > .language-option {
+  border-block-end-color: transparent;
+}
+
+.language-option-names {
+  display: grid;
+  flex: 1;
+  gap: 2px;
+  min-inline-size: 0;
+}
+
+/* Chaque nom se range du côté où la langue du jeu commence ses lignes, quelle que soit sa
+   propre écriture : « English » à droite dans une liste en arabe */
+.language-option-names > * {
+  justify-self: start;
+}
+
+.language-option-native {
+  font-size: var(--text-lg);
+  font-weight: 700;
+}
+
+.language-option-local {
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+}
+
+.language-option-check {
+  flex: none;
+  visibility: hidden;
+  color: var(--color-action-ink);
+}
+
+.language-option[aria-current='true'] {
+  background-color: var(--color-action-tint);
+  border-block-end-color: transparent;
+  border-radius: var(--radius-sm);
+}
+
+/* Contraste élevé : la teinte ne se voit plus, un cadre la remplace (en plus de la coche) */
+body.high-contrast .language-option[aria-current='true'] {
+  outline: 2px solid var(--color-action-ink);
+  outline-offset: -2px;
+}
+
+.language-option[aria-current='true'] .language-option-native {
+  color: var(--color-action-ink);
+}
+
+.language-option[aria-current='true'] .language-option-check {
+  visibility: visible;
+}
+
+@media (hover: hover) {
+  .language-option:hover {
+    background-color: var(--color-action-tint);
+  }
+}
+
+@media (min-width: 768px) {
+  .language-screen {
+    padding: var(--space-4);
+  }
+
+  .language-screen-panel {
+    inline-size: min(100%, 30rem);
+    block-size: auto;
+    max-block-size: 100%;
+    padding: var(--space-5) var(--space-5) 0;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-lg);
+    animation-name: language-screen-rise;
+  }
+
+  @keyframes language-screen-rise {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-screen-panel {
+    animation: none;
   }
 }

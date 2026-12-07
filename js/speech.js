@@ -48,6 +48,7 @@
 import Storage from './core/storage.js';
 import { AudioManager } from './core/audio.js';
 import { eventBus } from './core/eventBus.js';
+import { gameLanguage, stripDirectionMarks } from './core/languages.js';
 
 // Module-level state for volume control
 let currentVolume = 1;
@@ -746,7 +747,7 @@ export function willSpeak(text) {
 
 function canSpeak(text) {
   if (isMuted) return false;
-  // Une traduction manquante (« [table_of] 7 ») ne se lit pas : ce serait un nom technique
+  // Une traduction manquante (« [table_of_n] ») ne se lit pas : ce serait un nom technique
   if (!text.trim() || MISSING_TRANSLATION.test(text)) return false;
   if (!isVoiceEnabled()) return false;
   if (engine.isAvailable && !engine.isAvailable()) {
@@ -768,7 +769,11 @@ function canSpeak(text) {
  */
 export function speak(text, options = {}) {
   const { priority = 'normal', queue = false } = options;
-  const parts = (Array.isArray(text) ? text : [text]).map(part => String(part ?? ''));
+  // Les marques de sens d'écriture posées autour d'un calcul (langue de droite à gauche) ne
+  // se lisent pas, et ne doivent pas changer la phrase que la voix enregistrée reconnaît
+  const parts = (Array.isArray(text) ? text : [text]).map(part =>
+    stripDirectionMarks(String(part ?? ''))
+  );
   if (decisionHold) {
     heldPhrases = [...heldPhrases, { text: parts, options }].slice(-MAX_HELD_PHRASES);
     return;
@@ -794,20 +799,7 @@ export function speak(text, options = {}) {
 }
 
 export function updateSpeechVoice(langCode) {
-  let voiceLang;
-  switch (langCode) {
-    case 'en':
-      voiceLang = 'en-US';
-      break;
-    case 'es':
-      voiceLang = 'es-ES';
-      break;
-    case 'pt':
-      voiceLang = 'pt-BR';
-      break;
-    default:
-      voiceLang = 'fr-FR';
-  }
+  const voiceLang = gameLanguage(langCode).speech;
   if (speechSettings.lang === voiceLang) {
     return;
   }

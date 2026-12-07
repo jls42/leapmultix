@@ -70,6 +70,43 @@ export async function pressButton(page, selector) {
 }
 
 /**
+ * Change la langue du jeu par le chemin du joueur : la touche « Langue » de la barre affichée
+ * (dans le menu ☰ sur téléphone), puis la langue dans l'écran « Langue ». Rend la main quand
+ * la page est dans cette langue et l'écran refermé. Ne fait rien si le jeu y est déjà (les
+ * onglets d'un même Chrome gardent la langue du test précédent).
+ * @param {import('puppeteer').Page} page
+ * @param {string} lang - Code de la langue (« es », « ja »…)
+ */
+export async function chooseLanguage(page, lang) {
+  const button = '.slide.active-slide .top-bar .language-btn';
+  await page.waitForSelector(button);
+  if ((await page.evaluate(() => document.documentElement.lang)) === lang) return;
+  // Sur téléphone la touche est dans le menu ☰ : c'est l'état du menu qui décide de l'ouvrir
+  const menuClosed = await page.$eval(button, el => {
+    const bar = el.closest('.top-bar');
+    const burger = bar?.querySelector('.burger-menu-btn');
+    return Boolean(burger?.checkVisibility()) && !el.closest('.top-bar-nav.is-open');
+  });
+  if (menuClosed) {
+    // Le bouton ☰ ne s'active qu'une fois par geste (singleActivation, js/ui-feedback.js) : sa
+    // garde se lève au prochain minuteur. Un test qui vient de le toucher puis le presse ici
+    // quelques millisecondes après (ce qu'aucun joueur ne fait) verrait son clic ignoré, le
+    // navigateur servant les gestes avant les minuteurs. On laisse donc passer un minuteur.
+    await page.evaluate(() => new Promise(resolve => setTimeout(resolve, 0)));
+    await pressButton(page, '.slide.active-slide .top-bar .burger-menu-btn');
+  }
+  await pressButton(page, button);
+  await pressButton(page, `.language-screen .language-option[data-lang="${lang}"]`);
+  await page.waitForFunction(
+    expected =>
+      document.documentElement.lang === expected &&
+      document.querySelector('.language-screen')?.hidden === true,
+    { timeout: 10000 },
+    lang
+  );
+}
+
+/**
  * Lance un mini-jeu depuis le menu Arcade : déplier sa tuile, puis « Jouer »
  * @param {import('puppeteer').Page} page
  * @param {string} game - data-game de la tuile du jeu

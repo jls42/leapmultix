@@ -167,6 +167,16 @@ const ICONS = Object.freeze({
     ['circle', { cx: '12', cy: '8', r: '6' }],
   ],
   'chevron-right': [['path', { d: 'm9 18 6-6-6-6' }]],
+  'arrow-left': [
+    ['path', { d: 'm12 19-7-7 7-7' }],
+    ['path', { d: 'M19 12H5' }],
+  ],
+  check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  globe: [
+    ['circle', { cx: '12', cy: '12', r: '10' }],
+    ['path', { d: 'M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20' }],
+    ['path', { d: 'M2 12h20' }],
+  ],
   calendar: [
     ['rect', { width: '18', height: '18', x: '3', y: '4', rx: '2' }],
     ['path', { d: 'M16 2v4' }],

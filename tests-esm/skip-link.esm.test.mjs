@@ -8,6 +8,7 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, test } from '@jest/globals';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const html = readFileSync(path.join(process.cwd(), 'index.html'), 'utf8');
 const doc = new DOMParser().parseFromString(html, 'text/html');
@@ -34,7 +35,7 @@ describe('lien d’évitement « Aller aux modes »', () => {
     );
   });
 
-  test.each(['fr', 'en', 'es', 'pt'])('%s : son libellé est traduit', lang => {
+  test.each(GAME_LANGS)('%s : son libellé est traduit', lang => {
     const key = link.dataset.translate;
     expect(typeof translations(lang)[key]).toBe('string');
     expect(translations(lang)[key].length).toBeGreaterThan(3);

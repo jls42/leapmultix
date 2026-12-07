@@ -1066,7 +1066,7 @@ export class AdventureMode extends GameMode {
    */
   getLevelSubtitle(level) {
     if (this.operator === '×' && level.table) {
-      return `${getTranslation('table_label')} ${level.table}`;
+      return getTranslation('table_label_n', { table: level.table });
     }
     if (level.difficulty) {
       return getTranslation(`difficulty_${level.difficulty}`);

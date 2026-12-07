@@ -3,15 +3,20 @@
 /**
  * Script de génération automatique du sitemap.xml
  * Génère le sitemap avec la date du jour et le support multilingue
- * Usage: node scripts/generate-sitemap.cjs
+ * Usage: node scripts/generate-sitemap.mjs
  */
 
-const fs = require('node:fs');
-const path = require('node:path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { LANGUAGES } from '../js/core/languages.js';
+
+// Seules les langues offertes aux joueurs sont annoncées : une langue encore fermée n'a pas de
+// page à montrer
+const LANGS = LANGUAGES.filter(language => language.open === true).map(language => language.code);
 
 // Configuration
 const BASE_URL = 'https://leapmultix.jls42.org';
-const OUTPUT_PATH = path.join(__dirname, '..', 'sitemap.xml');
+const OUTPUT_PATH = path.join(import.meta.dirname, '..', 'sitemap.xml');
 
 // Pages à inclure dans le sitemap
 const pages = [
@@ -19,25 +24,25 @@ const pages = [
     url: '/',
     changefreq: 'weekly',
     priority: 1,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/modes.html',
     changefreq: 'weekly',
     priority: 0.8,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/parents.html',
     changefreq: 'weekly',
     priority: 0.7,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
   {
     url: '/pwa.html',
     changefreq: 'weekly',
     priority: 0.6,
-    languages: ['fr', 'en', 'es', 'pt'],
+    languages: LANGS,
   },
 ];
 

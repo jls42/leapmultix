@@ -41,7 +41,10 @@ function open() {
 }
 
 beforeEach(() => {
-  store.setTranslations({ table_label: 'Table', excluded_tables_label: 'Tables retirées :' });
+  store.setTranslations({
+    table_label_n: 'Table {table}',
+    excluded_tables_label: 'Tables retirées :',
+  });
   document.body.innerHTML = '<button id="opener">⚙</button>';
   document.getElementById('opener').focus();
   userData = { tablePreferences: { globalExclusions: [3, 4], globalEnabled: false } };

@@ -605,11 +605,9 @@ kontextuella tillstånd, vilket anger minimikraven:
 
 ## 🌍 Lokalisering
 
-Fullständigt flerspråkigt stöd:
+Spelet är översatt till 15 språk: franska (referensspråk), engelska, spanska, portugisiska, tyska, italienska, nederländska, svenska, polska, rumänska, hindi, arabiska, japanska, koreanska och kinesiska.
 
-- **Franska** (standardspråk)
-- **Engelska**
-- **Spanska**
+Listan över språk finns i `js/core/languages.js` (kod, namn i språkets egen skrift, läsriktning, språk som begärs av enhetens röst). Att lägga till ett språk innebär en post i den listan och språkets fil `assets/translations/<code>.json`: testerna visar sedan vad som saknas.
 
 ### Hantering av översättningar
 
@@ -633,7 +631,7 @@ Fullständigt flerspråkigt stöd:
 
 **`npm run i18n:compare`** – Jämför översättningsfilerna med fr.json (referens)
 
-Detta skript (`scripts/compare-translations.cjs`) ser till att alla språkfiler är synkroniserade:
+Detta skript (`scripts/compare-translations.mjs`) ser till att alla språkfiler är synkroniserade:
 
 **Funktioner:**
 
@@ -707,8 +705,8 @@ npm run serve
 Webbplatsen som tillhandahålls av upphovspersonen erbjuder inspelade syntetiska röster:
 
 - på franska **Lucie**, skapad med ElevenLabs (modellen Eleven v4);
-- på brittisk engelska och spanska från Spanien **Sulafat**, skapad med Google Cloud Text-to-Speech (rösten Chirp 3 HD);
-- som spelarens val **Sulafat** på franska, för att behålla samma röst på alla tre språken;
+- på brittisk engelska, spanska från Spanien och brasiliansk portugisiska **Sulafat**, skapad med Google Cloud Text-to-Speech (rösten Chirp 3 HD);
+- som spelarens val **Sulafat** på franska, för att behålla samma röst från ett språk till ett annat;
 - också som spelarens val **Marie** på franska och **Jane** på engelska, skapade med Mistral AI (Voxtral TTS).
 
 Klippen finns i ett privat repository och i en särskild S3-bucket, som levereras av CloudFront via `/voice/*`. De genereras en gång: medan spelet körs skickas ingenting till dessa tjänster. I inställningarna visar menyn ”Röst” språkets röster när det finns flera, och informationstexten anger tjänsten bakom rösten som hörs.

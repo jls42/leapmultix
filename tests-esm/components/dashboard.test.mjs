@@ -78,7 +78,7 @@ describe('Dashboard.generateScoresSection (ESM)', () => {
 describe('Dashboard : étoiles, parcours et badges', () => {
   beforeEach(() => {
     setTranslations({
-      table_of: 'Table de',
+      table_of_n: 'Table de {table}',
       table_stars_sr: 'Étoiles : {count} sur 3',
       stat_questions: 'Questions',
       stat_good_answers: 'Bonnes réponses',

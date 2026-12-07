@@ -584,11 +584,9 @@ Interface colors के लिए `oklch()` और contextual states के ल�
 
 ## 🌍 स्थानीयकरण
 
-पूर्ण बहुभाषी समर्थन:
+गेम 15 भाषाओं में अनूदित है: फ़्रेंच (संदर्भ भाषा), अंग्रेज़ी, स्पेनिश, पुर्तगाली, जर्मन, इतालवी, डच, स्वीडिश, पोलिश, रोमानियाई, हिंदी, अरबी, जापानी, कोरियाई और चीनी।
 
-- **फ़्रेंच** (डिफ़ॉल्ट भाषा)
-- **अंग्रेज़ी**
-- **स्पेनिश**
+भाषाओं की सूची `js/core/languages.js` में रहती है (code, अपनी लिपि में नाम, पढ़ने की दिशा, डिवाइस की आवाज़ से माँगी जाने वाली भाषा)। नई भाषा जोड़ने का मतलब है इस सूची में एक entry और उसकी `assets/translations/<code>.json` file: इसके बाद tests बता देते हैं कि क्या बाकी है।
 
 ### अनुवाद प्रबंधन
 
@@ -612,7 +610,7 @@ Interface colors के लिए `oklch()` और contextual states के ल�
 
 **`npm run i18n:compare`** - अनुवाद files की fr.json (reference) से तुलना करें
 
-यह script (`scripts/compare-translations.cjs`) सभी language files का synchronization सुनिश्चित करती है:
+यह script (`scripts/compare-translations.mjs`) सभी language files का synchronization सुनिश्चित करती है:
 
 **विशेषताएँ:**
 
@@ -686,8 +684,8 @@ npm run serve
 लेखक द्वारा प्रस्तुत site रिकॉर्ड की गई synthesized voices उपलब्ध कराती है:
 
 - फ़्रेंच में **Lucie**, ElevenLabs (Eleven v4 model) से बनाई गई;
-- ब्रिटिश अंग्रेज़ी और स्पेन की स्पेनिश में **Sulafat**, Google Cloud Text-to-Speech (Chirp 3 HD voice) से बनाई गई;
-- खिलाड़ी की पसंद पर, तीनों भाषाओं में एक ही आवाज़ बनाए रखने के लिए फ़्रेंच में **Sulafat**;
+- ब्रिटिश अंग्रेज़ी, स्पेन की स्पेनिश और ब्राज़ील की पुर्तगाली में **Sulafat**, Google Cloud Text-to-Speech (Chirp 3 HD voice) से बनाई गई;
+- खिलाड़ी की पसंद पर, एक भाषा से दूसरी भाषा में वही आवाज़ बनाए रखने के लिए फ़्रेंच में **Sulafat**;
 - खिलाड़ी की पसंद पर फ़्रेंच में **Marie** और अंग्रेज़ी में **Jane**, Mistral AI (Voxtral TTS) से बनाई गईं।
 
 Clips एक private repository और समर्पित S3 bucket में रहते हैं, जिन्हें CloudFront द्वारा `/voice/*` पर उपलब्ध कराया जाता है। वे एक ही बार बनाए जाते हैं: खेल के दौरान इन services को कुछ भी नहीं भेजा जाता। Settings में « आवाज़ » menu किसी भाषा में एक से अधिक आवाज़ें होने पर उन्हें प्रस्तुत करता है और उल्लेख सुनी जा रही आवाज़ की service का नाम बताता है।

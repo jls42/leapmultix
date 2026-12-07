@@ -2,7 +2,8 @@
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { setTranslations } from '../js/i18n-store.js';
 
-const { applyDocumentLanguage } = await import('../js/i18n.js');
+const { applyDocumentLanguage, changeLanguage } = await import('../js/i18n.js');
+const { default: Storage } = await import('../js/core/storage.js');
 const { AccessibilityManager } = await import('../js/accessibility.js');
 const { TopBar } = await import('../js/components/topBar.js');
 const { watchSlideChanges } = await import('../js/core/mainInit.js');
@@ -10,6 +11,7 @@ const { watchSlideChanges } = await import('../js/core/mainInit.js');
 describe('i18n : langue et titre du document', () => {
   afterEach(() => {
     document.documentElement.lang = 'fr';
+    document.documentElement.dir = 'ltr';
     document.title = '';
   });
 
@@ -27,6 +29,39 @@ describe('i18n : langue et titre du document', () => {
     expect(document.documentElement.lang).toBe('es');
     expect(document.title).toBe('LeapMultix - Titre de départ');
   });
+
+  test('le sens de lecture suit la langue : droite à gauche en arabe, puis retour', () => {
+    setTranslations({});
+    applyDocumentLanguage('ar');
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    applyDocumentLanguage('ja');
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+});
+
+describe('i18n : une langue encore fermée ne se choisit pas', () => {
+  let fetchSpy;
+
+  beforeEach(() => {
+    fetchSpy = jest.fn(() => Promise.reject(new Error('aucune traduction ne doit être demandée')));
+    globalThis.fetch = fetchSpy;
+    Storage.saveLanguage('en');
+  });
+
+  afterEach(() => {
+    delete globalThis.fetch;
+    Storage.saveLanguage('fr');
+  });
+
+  test.each(['ko', 'ar', 'de-DE', 'xx', '', null])(
+    'changeLanguage(%j) : rien n’est enregistré ni chargé',
+    async requested => {
+      expect(await changeLanguage(requested)).toBe(false);
+      expect(Storage.loadLanguage()).toBe('en');
+      expect(fetchSpy).not.toHaveBeenCalled();
+    }
+  );
 });
 
 describe('Échap : un menu ouvert compte comme une fenêtre ouverte', () => {

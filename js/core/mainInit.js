@@ -27,6 +27,7 @@ import { autoMigrate } from './stats-migration.js';
 import { attachRecordedVoiceSetting, initRecordedVoice } from '../voice-clips.js';
 import { attachVoiceDownloadSetting, initVoiceDownload } from '../voice-download.js';
 import { appVoice, chooseFirstLanguage } from './app-voice.js';
+import { offeredLanguage } from './languages.js';
 import { installScreenAwake, screenShown } from '../screen-awake.js';
 import { installBackNavigation, slideShown } from '../back-navigation.js';
 
@@ -148,7 +149,10 @@ async function prepareLanguage() {
     storage: Storage,
     languages: globalThis.navigator?.languages,
   });
-  const lang = typeof Storage.loadLanguage === 'function' ? Storage.loadLanguage() : 'fr';
+  // Une langue fermée restée dans le stockage se lit comme le français, sans y être récrite
+  const lang = offeredLanguage(
+    typeof Storage.loadLanguage === 'function' ? Storage.loadLanguage() : 'fr'
+  ).code;
   if (lang === 'fr') {
     try {
       await loadTranslations('fr');

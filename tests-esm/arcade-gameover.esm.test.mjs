@@ -87,6 +87,8 @@ describe('Écran de fin d’arcade', () => {
     expect(wrapper.classList.contains('content-card')).toBe(true);
     const sentence = wrapper.querySelector('.arcade-final-score');
     expect(sentence.querySelector('strong').textContent).toBe('120');
+    // La phrase entière vient de la traduction, coupée autour du nombre mis en valeur
+    expect(sentence.textContent).toBe('arcade_final_score|120');
     expect(document.getElementById('arcade-retry-btn').className).toBe('btn');
     expect(document.getElementById('arcade-back-btn').className).toBe('btn btn-secondary');
     expect(document.getElementById('arcade-home-btn').className).toBe('btn btn-secondary');

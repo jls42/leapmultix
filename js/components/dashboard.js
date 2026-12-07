@@ -666,7 +666,7 @@ export const Dashboard = {
     }
     cell.appendChild(starRow);
 
-    const tableLabel = `${tr('table_of', 'Table de')} ${table}`;
+    const tableLabel = tr('table_of_n', 'Table de {table}', { table });
     const starsLabel = tr('table_stars_sr', 'Étoiles : {count} sur 3', { count });
     cell.appendChild(
       createSafeElement('span', `${tableLabel}. ${starsLabel}`, { class: 'sr-only' })

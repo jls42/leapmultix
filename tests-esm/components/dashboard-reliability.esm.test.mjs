@@ -7,13 +7,14 @@
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
 import { readFileSync } from 'node:fs';
 import { legacyPlayers, seedLegacyStorage } from '../helpers/legacy-profiles.mjs';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const store = await import('../../js/i18n-store.js');
 const { Dashboard } = await import('../../js/components/dashboard.js');
 const { UserManager } = await import('../../js/userManager.js');
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const LANG = Object.fromEntries(
-  ['fr', 'en', 'es', 'pt'].map(lang => [lang, JSON.parse(read(`assets/translations/${lang}.json`))])
+  GAME_LANGS.map(lang => [lang, JSON.parse(read(`assets/translations/${lang}.json`))])
 );
 const DASHBOARD_HTML = read('index.html').match(/<section id="slide7"[\s\S]*?<\/section>/)[0];
 
@@ -82,7 +83,7 @@ describe('Tableau de bord : accords et nombres dans la langue du jeu', () => {
   });
 
   test('un badge inconnu est signalé dans la console avec un texte de chaque langue', () => {
-    for (const lang of ['fr', 'en', 'es', 'pt']) {
+    for (const lang of GAME_LANGS) {
       expect([lang, typeof LANG[lang].badge_info_not_found]).toEqual([lang, 'string']);
       expect(LANG[lang].badge_info_not_found).toContain('{badgeId}');
     }

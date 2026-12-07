@@ -8,12 +8,13 @@
 import { describe, test, expect } from '@jest/globals';
 import fs from 'node:fs';
 import vm from 'node:vm';
+import { GAME_LANGS } from '../helpers/languages.mjs';
 
 const { SEASONS, findSeason, isInSeason, seasonDays } = await import('../../js/core/seasons.js');
 
 const css = fs.readFileSync('css/themes.css', 'utf8');
 const html = fs.readFileSync('index.html', 'utf8');
-const translations = ['fr', 'en', 'es', 'pt'].map(lang => [
+const translations = GAME_LANGS.map(lang => [
   lang,
   JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')),
 ]);

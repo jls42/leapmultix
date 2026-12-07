@@ -605,11 +605,9 @@ kontextabhängigen Zuständen auf `:has()`, wodurch folgende Mindestversionen ge
 
 ## 🌍 Lokalisierung
 
-Vollständige mehrsprachige Unterstützung:
+Das Spiel ist in 15 Sprachen übersetzt: Französisch (Referenzsprache), Englisch, Spanisch, Portugiesisch, Deutsch, Italienisch, Niederländisch, Schwedisch, Polnisch, Rumänisch, Hindi, Arabisch, Japanisch, Koreanisch und Chinesisch.
 
-- **Französisch** (Standardsprache)
-- **Englisch**
-- **Spanisch**
+Die Liste der Sprachen steht in `js/core/languages.js` (Code, Name in der eigenen Schrift, Leserichtung, Sprache für die Stimme des Geräts). Eine Sprache hinzuzufügen heißt: ein Eintrag in dieser Liste und ihre Datei `assets/translations/<code>.json`; danach zeigen die Tests, was noch fehlt.
 
 ### Verwaltung der Übersetzungen
 
@@ -633,7 +631,7 @@ Vollständige mehrsprachige Unterstützung:
 
 **`npm run i18n:compare`** – Übersetzungsdateien mit fr.json (Referenz) vergleichen
 
-Dieses Skript (`scripts/compare-translations.cjs`) gewährleistet die Synchronisierung aller Sprachdateien:
+Dieses Skript (`scripts/compare-translations.mjs`) gewährleistet die Synchronisierung aller Sprachdateien:
 
 **Funktionen:**
 
@@ -707,8 +705,8 @@ npm run serve
 Die vom Autor bereitgestellte Website verwendet aufgezeichnete synthetische Stimmen:
 
 - auf Französisch **Lucie**, erstellt mit ElevenLabs (Modell Eleven v4);
-- auf britischem Englisch und spanischem Spanisch **Sulafat**, erstellt mit Google Cloud Text-to-Speech (Stimme Chirp 3 HD);
-- nach Wahl des Spielers **Sulafat** auf Französisch, um in allen drei Sprachen dieselbe Stimme beizubehalten;
+- auf britischem Englisch, spanischem Spanisch und brasilianischem Portugiesisch **Sulafat**, erstellt mit Google Cloud Text-to-Speech (Stimme Chirp 3 HD);
+- nach Wahl des Spielers **Sulafat** auf Französisch, um von einer Sprache zur anderen dieselbe Stimme beizubehalten;
 - ebenfalls nach Wahl des Spielers **Marie** auf Französisch und **Jane** auf Englisch, erstellt mit Mistral AI (Voxtral TTS).
 
 Die Clips befinden sich in einem privaten Repository und in einem dafür vorgesehenen S3-Bucket, der über CloudFront unter `/voice/*` bereitgestellt wird. Sie werden einmalig erzeugt: Während des Spiels wird nichts an diese Dienste gesendet. In den Einstellungen bietet das Menü „Stimme“ die Stimmen der jeweiligen Sprache an, wenn mehrere verfügbar sind, und der Hinweis nennt den Dienst der gerade gehörten Stimme.

@@ -1,11 +1,11 @@
 /*
- Lecture partagée des clés i18n (i18n-verify.cjs, i18n-generate-unused.cjs) :
+ Lecture partagée des clés i18n (i18n-verify.mjs, i18n-generate-unused.cjs) :
  clés des fichiers de traduction, clés utilisées par le code, liste blanche.
 */
 const fs = require('node:fs');
 const path = require('node:path');
 
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const { LANGS } = require('./languages.cjs');
 
 function walk(dir, pred = () => true, out = []) {
   if (!fs.existsSync(dir)) return out;

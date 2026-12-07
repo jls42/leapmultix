@@ -80,6 +80,11 @@ describe('Règles de la file', () => {
     expect(engine.texts()).toEqual(['Bravo !']);
   });
 
+  test('les marques de sens d’écriture d’un calcul ne sont pas dites', () => {
+    speak('من \u20663 × 1\u2069 إلى \u20663 × 10\u2069');
+    expect(engine.texts()).toEqual(['من 3 × 1 إلى 3 × 10']);
+  });
+
   test('une phrase normale coupe la phrase normale en cours', () => {
     speak('Combien font 7 fois 8 ?');
     const question = engine.last();

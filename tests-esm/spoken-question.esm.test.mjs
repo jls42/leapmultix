@@ -6,6 +6,7 @@
  */
 import { describe, test, expect, afterAll } from '@jest/globals';
 import fs from 'node:fs';
+import { GAME_LANGS } from './helpers/languages.mjs';
 
 const store = await import('../js/i18n-store.js');
 const {
@@ -17,7 +18,7 @@ const {
 } = await import('../js/ui-feedback.js');
 
 const TRANSLATIONS = Object.fromEntries(
-  ['fr', 'en', 'es', 'pt'].map(lang => [
+  GAME_LANGS.map(lang => [
     lang,
     JSON.parse(fs.readFileSync(`assets/translations/${lang}.json`, 'utf8')),
   ])

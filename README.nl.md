@@ -56,7 +56,7 @@
 
 ## Beschrijving
 
-LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 12 jaar waarmee ze de 4 rekenbewerkingen onder de knie kunnen krijgen: vermenigvuldigen (×), optellen (+), aftrekken (−) en delen (÷). De applicatie biedt **6 spelmodi** en **7 arcade-minigames** in een intuïtieve, toegankelijke en meertalige interface.
+LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 12 jaar waarmee ze de 4 rekenbewerkingen onder de knie kunnen krijgen: vermenigvuldigen (×), optellen (+), aftrekken (−) en delen (÷). De applicatie biedt **6 spelmodi** en **7 arcademinigames** in een intuïtieve, toegankelijke en meertalige interface.
 
 **Ondersteuning voor meerdere bewerkingen:** alle modi ondersteunen de vier bewerkingen. De keuze wordt op het startscherm gemaakt en geldt voor het volledige traject.
 
@@ -81,7 +81,7 @@ LeapMultix is een interactieve educatieve webapplicatie voor kinderen van 6 tot 
 |     ![Dashboard: spellen, records en antwoorden van elke modus, uitgesplitst per bewerking](docs/media/08-tableau-de-bord.webp)     |             ![Personalisatie: avatars, thema's, toegankelijkheid](docs/media/09-personnalisation.webp)              |
 | **Dashboard** — spellen en records van elke modus, uitgesplitst per bewerking; sterren en te herhalen tafels voor vermenigvuldigen. | **Personalisatie** — avatars die met munten kunnen worden ontgrendeld, kleurenthema, tekstgrootte en hoog contrast. |
 
-### De arcade-minigames
+### De arcademinigames
 
 Zeven spellen die dezelfde vraag stellen — weergegeven boven het speelveld, met de resterende tijd en levens — maar telkens een andere actie vereisen.
 
@@ -604,11 +604,9 @@ contextuele toestanden, waarmee de minimumvereisten worden bepaald:
 
 ## 🌍 Lokalisatie
 
-Volledige meertalige ondersteuning:
+Het spel is vertaald in 15 talen: Frans (de referentietaal), Engels, Spaans, Portugees, Duits, Italiaans, Nederlands, Zweeds, Pools, Roemeens, Hindi, Arabisch, Japans, Koreaans en Chinees.
 
-- **Frans** (standaardtaal)
-- **Engels**
-- **Spaans**
+De lijst met talen staat in `js/core/languages.js` (code, naam in het eigen schrift, leesrichting, taal die aan de stem van het apparaat wordt gevraagd). Een taal toevoegen betekent één regel in die lijst en het bijbehorende bestand `assets/translations/<code>.json`: de tests zeggen daarna wat er nog ontbreekt.
 
 ### Vertalingen beheren
 
@@ -632,7 +630,7 @@ Volledige meertalige ondersteuning:
 
 **`npm run i18n:compare`** - Vertaalbestanden vergelijken met fr.json (referentie)
 
-Dit script (`scripts/compare-translations.cjs`) zorgt ervoor dat alle taalbestanden gesynchroniseerd blijven:
+Dit script (`scripts/compare-translations.mjs`) zorgt ervoor dat alle taalbestanden gesynchroniseerd blijven:
 
 **Functies:**
 
@@ -706,8 +704,8 @@ npm run serve
 De door de auteur aangeboden website levert opgenomen synthetische stemmen:
 
 - in het Frans **Lucie**, gemaakt met ElevenLabs (model Eleven v4);
-- in Brits-Engels en Spaans uit Spanje **Sulafat**, gemaakt met Google Cloud Text-to-Speech (stem Chirp 3 HD);
-- naar keuze van de speler **Sulafat** in het Frans, om in alle drie de talen dezelfde stem te behouden;
+- in Brits-Engels, Spaans uit Spanje en Braziliaans-Portugees **Sulafat**, gemaakt met Google Cloud Text-to-Speech (stem Chirp 3 HD);
+- naar keuze van de speler **Sulafat** in het Frans, om van de ene taal naar de andere dezelfde stem te behouden;
 - eveneens naar keuze van de speler **Marie** in het Frans en **Jane** in het Engels, gemaakt met Mistral AI (Voxtral TTS).
 
 De clips bevinden zich in een privérepository en in een aparte S3-bucket, die via CloudFront wordt aangeboden op `/voice/*`. Ze worden één keer gegenereerd: tijdens het spelen wordt niets naar deze services verzonden. In de instellingen toont het menu ‘Stem’ de stemmen voor de taal wanneer er meerdere zijn, en vermeldt de aanduiding de service van de stem die wordt gehoord.

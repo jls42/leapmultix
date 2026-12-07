@@ -586,11 +586,9 @@ npm run test:pwa-offline
 
 ## 🌍 本地化
 
-完整的多语言支持：
+游戏已翻译成 15 种语言：法语（参考语言）、英语、西班牙语、葡萄牙语、德语、意大利语、荷兰语、瑞典语、波兰语、罗马尼亚语、印地语、阿拉伯语、日语、韩语和中文。
 
-- **法语**（默认语言）
-- **英语**
-- **西班牙语**
+语言列表保存在 `js/core/languages.js` 中（代码、用本语言文字书写的名称、阅读方向、向设备语音请求的语言）。添加一种语言，只需在这个列表里加一项，并提供它的文件 `assets/translations/<code>.json`：之后测试会指出还缺什么。
 
 ### 翻译管理
 
@@ -614,7 +612,7 @@ npm run test:pwa-offline
 
 **`npm run i18n:compare`** - 将翻译文件与 fr.json（基准）进行比较
 
-该脚本（`scripts/compare-translations.cjs`）确保所有语言文件保持同步：
+该脚本（`scripts/compare-translations.mjs`）确保所有语言文件保持同步：
 
 **功能：**
 
@@ -688,8 +686,8 @@ npm run serve
 作者提供的网站会播放已录制的合成语音：
 
 - 法语使用 **Lucie**，由 ElevenLabs 创建（Eleven v4 模型）；
-- 英式英语和西班牙西班牙语使用 **Sulafat**，由 Google Cloud Text-to-Speech 创建（Chirp 3 HD 语音）；
-- 玩家也可以在法语中选择 **Sulafat**，从而在三种语言中保持相同的声音；
+- 英式英语、西班牙西班牙语和巴西葡萄牙语使用 **Sulafat**，由 Google Cloud Text-to-Speech 创建（Chirp 3 HD 语音）；
+- 玩家也可以在法语中选择 **Sulafat**，从而在不同语言之间保持相同的声音；
 - 玩家还可以选择法语的 **Marie** 和英语的 **Jane**，它们由 Mistral AI 创建（Voxtral TTS）。
 
 音频片段存放在私有仓库和专用 S3 bucket 中，并通过 CloudFront 在 `/voice/*` 上提供。它们只生成一次：游戏过程中不会向这些服务发送任何内容。在设置中，如果一种语言有多个语音，“语音”菜单会提供相应选项，并标明当前所听语音使用的服务。
