@@ -1,31 +1,29 @@
 // Texte dit en japonais : la phrase passée à speak() → le texte envoyé à la voix.
 //
-// Les chiffres laissent la lecture au hasard (« 4 » dit し ou よん, « 1こ » dit いちこ) : chaque
-// nombre s'écrit donc en hiragana, dans la forme que son contexte demande (nombres.mjs).
-// En japonais le nombre est collé à ce qui le suit ; c'est le CARACTÈRE suivant qui décide :
-// - こ, 回, 人, 本, 羽 : un compteur, qui change la fin du nombre (いっこ, じゅっかい, ひとり,
-//   さんぼん) et se dit avec lui : le compteur est rendu en hiragana lui aussi ;
-// - « は » après une espace (les gabarits composés par le code, « 7 かける 8 は 56 ») : la
-//   particule se recolle au nombre (« はちは »), comme on l'écrit, pour qu'elle se lise « wa » ;
-// - « マス » et « グループ » : un et deux se comptent à la japonaise (ひとマス, ふたグループ), les
-//   autres nombres se disent comme dans un calcul (さんマス) ; le mot reste en katakana ;
-// - tout le reste (かける, たす, ひく, わる, になる, だよ, でわりきれる, のだん, « ！ », fin de
-//   phrase) : le nombre se dit seul, comme dans un calcul. Le nom d'une table garde cette
-//   lecture (« ななのだん », « きゅうのだん ») : l'école dit aussi « しちのだん » et « くのだん »,
-//   mais annoncé seul par une voix, « しち » se confond avec « いち ».
-// Trois réécritures de plus, pour la même raison (une seule lecture possible) :
+// Un nombre SEUL reste en chiffres : la voix le lit comme dans un calcul (« 4 » よん, « 7 » なな,
+// « 9 » きゅう, « 0 » ゼロ, « 7のだん » ななのだん) et le dit d'un trait. Écrit en hiragana, elle
+// marquait une coupure dans le nombre (« にじゅう、きゅう ») et la transcription de contrôle
+// n'entendait juste que 28 phrases sur 40, contre 39 en chiffres (essai du 7/12/2026).
+// Un nombre suivi d'un COMPTEUR s'écrit en hiragana avec lui : en chiffres, la voix dit
+// « じゅうこ » pour « 10こ » et lit « 羽 » « はね ». C'est le CARACTÈRE suivant qui décide :
+// - こ, 回, 人, 本, 羽 : le compteur change la fin du nombre (いっこ, じゅっかい, ひとり, さんぼん)
+//   et se dit avec lui : nombre et compteur sont rendus en hiragana (ja-numbers.mjs) ;
+// - « マス » et « グループ » : un et deux se comptent à la japonaise (ひとマス, ふたグループ) ; les
+//   autres nombres restent en chiffres (« 3マス ») ; le mot reste en katakana.
+// Trois réécritures de plus, pour qu'une seule lecture soit possible :
 // - un nombre en hiragana collé au mot qui le précède ne se distingue plus de lui : une espace
-//   les sépare (« せいかいは はちだよ »), comme dans les textes en hiragana pour les enfants ;
+//   les sépare, comme dans les textes en hiragana pour les enfants ;
 // - de même après un nombre dit avec son compteur, quand un mot le suit (« にわ とまっている » :
 //   sans l'espace, « にわとまって » s'entend « にわとり », la poule, ou « にわ », le jardin) ; le
 //   suffixe « ずつ » et la particule « の » restent collés, comme on les dit ;
 // - « 何 » devant un compteur s'écrit comme il se dit (なんこ, なんにん, なんわ, なんぼん, なんマス).
 //
-// Fonction pure et idempotente : le texte rendu ne contient plus ni chiffre ni « 何 » + compteur.
+// Fonction pure et idempotente : le texte rendu ne contient plus ni nombre en chiffres devant
+// un compteur, ni « 何 » + compteur.
 
 import { numberWords } from './ja-numbers.mjs';
 
-/** Plus grand nombre que numberWords sait dire ; au-delà, le nombre reste en chiffres */
+/** Plus grand nombre que numberWords sait dire ; au-delà, même devant un compteur, il reste en chiffres */
 const MAX_NUMBER = 9999;
 
 /** Compteur écrit après le nombre → option `counter` de numberWords */
@@ -45,7 +43,6 @@ const NATIVE_ONE_TWO = new Map([
   [1, 'ひと'],
   [2, 'ふた'],
 ]);
-const COUNTED_IN_KATAKANA = new Set(['マス', 'グループ']);
 
 /** « 何 » + compteur, tel qu'il se dit (何人 se lirait aussi なにじん, 何こ なにこ) */
 const HOW_MANY = new Map([
@@ -56,11 +53,8 @@ const HOW_MANY = new Map([
   ['マス', 'なんマス'],
 ]);
 
-/**
- * Un nombre en chiffres et ce qui décide de sa lecture : un compteur collé, ou la particule
- * « は » des gabarits espacés (suivie d'une espace, de « ？ » ou de la fin de la phrase)
- */
-const NUMBER_IN_CONTEXT = /(\d+)([こ回人本羽]|マス|グループ| は(?=[ ？]|$))?/gu;
+/** Un nombre en chiffres suivi de son compteur, ou d'un mot compté à la japonaise */
+const COUNTED_NUMBER = /(\d+)([こ回人本羽]|マス|グループ)/gu;
 const HOW_MANY_COUNTED = /何(こ|人|羽|本|マス)/gu;
 /** Lettre (kana, kanji, « ー ») : collée devant un nombre en hiragana, elle le rendrait illisible */
 const LETTER = /\p{L}/u;
@@ -79,21 +73,22 @@ function gapAfterCounter(source, end) {
   return LETTER.test(rest.at(0) ?? '') && !GLUED_AFTER_COUNTER.test(rest) ? ' ' : '';
 }
 
-/** Le nombre et sa suite, dits : compteur fondu dans le nombre, « は » recollé, ou nombre seul */
+/** Le nombre et son compteur, dits ; `null` quand le nombre reste en chiffres (« 3マス ») */
 function spokenNumber(digits, suffix) {
   const n = Number(digits);
   const counter = COUNTERS.get(suffix);
   if (counter) return numberWords(n, { counter });
-  const native = COUNTED_IN_KATAKANA.has(suffix) ? NATIVE_ONE_TWO.get(n) : undefined;
-  return `${native ?? numberWords(n)}${suffix.trim()}`;
+  const native = NATIVE_ONE_TWO.get(n);
+  return native ? `${native}${suffix}` : null;
 }
 
-/** Remplace chaque nombre en chiffres par ses mots ; hors de portée, il reste en chiffres */
+/** Écrit en hiragana chaque nombre suivi d'un compteur ; les autres restent en chiffres */
 function spellNumbers(source) {
-  return source.replaceAll(NUMBER_IN_CONTEXT, (match, digits, suffix = '', offset = 0) => {
-    if (Number(digits) > MAX_NUMBER) return match;
+  return source.replaceAll(COUNTED_NUMBER, (match, digits, suffix, offset) => {
+    const spoken = Number(digits) > MAX_NUMBER ? null : spokenNumber(digits, suffix);
+    if (spoken === null) return match;
     const after = COUNTERS.has(suffix) ? gapAfterCounter(source, offset + match.length) : '';
-    return `${gapBefore(source, offset)}${spokenNumber(digits, suffix)}${after}`;
+    return `${gapBefore(source, offset)}${spoken}${after}`;
   });
 }
 

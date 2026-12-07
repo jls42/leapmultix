@@ -25,17 +25,17 @@ const AFTER_RULES = [
   [/^人/u, '人 : compteur (ひとり, ふたり, よにん)'],
   [/^本/u, '本 : compteur (いっぽん, さんぼん, ろっぽん)'],
   [/^羽/u, '羽 : compteur (さんわ, ろくわ)'],
-  [/^ は(?=[ ？]|$)/u, '␠は : particule recollée au nombre (はちは)'],
-  [/^のだん/u, 'のだん : lecture par défaut (ななのだん)'],
-  [/^グループ/u, 'グループ : ひと, ふた, puis lecture par défaut (さんグループ)'],
-  [/^マス/u, 'マス : ひと, ふた, puis lecture par défaut (はちマス)'],
-  [/^ (かける|たす|ひく|わる)/u, '␠かける ␠たす ␠ひく ␠わる : lecture par défaut'],
-  [/^ になる/u, '␠になる : lecture par défaut'],
-  [/^は/u, 'は collé (divisibilité) : lecture par défaut'],
-  [/^でわりきれる/u, 'でわりきれる : lecture par défaut'],
-  [/^だよ/u, 'だよ : lecture par défaut'],
-  [/^！/u, '！ : lecture par défaut'],
-  [/^$/u, 'fin de phrase : lecture par défaut'],
+  [/^ は(?=[ ？]|$)/u, '␠は : le nombre reste en chiffres'],
+  [/^のだん/u, 'のだん : le nombre reste en chiffres (7のだん)'],
+  [/^グループ/u, 'グループ : ひと, ふた, puis en chiffres (3グループ)'],
+  [/^マス/u, 'マス : ひと, ふた, puis en chiffres (8マス)'],
+  [/^ (かける|たす|ひく|わる)/u, '␠かける ␠たす ␠ひく ␠わる : en chiffres'],
+  [/^ になる/u, '␠になる : en chiffres'],
+  [/^は/u, 'は collé (divisibilité) : en chiffres'],
+  [/^でわりきれる/u, 'でわりきれる : en chiffres'],
+  [/^だよ/u, 'だよ : en chiffres'],
+  [/^！/u, '！ : en chiffres'],
+  [/^$/u, 'fin de phrase : en chiffres'],
 ];
 
 /** Ce qui précède un nombre, classé de même */
@@ -43,7 +43,7 @@ const BEFORE_RULES = [
   [/^$/u, 'début de phrase : rien'],
   [/ $/u, 'espace : rien'],
   [/[、。]$/u, '、 ou 。 : rien'],
-  [/\p{L}$/u, 'lettre collée : une espace est ajoutée devant le nombre'],
+  [/\p{L}$/u, 'lettre collée : une espace devant le nombre s’il est dit avec son compteur'],
 ];
 
 /** Décision pour un voisin, ou « SANS DÉCISION » */
@@ -79,34 +79,34 @@ function byFamily(corpus) {
 /** [famille, phrase du corpus, texte dit attendu] */
 const EXAMPLES = [
   // Égalités : nombre seul, « は » recollé au nombre qui le précède
-  ['vrai ou faux', '1 かける 1 は 0', 'いち かける いちは れい'],
-  ['vrai ou faux', '4 かける 2 は 8', 'よん かける には はち'],
-  ['vrai ou faux', '64 わる 8 は 6', 'ろくじゅうよん わる はちは ろく'],
-  ['vrai ou faux', '8 たす 6 は 15', 'はち たす ろくは じゅうご'],
-  ['vrai ou faux', '17 ひく 12 は 7', 'じゅうなな ひく じゅうには なな'],
-  ['question', '7 かける 8 は いくつ？', 'なな かける はちは いくつ？'],
-  ['question', '14 たす 13 は いくつ？', 'じゅうよん たす じゅうさんは いくつ？'],
-  ['question', '43 ひく 43 は いくつ？', 'よんじゅうさん ひく よんじゅうさんは いくつ？'],
-  ['question', '50 わる 10 は いくつ？', 'ごじゅう わる じゅうは いくつ？'],
-  ['question courte', '9 わる 9 は？', 'きゅう わる きゅうは？'],
-  ['question courte', '3 たす 6 は？', 'さん たす ろくは？'],
-  ['question courte', '9 かける 9 は？', 'きゅう かける きゅうは？'],
+  ['vrai ou faux', '1 かける 1 は 0', '1 かける 1 は 0'],
+  ['vrai ou faux', '4 かける 2 は 8', '4 かける 2 は 8'],
+  ['vrai ou faux', '64 わる 8 は 6', '64 わる 8 は 6'],
+  ['vrai ou faux', '8 たす 6 は 15', '8 たす 6 は 15'],
+  ['vrai ou faux', '17 ひく 12 は 7', '17 ひく 12 は 7'],
+  ['question', '7 かける 8 は いくつ？', '7 かける 8 は いくつ？'],
+  ['question', '14 たす 13 は いくつ？', '14 たす 13 は いくつ？'],
+  ['question', '43 ひく 43 は いくつ？', '43 ひく 43 は いくつ？'],
+  ['question', '50 わる 10 は いくつ？', '50 わる 10 は いくつ？'],
+  ['question courte', '9 わる 9 は？', '9 わる 9 は？'],
+  ['question courte', '3 たす 6 は？', '3 たす 6 は？'],
+  ['question courte', '9 かける 9 は？', '9 かける 9 は？'],
   // À trou : pas de « は », rien ne se recolle
-  ['question à trou', '4 かける いくつで 20 になる？', 'よん かける いくつで にじゅう になる？'],
-  ['question à trou', '10 ひく いくつで 9 になる？', 'じゅう ひく いくつで きゅう になる？'],
-  ['question à trou', '64 わる いくつで 8 になる？', 'ろくじゅうよん わる いくつで はち になる？'],
+  ['question à trou', '4 かける いくつで 20 になる？', '4 かける いくつで 20 になる？'],
+  ['question à trou', '10 ひく いくつで 9 になる？', '10 ひく いくつで 9 になる？'],
+  ['question à trou', '64 わる いくつで 8 になる？', '64 わる いくつで 8 になる？'],
   // Divisibilité : « は » déjà collé reste collé ; le second nombre est séparé par une espace
-  ['divisibilité', '2213は3でわりきれる', 'にせんにひゃくじゅうさんは さんでわりきれる'],
-  ['divisibilité', '1000は10でわりきれる', 'せんは じゅうでわりきれる'],
-  ['divisibilité', '345は2でわりきれる', 'さんびゃくよんじゅうごは にでわりきれる'],
-  ['divisibilité', '1632は3でわりきれる', 'せんろっぴゃくさんじゅうには さんでわりきれる'],
+  ['divisibilité', '2213は3でわりきれる', '2213は3でわりきれる'],
+  ['divisibilité', '1000は10でわりきれる', '1000は10でわりきれる'],
+  ['divisibilité', '345は2でわりきれる', '345は2でわりきれる'],
+  ['divisibilité', '1632は3でわりきれる', '1632は3でわりきれる'],
   // Découverte : égalité, nom d'une table (lecture du calcul : よん, なな, きゅう), niveau
-  ['découverte', '108 わる 12 は 9', 'ひゃくはち わる じゅうには きゅう'],
-  ['découverte', '48 ひく 47 は 1', 'よんじゅうはち ひく よんじゅうななは いち'],
-  ['découverte', '7のだん', 'ななのだん'],
-  ['découverte', '4のだん', 'よんのだん'],
-  ['découverte', '9のだん', 'きゅうのだん'],
-  ['découverte', '10のだん', 'じゅうのだん'],
+  ['découverte', '108 わる 12 は 9', '108 わる 12 は 9'],
+  ['découverte', '48 ひく 47 は 1', '48 ひく 47 は 1'],
+  ['découverte', '7のだん', '7のだん'],
+  ['découverte', '4のだん', '4のだん'],
+  ['découverte', '9のだん', '9のだん'],
+  ['découverte', '10のだん', '10のだん'],
   ['découverte', 'たし算, かんたん', 'たし算, かんたん'],
   // Énoncés : compteurs こ, 人, 回, 本, 羽 ; グループ et マス sans compteur ; « 何 » + compteur
   [
@@ -122,7 +122,7 @@ const EXAMPLES = [
   [
     'énoncé',
     '10人ずつのグループを、10グループつくったよ。子どもはぜんぶで何人？',
-    'じゅうにんずつのグループを、じゅうグループつくったよ。子どもはぜんぶで なんにん？',
+    'じゅうにんずつのグループを、10グループつくったよ。子どもはぜんぶで なんにん？',
   ],
   [
     'énoncé',
@@ -137,17 +137,17 @@ const EXAMPLES = [
   [
     'énoncé',
     '4人ずつのグループを、3グループつくったよ。子どもはぜんぶで何人？',
-    'よにんずつのグループを、さんグループつくったよ。子どもはぜんぶで なんにん？',
+    'よにんずつのグループを、3グループつくったよ。子どもはぜんぶで なんにん？',
   ],
   [
     'énoncé',
     'ロケットが、7マスずつ7回ジャンプするよ。ぜんぶで何マスすすむ？',
-    'ロケットが、ななマスずつ ななかい ジャンプするよ。ぜんぶで なんマス すすむ？',
+    'ロケットが、7マスずつ ななかい ジャンプするよ。ぜんぶで なんマス すすむ？',
   ],
   [
     'énoncé',
     'ロケットが、8マスずつ10回ジャンプするよ。ぜんぶで何マスすすむ？',
-    'ロケットが、はちマスずつ じゅっかい ジャンプするよ。ぜんぶで なんマス すすむ？',
+    'ロケットが、8マスずつ じゅっかい ジャンプするよ。ぜんぶで なんマス すすむ？',
   ],
   [
     'énoncé',
@@ -185,11 +185,11 @@ const EXAMPLES = [
     'かごにチョコレートが さんこ あるよ。そこへ いっこ 入れると、チョコレートはぜんぶで なんこ？',
   ],
   // Corrections et bonnes réponses : le nombre collé à « は » ou à « 、 »
-  ['erreur', 'ざんねん！ せいかいは8だよ。', 'ざんねん！ せいかいは はちだよ。'],
-  ['erreur', 'ざんねん！ せいかいは0だよ。', 'ざんねん！ せいかいは れいだよ。'],
+  ['erreur', 'ざんねん！ せいかいは8だよ。', 'ざんねん！ せいかいは8だよ。'],
+  ['erreur', 'ざんねん！ せいかいは0だよ。', 'ざんねん！ せいかいは0だよ。'],
   ['erreur', 'ざんねん！ せいかいは「まちがい」だよ。', 'ざんねん！ せいかいは「まちがい」だよ。'],
-  ['bonne réponse', 'そう、42！', 'そう、よんじゅうに！'],
-  ['bonne réponse', 'そう、0！', 'そう、れい！'],
+  ['bonne réponse', 'そう、42！', 'そう、42！'],
+  ['bonne réponse', 'そう、0！', 'そう、0！'],
   // Phrases sans chiffre : inchangées (« 一回 », « 一番 » en kanji ne sont pas touchés)
   ['phrase fixe', 'もう一回やってみよう！', 'もう一回やってみよう！'],
   ['phrase fixe', 'ライフがへったよ', 'ライフがへったよ'],
@@ -227,33 +227,29 @@ test('compteur : la fin du nombre change, le compteur se dit avec lui', () => {
   assert.equal(said('1人 2人 4人 14人'), 'ひとり ふたり よにん じゅうよにん');
   assert.equal(said('1本 3本 6本 8本 10本'), 'いっぽん さんぼん ろっぽん はっぽん じゅっぽん');
   assert.equal(said('1羽 3羽 6羽'), 'いちわ さんわ ろくわ');
-  // Pas de compteur : le nombre garde la lecture du calcul
-  assert.equal(said('1マス 6グループ 8のだん'), 'ひとマス ろくグループ はちのだん');
+  // Pas de compteur : le nombre reste en chiffres
+  assert.equal(said('1マス 6グループ 8のだん'), 'ひとマス 6グループ 8のだん');
   // Un et deux se comptent à la japonaise devant マス et グループ, pas au-delà ni devant のだん
-  assert.equal(said('2マス 3マス 11マス 12マス'), 'ふたマス さんマス じゅういちマス じゅうにマス');
-  assert.equal(
-    said('1グループ 2グループ 21グループ'),
-    'ひとグループ ふたグループ にじゅういちグループ'
-  );
-  assert.equal(said('1のだん 2のだん'), 'いちのだん にのだん');
+  assert.equal(said('2マス 3マス 11マス 12マス'), 'ふたマス 3マス 11マス 12マス');
+  assert.equal(said('1グループ 2グループ 21グループ'), 'ひとグループ ふたグループ 21グループ');
+  assert.equal(said('1のだん 2のだん'), '1のだん 2のだん');
 });
 
-test('« は » : recollé au nombre dans les gabarits espacés, laissé ailleurs', () => {
-  assert.equal(said('8 は 56'), 'はちは ごじゅうろく');
-  assert.equal(said('8 は？'), 'はちは？');
-  assert.equal(said('8 は'), 'はちは');
-  // « は » qui commence un autre mot, ou déjà collé : rien ne bouge autour
-  assert.equal(said('8 はこ'), 'はち はこ');
-  assert.equal(said('8は3で'), 'はちは さんで');
+test('nombre seul : il reste en chiffres, avec ce qui l’entoure', () => {
+  for (const text of ['8 は 56', '8 は？', '8 は', '8 はこ', '8は3で', '0', 'そう、0！', '7のだん'])
+    assert.equal(said(text), text);
+  // Un hiragana qui n'est pas un compteur ne change rien non plus
+  assert.equal(said('4 かける 7 は いくつ？'), '4 かける 7 は いくつ？');
 });
 
 test('espace devant un nombre collé à une lettre, pas après la ponctuation ni une espace', () => {
-  assert.equal(said('せいかいは8だよ。'), 'せいかいは はちだよ。');
+  assert.equal(said('せいかいは8こだよ。'), 'せいかいは はっこ だよ。');
+  assert.equal(said('せいかいは8だよ。'), 'せいかいは8だよ。');
   assert.equal(said('ずつ7回'), 'ずつ ななかい');
   assert.equal(said('、4こ'), '、よんこ');
   assert.equal(said('。12こ'), '。じゅうにこ');
-  assert.equal(said('そう、42！'), 'そう、よんじゅうに！');
-  assert.equal(said('ひく 12'), 'ひく じゅうに');
+  assert.equal(said('そう、42こ！'), 'そう、よんじゅうにこ！');
+  assert.equal(said('ひく 12本'), 'ひく じゅうにほん');
 });
 
 test('espace après un compteur suivi d’un mot, sauf « ずつ » et « の »', () => {
@@ -263,7 +259,7 @@ test('espace après un compteur suivi d’un mot, sauf « ずつ » et « の »
   assert.equal(said('3人の友だち'), 'さんにんの友だち');
   assert.equal(said('8こ、'), 'はっこ、');
   // Sans compteur, le nombre reste collé à ce qui suit
-  assert.equal(said('8だよ 3でわりきれる 7マス'), 'はちだよ さんでわりきれる ななマス');
+  assert.equal(said('8だよ 3でわりきれる 7マス'), '8だよ 3でわりきれる 7マス');
   assert.equal(said('一人何こもらえる？'), '一人 なんこ もらえる？');
 });
 
@@ -277,12 +273,18 @@ test('« 何 » + compteur s’écrit comme il se dit ; « 何 » seul ne change
 test('hors de portée : le nombre reste en chiffres', () => {
   assert.equal(said('10000こ'), '10000こ');
   assert.equal(said('9999こ'), 'きゅうせんきゅうひゃくきゅうじゅうきゅうこ');
-  assert.equal(said('12345 は 5'), '12345 は ご');
+  assert.equal(said('12345 は 5'), '12345 は 5');
 });
 
-test('tout le corpus : plus aucun chiffre, aucune exception', () => {
-  const left = corpus.map(({ text }) => said(text)).filter(spoken => /[0-9０-９]/u.test(spoken));
+test('tout le corpus : plus aucun nombre en chiffres devant un compteur', () => {
+  const COUNTED_IN_DIGITS = /[0-9０-９][こ回人本羽]|(?<![0-9])[12](?:マス|グループ)/u;
+  const left = corpus
+    .map(({ text }) => said(text))
+    .filter(spoken => COUNTED_IN_DIGITS.test(spoken));
   assert.deepEqual(left, []);
+  // Et les nombres seuls sont bien restés : la plupart des phrases gardent leurs chiffres
+  const kept = corpus.filter(({ text }) => /\d/u.test(text) && said(text) === text);
+  assert.ok(kept.length >= 7000, `${kept.length} phrases à nombres seuls inchangées`);
 });
 
 test('tout le corpus : idempotence', () => {
@@ -306,10 +308,11 @@ test('tout le corpus : ni texte vide, ni « undefined », « NaN », « null »'
   }
 });
 
-test('tout le corpus : hors des nombres, de leurs compteurs, de « は » et de « 何 », rien ne change', () => {
-  // Ce que said() réécrit : un nombre avec son compteur ou son « は », et « 何 » + compteur.
+test('tout le corpus : hors des nombres à compteur et de « 何 », rien ne change', () => {
+  // Ce que said() réécrit : un nombre avec son compteur, un ou deux devant マス et グループ,
+  // et « 何 » + compteur.
   // Tout le reste de la phrase doit se retrouver tel quel, dans l'ordre, dans le texte dit.
-  const REWRITTEN = /\d+(?:[こ回人本羽]| は(?=[ ？]|$))?|何(?:こ|人|羽|本|マス)/gu;
+  const REWRITTEN = /\d+[こ回人本羽]|(?<!\d)[12](?=マス|グループ)|何(?:こ|人|羽|本|マス)/gu;
   for (const { text } of corpus) {
     const spoken = said(text);
     let from = 0;
