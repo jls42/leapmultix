@@ -217,6 +217,17 @@ retraité sans nouvel appel ; un clip de plus de 30 s (hallucination du modèle)
      la page hors ligne.
    - Faire relire la traduction par un relecteur qui la retraduit **avant** de voir le
      français : il trouve ce qu'une relecture côte à côte laisse passer.
+   - **Langue qui n'écrit pas ses nombres comme le français** (arabe, hindi, coréen…) : un
+     module `scripts/voice/said/<langue>.mjs` écrit le texte dit (nombres en lettres,
+     compteurs, particules), relu par deux relecteurs avant tout son. Dans
+     `transcript-compare.mjs` : `WORDS.<langue>` (découpage, mots de calcul comparés à part),
+     `WHISPER_SPELLINGS.<langue>`, et le vocabulaire de la seconde écoute
+     (`LISTENING_VOCABULARY`) : sans lui, `voice:review` signale des centaines de clips sains.
+   - **Essai avant la langue entière** : une centaine de phrases prises dans chaque famille et
+     chaque opération (le `--limit 25` ne donne que des phrases fixes), transcrites par Whisper,
+     pour régler le texte dit et la comparaison avant de payer le reste. Quand Whisper entend mal
+     une tournure, essayer une autre écriture du même texte sur trente phrases : c'est souvent la
+     voix qui la dit mal, pas Whisper qui l'entend mal.
 4. **Mention « voix de synthèse »** : `recorded_voice_hint_<provider>` (dans chaque langue) nomme le
    service de la voix entendue, d'après le `provider` de l'index ; `recorded_voice_hint` de la
    langue sert quand l'index ne le donne pas, et doit nommer le service de sa voix par défaut.

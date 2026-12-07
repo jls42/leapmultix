@@ -156,6 +156,28 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
      Fácil ») longs seulement en proportion, à cause des silences fixes. Les refaire ne change
      rien : les laisser à l'écoute du propriétaire.
 
+   - **Seconde écoute** (arabe, hindi, coréen : `secondListenings` de
+     `transcript-compare.mjs`). `voice:review` la fait seul, sans rien demander :
+     - chaque clip signalé est réécouté deux fois par Whisper : le son entre deux silences de
+       0,6 s (un premier mot net est parfois avalé), puis de même avec le vocabulaire de la
+       langue (mots de calcul et nombres, **jamais la phrase attendue**) ;
+     - un clip qu'une de ces écoutes entend juste est confirmé et quitte `a-reecouter-<tag>.txt` ;
+       le résumé dit combien (`confirmed`), la liste réécoutée est dans
+       `seconde-ecoute-<tag>.txt` ;
+     - ces écoutes s'ajoutent au fichier de transcriptions (lignes `"listen"`) sans remplacer
+       la première, qui seule dit qu'un clip est transcrit ; un clip refait est réécouté.
+
+     Dire au propriétaire ce que « validé » veut dire dans ces langues : une écoute sur trois
+     au moins entend la phrase. Mesuré le 7/12/2026 sur les clips arabes, hindis et coréens
+     (environ 9 400 par langue) : une seconde écoute accepte un nombre décalé de 1 ou un autre
+     mot de calcul 0 ou 1 fois par langue.
+
+   - **Angle mort à chercher dans chaque langue nouvelle** : une écriture de Whisper qui se lit
+     comme un autre calcul. En coréen, « 43 빼기 13 » s'écrit aussi « 43-23 » : 203 soustractions
+     passaient avec dix de trop. Un second instrument les couvre : un modèle de phonèmes ou de
+     syllabes de la langue, lancé sur les seules phrases concernées, hors du dépôt. Sans oreille
+     humaine pour la langue, un clip qui reste douteux se refait ou reçoit un texte dit imposé ;
+     si le doute reste, la langue ne se publie pas.
    - **Liaisons et fins de mots du français : Whisper ne les voit pas.** La liaison de « moins
      un », « six » et « dix » devant plus, moins, divisé : une voix peut les rater avec 0 clip
      signalé. Les mesurer en phonèmes sur les phrases concernées, avant l'écoute du
