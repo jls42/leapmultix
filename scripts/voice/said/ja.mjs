@@ -10,6 +10,13 @@
 //   et se dit avec lui : nombre et compteur sont rendus en hiragana (ja-numbers.mjs) ;
 // - « マス » et « グループ » : un et deux se comptent à la japonaise (ひとマス, ふたグループ) ; les
 //   autres nombres restent en chiffres (« 3マス ») ; le mot reste en katakana.
+// Deux exceptions, entendues sur les clips de la voix le 7/12/2026 (écoute à l'aveugle, puis
+// modèle qui transcrit en hiragana) :
+// - « 18こ » : écrit « じゅうはっこ », le « は » du milieu était lu comme la particule
+//   (« じゅうわっこ ») ; il s'écrit « 18個 », que la voix lit d'elle-même ;
+// - « 11 » en tête de phrase, suivi d'une espace : dit à l'anglaise (« イレブン ») dans 24
+//   phrases sur 129, et la transcription de contrôle l'écrit quand même « 11 » ; il s'écrit
+//   « 十一 », toujours lu « じゅういち ».
 // Trois réécritures de plus, pour qu'une seule lecture soit possible :
 // - un nombre en hiragana collé au mot qui le précède ne se distingue plus de lui : une espace
 //   les sépare, comme dans les textes en hiragana pour les enfants ;
@@ -56,6 +63,8 @@ const HOW_MANY = new Map([
 /** Un nombre en chiffres suivi de son compteur, ou d'un mot compté à la japonaise */
 const COUNTED_NUMBER = /(\d+)([こ回人本羽]|マス|グループ)/gu;
 const HOW_MANY_COUNTED = /何(こ|人|羽|本|マス)/gu;
+/** « 11 » qui ouvre la phrase, devant une espace (« 11 ひく 4 は 5 ») */
+const LEADING_ELEVEN = /^11 /u;
 /** Lettre (kana, kanji, « ー ») : collée devant un nombre en hiragana, elle le rendrait illisible */
 const LETTER = /\p{L}/u;
 
@@ -73,9 +82,16 @@ function gapAfterCounter(source, end) {
   return LETTER.test(rest.at(0) ?? '') && !GLUED_AFTER_COUNTER.test(rest) ? ' ' : '';
 }
 
+/**
+ * « こ » après un nombre fini par 8 au-delà de 8 (18, 28…) : en hiragana, « じゅうはっこ » porte
+ * un « は » que la voix lit en particule ; le kanji du compteur lui laisse la lecture du nombre
+ */
+const KANJI_COUNTER_AFTER_EIGHT = '個';
+
 /** Le nombre et son compteur, dits ; `null` quand le nombre reste en chiffres (« 3マス ») */
 function spokenNumber(digits, suffix) {
   const n = Number(digits);
+  if (suffix === 'こ' && n > 8 && n % 10 === 8) return `${digits}${KANJI_COUNTER_AFTER_EIGHT}`;
   const counter = COUNTERS.get(suffix);
   if (counter) return numberWords(n, { counter });
   const native = NATIVE_ONE_TWO.get(n);
@@ -88,7 +104,9 @@ function spellNumbers(source) {
     const spoken = Number(digits) > MAX_NUMBER ? null : spokenNumber(digits, suffix);
     if (spoken === null) return match;
     const after = COUNTERS.has(suffix) ? gapAfterCounter(source, offset + match.length) : '';
-    return `${gapBefore(source, offset)}${spoken}${after}`;
+    // Un nombre resté en chiffres (« 18個 ») n'a pas besoin d'espace devant lui
+    const before = /^\d/u.test(spoken) ? '' : gapBefore(source, offset);
+    return `${before}${spoken}${after}`;
   });
 }
 
@@ -106,5 +124,5 @@ function spellHowMany(source) {
  * @returns {string}
  */
 export function said(text) {
-  return spellHowMany(spellNumbers(String(text)));
+  return spellHowMany(spellNumbers(String(text))).replace(LEADING_ELEVEN, '十一 ');
 }

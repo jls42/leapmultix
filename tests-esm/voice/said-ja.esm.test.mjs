@@ -242,6 +242,24 @@ test('nombre seul : il reste en chiffres, avec ce qui l’entoure', () => {
   assert.equal(said('4 かける 7 は いくつ？'), '4 かける 7 は いくつ？');
 });
 
+test('« 18こ » s’écrit « 18個 » : en hiragana, la voix lisait son « は » en particule', () => {
+  assert.equal(said('ふうせんが18こあるよ。'), 'ふうせんが18個 あるよ。');
+  assert.equal(said('18こ、28こ'), '18個、28個');
+  // 8 seul garde « はっこ », et les autres compteurs de 18 leur hiragana
+  assert.equal(said('8こ 18本'), 'はっこ じゅうはっぽん');
+  assert.equal(said(said('ふうせんが18こあるよ。')), said('ふうせんが18こあるよ。'));
+});
+
+test('« 11 » en tête de phrase s’écrit « 十一 » : en chiffres, la voix le disait parfois à l’anglaise', () => {
+  assert.equal(said('11 ひく 4 は 5'), '十一 ひく 4 は 5');
+  assert.equal(said('11 たす 13 は いくつ？'), '十一 たす 13 は いくつ？');
+  // Ailleurs qu'en tête, collé à la suite, ou un autre nombre : en chiffres
+  assert.equal(said('21 ひく 11 は 10'), '21 ひく 11 は 10');
+  assert.equal(said('11のだん'), '11のだん');
+  assert.equal(said('110 ひく 4 は 106'), '110 ひく 4 は 106');
+  assert.equal(said('十一 ひく 4 は 5'), '十一 ひく 4 は 5');
+});
+
 test('espace devant un nombre collé à une lettre, pas après la ponctuation ni une espace', () => {
   assert.equal(said('せいかいは8こだよ。'), 'せいかいは はっこ だよ。');
   assert.equal(said('せいかいは8だよ。'), 'せいかいは8だよ。');
@@ -312,7 +330,8 @@ test('tout le corpus : hors des nombres à compteur et de « 何 », rien ne cha
   // Ce que said() réécrit : un nombre avec son compteur, un ou deux devant マス et グループ,
   // et « 何 » + compteur.
   // Tout le reste de la phrase doit se retrouver tel quel, dans l'ordre, dans le texte dit.
-  const REWRITTEN = /\d+[こ回人本羽]|(?<!\d)[12](?=マス|グループ)|何(?:こ|人|羽|本|マス)/gu;
+  const REWRITTEN =
+    /^11(?= )|\d+[こ回人本羽]|(?<!\d)[12](?=マス|グループ)|何(?:こ|人|羽|本|マス)/gu;
   for (const { text } of corpus) {
     const spoken = said(text);
     let from = 0;
@@ -329,7 +348,8 @@ test('tout le corpus : hors des nombres à compteur et de « 何 », rien ne cha
     assert.ok(added >= 0, text);
     const letters = t => [...t.replaceAll(/[\p{Script=Hiragana}\s\d]/gu, '')].sort().join('');
     assert.equal(
-      letters(spoken),
+      // « 18個 » et « 十一 » : les deux seuls kanji que said() ajoute
+      letters(spoken.replaceAll(/(?<=\d)個/gu, '').replace(/^十一 /u, '')),
       letters(
         text.replaceAll(/(?<=\d)[回人本羽]|何(?=人|羽|本)|(?<=何)[人羽本]|何(?=こ|マス)/gu, '')
       ),
