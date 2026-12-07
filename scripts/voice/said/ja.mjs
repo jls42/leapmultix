@@ -60,8 +60,11 @@ const HOW_MANY = new Map([
   ['マス', 'なんマス'],
 ]);
 
-/** Un nombre en chiffres suivi de son compteur, ou d'un mot compté à la japonaise */
-const COUNTED_NUMBER = /(\d+)([こ回人本羽]|マス|グループ)/gu;
+/**
+ * Un nombre en chiffres et, s'il le suit, son compteur ou un mot compté à la japonaise. Le
+ * compteur est facultatif pour que le nombre se lise une seule fois : sans lui, rien ne change
+ */
+const NUMBER = /(\d+)([こ回人本羽]|マス|グループ)?/gu;
 const HOW_MANY_COUNTED = /何(こ|人|羽|本|マス)/gu;
 /** « 11 » qui ouvre la phrase, devant une espace (« 11 ひく 4 は 5 ») */
 const LEADING_ELEVEN = /^11 /u;
@@ -100,7 +103,9 @@ function spokenNumber(digits, suffix) {
 
 /** Écrit en hiragana chaque nombre suivi d'un compteur ; les autres restent en chiffres */
 function spellNumbers(source) {
-  return source.replaceAll(COUNTED_NUMBER, (match, digits, suffix, offset) => {
+  return source.replaceAll(NUMBER, (match, digits, suffix, offset) => {
+    // Un nombre seul reste en chiffres
+    if (suffix === undefined) return match;
     const spoken = Number(digits) > MAX_NUMBER ? null : spokenNumber(digits, suffix);
     if (spoken === null) return match;
     const after = COUNTERS.has(suffix) ? gapAfterCounter(source, offset + match.length) : '';

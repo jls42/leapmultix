@@ -15,8 +15,11 @@ const KANJI_UNITS = new Map([
   ['千', 1000],
 ]);
 
-/** Ce qu'un nombre en kanji compte : le mot qui le suit en fait un nombre, pas une lettre */
-const COUNTED_KANJI = /[一二三四五六七八九十百千]+(?=[羽個本回人こつ]|の段|のだん|グループ|マス)/gu;
+/**
+ * Une suite de kanji de nombre et, s'il la suit, ce qu'elle compte : c'est ce mot qui en fait un
+ * nombre, pas une lettre. Il est capturé, et non guetté devant : la suite se lit une seule fois
+ */
+const KANJI_RUN = /([一二三四五六七八九十百千]+)([羽個本回人こつ]|の段|のだん|グループ|マス)?/gu;
 
 /**
  * Valeur d'un nombre écrit en kanji (« 二十一 » : 21, « 十 » : 10, « 百八 » : 108)
@@ -46,7 +49,9 @@ export function kanjiValue(text) {
 export function foldJapanese(text) {
   return String(text)
     .normalize('NFKC')
-    .replaceAll(COUNTED_KANJI, kanji => String(kanjiValue(kanji)));
+    .replaceAll(KANJI_RUN, (run, kanji, counted) =>
+      counted === undefined ? run : `${kanjiValue(kanji)}${counted}`
+    );
 }
 
 /**

@@ -115,9 +115,9 @@ export function runWhisper({ python, lang, paths, transcripts, again }, spawn = 
   args.push('--lang', lang, '--out', transcripts);
   // Seconde écoute : seulement les clips de la liste, sous un nom qui la distingue de la première
   if (again) {
-    args.push('--keys', again.keys, '--listen', again.name);
-    args.push('--lead-silence', String(again.leadSilence));
-    if (again.prompt) args.push('--prompt', again.prompt);
+    const silence = ['--lead-silence', String(again.leadSilence)];
+    const prompt = again.prompt ? ['--prompt', again.prompt] : [];
+    args.push('--keys', again.keys, '--listen', again.name, ...silence, ...prompt);
   }
   // Environnement réduit : Whisper n'a pas à voir les clés que charge node --env-file
   const result = spawn(python, args, { stdio: 'inherit', env: childEnv() });
@@ -147,6 +147,7 @@ async function listenAgain(args, paths, state, check) {
   await inSequence(secondListenings(args.lang), async listening => {
     const keys = (current.report.transcripts?.flagged ?? []).map(flag => flag.key);
     if (keys.length === 0) return;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
     fs.writeFileSync(args.againFile, `${keys.join('\n')}\n`);
     console.log(`Seconde écoute (${listening.name}) : ${keys.length} clips signalés`);
     runWhisper({ ...args, paths, again: { ...listening, keys: args.againFile } });

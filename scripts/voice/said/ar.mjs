@@ -54,13 +54,13 @@ const FEMININE_NOUNS = [
   'سلال',
 ];
 /** Mots qui suivent un nombre sans être un nom compté : le nombre garde la forme de comptage */
-const PLAIN_FOLLOWERS = ['ضرب', 'زائد', 'ناقص', 'قسمة', 'يساوي', 'يقبل'];
+const PLAIN_FOLLOWERS = new Set(['ضرب', 'زائد', 'ناقص', 'قسمة', 'يساوي', 'يقبل']);
 /**
  * Mots après lesquels le nombre est au cas oblique : le mot d'une opération (ضرب اثنين),
  * une préposition (على عشرين), un verbe ou son complément quand le nombre est l'objet
  * (آكل…, يقطع…, تعطي صديقك…, يقفز صاروخ… قفزات, أضيف إليها…).
  */
-const OBLIQUE_AFTER = [
+const OBLIQUE_AFTER = new Set([
   'ضرب',
   'زائد',
   'ناقص',
@@ -75,9 +75,9 @@ const OBLIQUE_AFTER = [
   'أوزع',
   'نضع',
   'توزع',
-];
+]);
 /** Mots après lesquels le nombre reste au nominatif : sujet, attribut, nombre cité seul */
-const NOMINATIVE_AFTER = [
+const NOMINATIVE_AFTER = new Set([
   'عندي',
   'عندك',
   'هناك',
@@ -90,7 +90,7 @@ const NOMINATIVE_AFTER = [
   'أيضًا',
   'هي',
   'نعم',
-];
+]);
 const EQUALS = 'يساوي';
 const HOW_MUCH = 'كم';
 
@@ -142,7 +142,7 @@ function caseAfter(before) {
   // « كم يساوي 7 ضرب 8؟ » : en tête de phrase, le nombre est le SUJET de « يساوي ». Dans la
   // question à trou « 7 ضرب كم يساوي 56؟ », « كم » précède aussi « يساوي », mais 56 est l'objet
   if (last === EQUALS) return isOpeningQuestion(words) ? 'nominative' : 'oblique';
-  return OBLIQUE_AFTER.includes(last) ? 'oblique' : 'nominative';
+  return OBLIQUE_AFTER.has(last) ? 'oblique' : 'nominative';
 }
 
 /**
@@ -184,7 +184,7 @@ export function numberNeighbours(text) {
 /** Décision prise pour un mot qui suit un nombre, ou null s'il est inconnu */
 export function followerDecision(word) {
   if (word === '') return 'fin ou ponctuation : forme de comptage';
-  if (PLAIN_FOLLOWERS.includes(word)) return 'pas un nom compté : forme de comptage';
+  if (PLAIN_FOLLOWERS.has(word)) return 'pas un nom compté : forme de comptage';
   const gender = GENDER_OF.get(word);
   if (gender === 'masculine') return 'nom compté masculin';
   return gender === 'feminine' ? 'nom compté féminin' : null;
@@ -194,8 +194,8 @@ export function followerDecision(word) {
 export function precederDecision(word) {
   if (word === '') return 'début de phrase : nominatif';
   if (word === EQUALS) return 'oblique, sauf « كم يساوي » en tête de phrase : nominatif';
-  if (OBLIQUE_AFTER.includes(word)) return 'oblique';
-  return NOMINATIVE_AFTER.includes(word) ? 'nominatif' : null;
+  if (OBLIQUE_AFTER.has(word)) return 'oblique';
+  return NOMINATIVE_AFTER.has(word) ? 'nominatif' : null;
 }
 
 /**

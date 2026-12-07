@@ -14,6 +14,21 @@ import path from 'node:path';
 
 const VOICE_DIR = path.resolve('scripts/voice');
 
+/**
+ * Lance un programme Python d'essai, qui reçoit le dossier des scripts de voix puis ses arguments
+ * @param {string} program
+ * @param {...string} args
+ * @returns {{stdout: string, stderr: string}}
+ */
+function runPython(program, ...args) {
+  // -B : aucun __pycache__ laissé dans scripts/voice
+  const result = spawnSync('python3', ['-I', '-B', '-c', program, VOICE_DIR, ...args], {
+    encoding: 'utf8',
+  });
+  if (result.status !== 0) throw new Error(result.stderr);
+  return result;
+}
+
 /** load_model(name, 'cpu') avec des modules factices ; rend les options reçues par WhisperModel */
 function loadModelOptions(name) {
   const program = `
@@ -32,11 +47,7 @@ import whisper_transcribe
 whisper_transcribe.load_model(sys.argv[2], "cpu")
 print(json.dumps(received))
 `;
-  // -B : aucun __pycache__ laissé dans scripts/voice
-  const result = spawnSync('python3', ['-I', '-B', '-c', program, VOICE_DIR, name], {
-    encoding: 'utf8',
-  });
-  if (result.status !== 0) throw new Error(result.stderr);
+  const result = runPython(program, name);
   return { options: JSON.parse(result.stdout), stderr: result.stderr };
 }
 
@@ -58,8 +69,7 @@ describe('Modèle de Whisper', () => {
  * Seconde écoute : le script écoute les seuls clips d'une liste, sous un nom, entre deux
  * silences et avec un vocabulaire. Rejoué ici avec un faux modèle, qui rend ce qu'il a reçu.
  */
-function secondListening() {
-  const program = `
+const SECOND_LISTENING = `
 import json, sys, types, tempfile, os
 from pathlib import Path
 class FakeArray(list):
@@ -105,13 +115,9 @@ print(json.dumps({
     "written": [json.loads(line) for line in out.read_text().splitlines()][2:],
 }))
 `;
-  const result = spawnSync('python3', ['-I', '-B', '-c', program, VOICE_DIR], { encoding: 'utf8' });
-  if (result.status !== 0) throw new Error(result.stderr);
-  return JSON.parse(result.stdout);
-}
 
 describe('Seconde écoute', () => {
-  const run = secondListening();
+  const run = JSON.parse(runPython(SECOND_LISTENING).stdout);
 
   test('une seconde écoute ne compte pas pour la première, et inversement', () => {
     // Première écoute : « a » est fait, « b » ne l'est que par la seconde écoute

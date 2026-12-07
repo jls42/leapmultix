@@ -30,27 +30,28 @@ export const NATIVE_COUNTERS = Object.freeze(['마리', '자루', '모둠', '개
 export const SINO_COUNTERS = Object.freeze(['단']);
 
 const NATIVE = new Set(NATIVE_COUNTERS);
+/** Compteurs reconnus, dans l'ordre où ils s'essaient */
+const COUNTERS = [...NATIVE_COUNTERS, ...SINO_COUNTERS];
 const MAX = 9999;
 
-/** Un nombre en chiffres et, s'il y est collé, son compteur (capturé pour choisir la série) */
-const NUMBER = new RegExp(
-  String.raw`(\d+)(${[...NATIVE_COUNTERS, ...SINO_COUNTERS].join('|')})?`,
-  'g'
-);
+/** Un nombre en chiffres ; le compteur qui y est collé se lit dans la phrase (spelled) */
+const NUMBER = /\d+/g;
 
 /**
- * Un nombre et son compteur éventuel, en lettres
- * @param {string} match - Le texte trouvé, rendu tel quel si le nombre est hors de portée
- * @param {string} digits
- * @param {string|undefined} counter
+ * Un nombre en lettres, dans la série que choisit le compteur collé derrière lui. Le compteur
+ * reste à sa place dans la phrase : seule une espace l'en sépare désormais.
+ * @param {string} digits - Rendus tels quels si le nombre est hors de portée
+ * @param {number} offset - Place du nombre dans la phrase
+ * @param {string} source - La phrase
  * @returns {string}
  */
-function spelled(match, digits, counter) {
+function spelled(digits, offset, source) {
   const n = Number(digits);
-  if (n > MAX) return match;
+  if (n > MAX) return digits;
+  const counter = COUNTERS.find(candidate => source.startsWith(candidate, offset + digits.length));
   if (!counter) return numberWords(n);
   const words = NATIVE.has(counter) ? numberWords(n, { counter: true }) : numberWords(n);
-  return `${words} ${counter}`;
+  return `${words} `;
 }
 
 /**

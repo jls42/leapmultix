@@ -4,100 +4,20 @@
 /* eslint-env jest, node */
 // Nombres japonais en toutes lettres (scripts/voice/said/ja-numbers.mjs).
 // Les attendus sont écrits à la main, d'après la langue, jamais produits par la fonction.
+// Ils vivent dans tests-esm/voice/fixtures/numbers-ja.json.
 import { test } from '@jest/globals';
 import assert from 'node:assert/strict';
 import { numberWords } from '../../scripts/voice/said/ja-numbers.mjs';
+import { assertNumberWords, assertRejectsBadNumbers } from '../helpers/said-checks.mjs';
+import { expectedTables } from '../helpers/voice-expected.mjs';
 
-const PLAIN = [
-  [0, 'れい'],
-  [1, 'いち'],
-  [2, 'に'],
-  [3, 'さん'],
-  [4, 'よん'],
-  [5, 'ご'],
-  [6, 'ろく'],
-  [7, 'なな'],
-  [8, 'はち'],
-  [9, 'きゅう'],
-  [10, 'じゅう'],
-  [11, 'じゅういち'],
-  [12, 'じゅうに'],
-  [13, 'じゅうさん'],
-  [14, 'じゅうよん'],
-  [15, 'じゅうご'],
-  [16, 'じゅうろく'],
-  [17, 'じゅうなな'],
-  [18, 'じゅうはち'],
-  [19, 'じゅうきゅう'],
-  [20, 'にじゅう'],
-  [21, 'にじゅういち'],
-  [24, 'にじゅうよん'],
-  [27, 'にじゅうなな'],
-  [30, 'さんじゅう'],
-  [36, 'さんじゅうろく'],
-  [40, 'よんじゅう'],
-  [44, 'よんじゅうよん'],
-  [49, 'よんじゅうきゅう'],
-  [50, 'ごじゅう'],
-  [56, 'ごじゅうろく'],
-  [60, 'ろくじゅう'],
-  [63, 'ろくじゅうさん'],
-  [70, 'ななじゅう'],
-  [72, 'ななじゅうに'],
-  [77, 'ななじゅうなな'],
-  [80, 'はちじゅう'],
-  [81, 'はちじゅういち'],
-  [88, 'はちじゅうはち'],
-  [90, 'きゅうじゅう'],
-  [94, 'きゅうじゅうよん'],
-  [97, 'きゅうじゅうなな'],
-  [99, 'きゅうじゅうきゅう'],
-  [100, 'ひゃく'],
-  [101, 'ひゃくいち'],
-  [104, 'ひゃくよん'],
-  [108, 'ひゃくはち'],
-  [110, 'ひゃくじゅう'],
-  [111, 'ひゃくじゅういち'],
-  [120, 'ひゃくにじゅう'],
-  [144, 'ひゃくよんじゅうよん'],
-  [199, 'ひゃくきゅうじゅうきゅう'],
-  [200, 'にひゃく'],
-  [300, 'さんびゃく'],
-  [345, 'さんびゃくよんじゅうご'],
-  [400, 'よんひゃく'],
-  [500, 'ごひゃく'],
-  [600, 'ろっぴゃく'],
-  [666, 'ろっぴゃくろくじゅうろく'],
-  [700, 'ななひゃく'],
-  [729, 'ななひゃくにじゅうきゅう'],
-  [800, 'はっぴゃく'],
-  [808, 'はっぴゃくはち'],
-  [900, 'きゅうひゃく'],
-  [999, 'きゅうひゃくきゅうじゅうきゅう'],
-  [1000, 'せん'],
-  [1001, 'せんいち'],
-  [1010, 'せんじゅう'],
-  [1100, 'せんひゃく'],
-  [1632, 'せんろっぴゃくさんじゅうに'],
-  [2000, 'にせん'],
-  [2213, 'にせんにひゃくじゅうさん'],
-  [3000, 'さんぜん'],
-  [3333, 'さんぜんさんびゃくさんじゅうさん'],
-  [4000, 'よんせん'],
-  [4444, 'よんせんよんひゃくよんじゅうよん'],
-  [5000, 'ごせん'],
-  [6000, 'ろくせん'],
-  [7000, 'ななせん'],
-  [7777, 'ななせんななひゃくななじゅうなな'],
-  [8000, 'はっせん'],
-  [8888, 'はっせんはっぴゃくはちじゅうはち'],
-  [9000, 'きゅうせん'],
-  [9999, 'きゅうせんきゅうひゃくきゅうじゅうきゅう'],
-];
+const TABLES = expectedTables('numbers-ja');
+
+const PLAIN = TABLES.take('plain');
 
 test('nombres dits dans un calcul, de 0 à 9 999', () => {
   assert.ok(PLAIN.length >= 60);
-  for (const [n, words] of PLAIN) assert.equal(numberWords(n), words, `${n}`);
+  assertNumberWords(numberWords, PLAIN);
 });
 
 test('zéro : « れい » par défaut, « ゼロ » sur demande', () => {
@@ -111,82 +31,7 @@ test('zéro : « れい » par défaut, « ゼロ » sur demande', () => {
   assert.equal(numberWords(10, { zero: 'zero' }), 'じゅう');
 });
 
-const COUNTED = [
-  // 個 : りんごが 1こ、6こ、8こ、10こ…
-  ['ko', 1, 'いっこ'],
-  ['ko', 2, 'にこ'],
-  ['ko', 3, 'さんこ'],
-  ['ko', 4, 'よんこ'],
-  ['ko', 5, 'ごこ'],
-  ['ko', 6, 'ろっこ'],
-  ['ko', 7, 'ななこ'],
-  ['ko', 8, 'はっこ'],
-  ['ko', 9, 'きゅうこ'],
-  ['ko', 10, 'じゅっこ'],
-  ['ko', 11, 'じゅういっこ'],
-  ['ko', 16, 'じゅうろっこ'],
-  ['ko', 18, 'じゅうはっこ'],
-  ['ko', 20, 'にじゅっこ'],
-  ['ko', 36, 'さんじゅうろっこ'],
-  ['ko', 50, 'ごじゅっこ'],
-  ['ko', 81, 'はちじゅういっこ'],
-  ['ko', 100, 'ひゃっこ'],
-  ['ko', 108, 'ひゃくはっこ'],
-  ['ko', 144, 'ひゃくよんじゅうよんこ'],
-  ['ko', 600, 'ろっぴゃっこ'],
-  ['ko', 1000, 'せんこ'],
-  // 回 : ロケットが 1回、6回、10回 ジャンプする
-  ['kai', 1, 'いっかい'],
-  ['kai', 2, 'にかい'],
-  ['kai', 4, 'よんかい'],
-  ['kai', 6, 'ろっかい'],
-  ['kai', 7, 'ななかい'],
-  ['kai', 8, 'はっかい'],
-  ['kai', 9, 'きゅうかい'],
-  ['kai', 10, 'じゅっかい'],
-  ['kai', 12, 'じゅうにかい'],
-  // 人 : 1人、2人、4人、14人…
-  ['nin', 1, 'ひとり'],
-  ['nin', 2, 'ふたり'],
-  ['nin', 3, 'さんにん'],
-  ['nin', 4, 'よにん'],
-  ['nin', 5, 'ごにん'],
-  ['nin', 7, 'ななにん'],
-  ['nin', 9, 'きゅうにん'],
-  ['nin', 10, 'じゅうにん'],
-  ['nin', 11, 'じゅういちにん'],
-  ['nin', 12, 'じゅうににん'],
-  ['nin', 14, 'じゅうよにん'],
-  ['nin', 24, 'にじゅうよにん'],
-  ['nin', 40, 'よんじゅうにん'],
-  ['nin', 100, 'ひゃくにん'],
-  // 本 : えんぴつが 1本、3本、6本、8本、10本…
-  ['hon', 1, 'いっぽん'],
-  ['hon', 2, 'にほん'],
-  ['hon', 3, 'さんぼん'],
-  ['hon', 4, 'よんほん'],
-  ['hon', 5, 'ごほん'],
-  ['hon', 6, 'ろっぽん'],
-  ['hon', 7, 'ななほん'],
-  ['hon', 8, 'はっぽん'],
-  ['hon', 9, 'きゅうほん'],
-  ['hon', 10, 'じゅっぽん'],
-  ['hon', 11, 'じゅういっぽん'],
-  ['hon', 13, 'じゅうさんぼん'],
-  ['hon', 20, 'にじゅっぽん'],
-  ['hon', 23, 'にじゅうさんぼん'],
-  ['hon', 30, 'さんじゅっぽん'],
-  ['hon', 100, 'ひゃっぽん'],
-  ['hon', 1000, 'せんぼん'],
-  ['hon', 3000, 'さんぜんぼん'],
-  // 羽 : 鳥が 1羽、3羽、10羽…
-  ['wa', 1, 'いちわ'],
-  ['wa', 3, 'さんわ'],
-  ['wa', 4, 'よんわ'],
-  ['wa', 6, 'ろくわ'],
-  ['wa', 10, 'じゅうわ'],
-  ['wa', 19, 'じゅうきゅうわ'],
-];
+const COUNTED = TABLES.take('counted');
 
 test('nombre suivi de son compteur', () => {
   for (const [counter, n, words] of COUNTED) {
@@ -195,9 +40,10 @@ test('nombre suivi de son compteur', () => {
 });
 
 test('hors plage, non entier ou compteur inconnu : refus', () => {
-  assert.throws(() => numberWords(-1), RangeError);
-  assert.throws(() => numberWords(10000), RangeError);
-  assert.throws(() => numberWords(1.5), RangeError);
-  assert.throws(() => numberWords('7'), RangeError);
+  assertRejectsBadNumbers(numberWords);
   assert.throws(() => numberWords(3, { counter: 'mai' }), RangeError);
+});
+
+test('chaque tableau du fichier d’attendus sert à un test', () => {
+  assert.deepEqual(TABLES.unused(), []);
 });
