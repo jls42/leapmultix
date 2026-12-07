@@ -417,6 +417,9 @@ const HINDI_SAME_SOUND = [
   // Whisper écrit « 49 » quand il entend « उनतालीस » (39) : mesuré en phonèmes sur les 85 clips
   // de Sulafat concernés, tous disent « un-tā-līs »
   [39, 49],
+  // De même « 69 » pour « उनसठ » (59) : les deux clips concernés disent « un-saṭh » en phonèmes,
+  // refaits compris
+  [59, 69],
 ];
 
 // Chaque nombre de 0 à 99 a son mot : la table vient du module qui les écrit pour la voix, rangée
