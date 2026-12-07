@@ -27,10 +27,15 @@ describe('La langue du téléphone', () => {
     [['es-419', 'en-US'], 'es'],
     [['tr-TR', 'es-ES', 'fr-FR'], 'es'],
     [['tr-TR', 'vi-VN'], 'en'],
+    // Coréen et japonais, ouverts en v121 : la première langue de l'appareil que le jeu offre
+    [['ko-KR', 'es-ES'], 'ko'],
+    [['ja-JP'], 'ja'],
+    [['tr-TR', 'ja-JP', 'ko-KR'], 'ja'],
     // Une langue encore fermée ne compte pas : la langue offerte qui suit, sinon l'anglais
-    [['ko-KR', 'es-ES'], 'es'],
-    [['ko-KR'], 'en'],
-    [['de-DE', 'ja-JP', 'ar-SA'], 'en'],
+    [['de-DE', 'es-ES'], 'es'],
+    [['zh-CN'], 'en'],
+    [['de-DE', 'zh-CN', 'ar-SA'], 'en'],
+    [['de-DE', 'ar-SA', 'ko-KR'], 'ko'],
     [[], 'en'],
     [undefined, 'en'],
   ])('%j donne « %s »', (languages, expected) => {
