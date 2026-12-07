@@ -5,6 +5,7 @@
 // pas « un » de « une » : les formes féminines s'écoutent (voir docs/voix-enregistree.md).
 
 import { numberWords as hindiNumberWords } from './said/hi-numbers.mjs';
+import { foldJapanese, splitJapanese } from './said/ja-read.mjs';
 import { soundKey as koreanSoundKey, splitKorean } from './said/ko-read.mjs';
 
 const WORDS = {
@@ -224,6 +225,7 @@ function foldHindi(text) {
 const FOLDS = new Map([
   ['ar', foldArabic],
   ['hi', foldHindi],
+  ['ja', foldJapanese],
 ]);
 
 /**
@@ -458,6 +460,18 @@ WORDS.ko = {
   soundKey: koreanSoundKey,
 };
 
+// Japonais : pas d'espaces, trois écritures mêlées. La phrase se compare caractère par caractère
+// (said/ja-read.mjs), les nombres en chiffres d'un seul tenant ; les mots de calcul sont ceux
+// de la phrase du jeu, en hiragana, auxquels les écritures de Whisper sont ramenées
+WORDS.ja = {
+  units: {},
+  hundreds: [],
+  thousands: [],
+  joiners: [],
+  split: splitJapanese,
+  operators: ['かける', 'たす', 'ひく', 'わる'],
+};
+
 /** Mots d'une phrase : minuscules, sans ponctuation (tirets compris), écriture de la langue */
 function tokens(text, lang) {
   const fold = FOLDS.get(lang);
@@ -655,7 +669,16 @@ const STRICT = { minSimilarity: 0.85, maxExtraWords: 1 };
  * « 모험 모델 » pour « 모험 모드 » et « 받셈 » pour « 덧셈 ».
  */
 const STRICT_SYLLABLES = { minSimilarity: 0.85, maxExtraWords: 2 };
-export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT, ko: STRICT_SYLLABLES };
+// Japonais : comparé caractère par caractère lui aussi (said/ja-read.mjs). Sur les 1 738 premiers
+// clips de Sulafat, le 7/12/2026, une fois les écritures de Whisper ramenées à celles du jeu,
+// 1 730 ressemblent à 1 ; les huit autres ont un nombre ou un mot de calcul mal entendu.
+export const STRICT_LANGS = {
+  en: STRICT,
+  es: STRICT,
+  pt: STRICT,
+  ko: STRICT_SYLLABLES,
+  ja: STRICT_SYLLABLES,
+};
 
 /**
  * Écritures de Whisper sans défaut de voix, ramenées aux mots de la phrase avant la
@@ -785,6 +808,82 @@ WHISPER_SPELLINGS.ko = [
 ];
 
 /**
+ * Japonais : mots que le jeu écrit en hiragana pour les enfants, et que Whisper écrit en kanji
+ * (ou autrement en katakana) : son écriture → celle des phrases du jeu. Relevé sur les clips
+ * de Sulafat du 7/12/2026 ; une phrase nouvelle du jeu peut demander ses mots ici.
+ */
+const JAPANESE_SPELLINGS = [
+  ['個', 'こ'],
+  ['枝', 'えだ'],
+  ['止ま', 'とま'],
+  ['飛ん', 'とん'],
+  ['全部', 'ぜんぶ'],
+  ['鉛筆', 'えんぴつ'],
+  ['友達', '友だち'],
+  ['残り', 'のこり'],
+  ['風船', 'ふうせん'],
+  ['割れ', 'われ'],
+  ['作っ', 'つくっ'],
+  ['子供', '子ども'],
+  ['カゴ', 'かご'],
+  ['リンゴ', 'りんご'],
+  ['箱', 'はこ'],
+  ['進む', 'すすむ'],
+  ['残念', 'ざんねん'],
+  ['正解', 'せいかい'],
+  ['お見事', 'おみごと'],
+  ['素晴らしい', 'すばらしい'],
+  ['凄い', 'すごい'],
+  ['発見', 'はっけん'],
+  ['冒険', 'ぼうけん'],
+  ['宇宙', 'うちゅう'],
+  ['出発', 'しゅっぱつ'],
+  ['不思議', 'ふしぎ'],
+  ['世界', 'せかい'],
+  ['探検', 'たんけん'],
+  ['選ん', 'えらん'],
+  ['一緒', 'いっしょ'],
+  ['足し算', 'たし算'],
+  ['引き算', 'ひき算'],
+  ['割り算', 'わり算'],
+  ['難しい', 'むずかしい'],
+  ['簡単', 'かんたん'],
+  ['普通', 'ふつう'],
+  ['キャンディー', 'キャンディ'],
+  ['調子', 'ちょうし'],
+  ['打たない', 'うたない'],
+  ['間違い', 'まちがい'],
+  ['始め', 'はじめ'],
+  ['魔法', 'まほう'],
+  ['過ご', 'すご'],
+  ['減っ', 'へっ'],
+  ['出来', 'でき'],
+  ['良く', 'よく'],
+];
+
+// Japonais, relevé sur les clips de Sulafat du 7/12/2026 : Whisper écrit les signes à la place
+// des mots de calcul (« 7×4は29 », « 20-16は3 »), ou leur kanji (« 足す », « 割る », « 12割2 »),
+// « ゼロ » pour 0, et le kanji des mots que le jeu écrit en hiragana. « 線は » : « せん » (1000)
+// en tête de phrase, écrit comme le mot « ligne »
+WHISPER_SPELLINGS.ja = [
+  [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
+  [/ゼロ|零/g, '0'],
+  [/(\d)\s*[x×*]\s*/gi, '$1かける'],
+  [/(\d)\s*\+\s*/g, '$1たす'],
+  [/(\d)\s*[-−–]\s*(?=\d|いくつ)/g, '$1ひく'],
+  [/(\d)\s*[÷/]\s*/g, '$1わる'],
+  [/掛ける/g, 'かける'],
+  [/足す/g, 'たす'],
+  [/引く/g, 'ひく'],
+  [/割る/g, 'わる'],
+  [/(?<=\d)割(?=\d|いくつ)/g, 'わる'],
+  [/割り切れる/g, 'わりきれる'],
+  [/の段/g, 'のだん'],
+  [/^線は(?=\d+でわりきれる)/, '1000は'],
+  ...JAPANESE_SPELLINGS.map(([heard, written]) => [new RegExp(heard, 'g'), written]),
+];
+
+/**
  * Vocabulaire donné à Whisper pour une seconde écoute : les mots de calcul et les nombres de la
  * langue, jamais une phrase du jeu. Il fixe l'écriture (« 빼기 » plutôt que « 백이 »), pas ce
  * qui est dit.
@@ -793,6 +892,7 @@ const LISTENING_VOCABULARY = {
   ar: 'حساب. ضرب، زائد، ناقص، قسمة، يساوي، كم يساوي. صفر، واحد، اثنان، ثلاثة، أربعة، خمسة، ستة، سبعة، ثمانية، تسعة، عشرة، أحد عشر، اثنا عشر، عشرون، ثلاثون، أربعون، خمسون، ستون، سبعون، ثمانون، تسعون، مئة، ألف.',
   hi: 'गणित। गुणा, जमा, घटा, भाग, बराबर, कितना होता है। शून्य, एक, दो, तीन, चार, पाँच, छह, सात, आठ, नौ, दस, ग्यारह, बारह, तेरह, चौदह, पंद्रह, सोलह, सत्रह, अठारह, उन्नीस, बीस, तेईस, तीस, चालीस, पचास, साठ, सत्तर, अस्सी, नब्बे, सौ, हज़ार।',
   ko: '수학. 곱하기, 더하기, 빼기, 나누기, 답은, 얼마일까요, 같을까요, 나누어떨어져요. 영, 일, 이, 삼, 사, 오, 육, 칠, 팔, 구, 십, 십일, 십이, 이십, 삼십, 사십, 오십, 육십, 칠십, 팔십, 구십, 백, 천.',
+  ja: '算数。かける、たす、ひく、わる、いくつ、になる、わりきれる、のだん。0、1、2、3、4、5、6、7、8、9、10、11、12、20、30、40、50、100、1000。',
 };
 
 /** Silence mis autour du clip à la seconde écoute : Whisper avale parfois un premier mot net */

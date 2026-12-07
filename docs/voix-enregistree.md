@@ -478,7 +478,7 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
 
      Avec `--compare ecartes.txt`, elle construit la page avant/après.
 
-     **Seconde écoute** (arabe, hindi, coréen : `secondListenings` de
+     **Seconde écoute** (arabe, hindi, coréen, japonais : `secondListenings` de
      `scripts/voice/transcript-compare.mjs`) : entre les étapes 1 et 2, les clips que Whisper
      signale sont réécoutés deux fois, le son entre deux silences de 0,6 s (Whisper avale
      parfois le premier mot d'un clip qui démarre net), puis de même avec le vocabulaire de la
