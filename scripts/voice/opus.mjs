@@ -276,7 +276,7 @@ export async function main(argv, { log = console.log } = {}) {
   const options = parseOptions(argv, OPTIONS, { concurrency: 8 });
   if (!options.out) throw new Error('--out <dépôt des voix> est requis');
   if (!options.check) await checkAudioTools({ opus: true });
-  const langs = options.lang ? [options.lang] : ['fr', 'en', 'es', 'pt'];
+  const langs = options.lang ? [options.lang] : ['fr', 'en', 'es', 'pt', 'ar', 'hi', 'ko', 'ja'];
   await langs.reduce(
     (previous, lang) => previous.then(() => runLanguage(lang, options, log)),
     Promise.resolve()

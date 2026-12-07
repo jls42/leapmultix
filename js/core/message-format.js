@@ -140,15 +140,43 @@ function choosePluralCase(cases, count, lang) {
   return cases.get(`=${count}`) ?? cases.get(pluralCategory(count, lang)) ?? cases.get('other');
 }
 
+/** Derniers chiffres dont la lecture coréenne finit par une voyelle : 2 (이), 4 (사), 5 (오), 9 (구) */
+const KOREAN_VOWEL_ENDINGS = new Set(['2', '4', '5', '9']);
+/** Particule à deux formes écrite après un nombre en chiffres : « 32(와/과) » */
+const KOREAN_PARTICLE = /(\d)\(([가-힣]+)\/([가-힣]+)\)/g;
+
+/**
+ * Coréen : la particule qui suit un nombre dépend du son qui le termine. Le gabarit écrit ses
+ * deux formes, « {result}(와/과) » (après une voyelle, puis après une consonne) ; celle du
+ * dernier chiffre est gardée : « 32와 », « 30과 ». Un 0 final se lit 영, 십, 백 ou 천, qui
+ * finissent tous par une consonne.
+ * @param {string} text
+ * @returns {string}
+ */
+function koreanParticles(text) {
+  return text.replaceAll(
+    KOREAN_PARTICLE,
+    (_match, digit, afterVowel, afterConsonant) =>
+      `${digit}${KOREAN_VOWEL_ENDINGS.has(digit) ? afterVowel : afterConsonant}`
+  );
+}
+
 /**
  * Remplit un message traduit : {nom} et {n, plural, …}, dans la langue donnée.
- * Un paramètre absent laisse son bloc tel quel.
+ * Un paramètre absent laisse son bloc tel quel. En coréen, une particule à deux formes écrite
+ * après un nombre (« {result}(와/과) ») est ramenée à celle que le nombre demande.
  * @param {string} template
  * @param {Object} [params={}]
  * @param {string} [lang='fr']
  * @returns {string}
  */
 export function formatMessage(template, params = {}, lang = 'fr') {
+  const filled = fillMessage(template, params, lang);
+  return String(lang).toLowerCase().startsWith('ko') ? koreanParticles(filled) : filled;
+}
+
+/** Le message, ses blocs {nom} et {n, plural, …} remplis */
+function fillMessage(template, params, lang) {
   const text = String(template ?? '');
   const values = params && typeof params === 'object' ? params : {};
   let out = '';

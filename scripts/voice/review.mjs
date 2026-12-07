@@ -1,6 +1,9 @@
 #!/usr/bin/env node
 // Contrôle d'une langue en une commande, après une génération ou des refaits. Trois étapes :
 // - Whisper transcrit les clips nouveaux ou changés (les autres sont déjà dans le fichier) ;
+// - dans les langues qui le demandent (secondListenings, transcript-compare.mjs), les clips
+//   signalés sont réécoutés, entre deux silences puis avec le vocabulaire de la langue : un
+//   clip que l'une de ces écoutes entend juste est confirmé ;
 // - le contrôle de voice:check juge le rangement et les transcriptions ;
 // - la page d'écoute (voice:listen) montre ce qu'il faut écouter.
 // Aucun appel payant, rien de publié.
@@ -36,7 +39,9 @@ import {
   transcriptsFile,
   writeFlagged,
 } from './check.mjs';
+import { inSequence } from '../lib/in-sequence.cjs';
 import { childEnv } from './child-env.mjs';
+import { secondListenings } from './transcript-compare.mjs';
 import { readManifest, storePaths } from './clip-store.mjs';
 import { DEFAULT_OUT, loadVoiceVersion } from './generate.mjs';
 import { DEFAULT_SAMPLE, buildComparePage, buildListenPage, writePage } from './listen-page.mjs';
@@ -85,16 +90,19 @@ export function parseArgs(argv, cwd = process.cwd()) {
   args.python ??= path.join(cwd, '.venv-whisper', 'bin', 'python');
   args.transcripts ??= transcriptsFile(args.lang, args.version, cwd);
   args.flagged = path.join(cwd, `a-reecouter-${tag}.txt`);
+  args.againFile = path.join(cwd, `seconde-ecoute-${tag}.txt`);
   return args;
 }
 
 /**
  * Lance Whisper sur les clips de la version. Sa sortie reste affichée : plus de 10 minutes
  * pour 7 000 clips, même sur GPU.
- * @param {{python: string, lang: string, paths: Object, transcripts: string}} options
+ * @param {{python: string, lang: string, paths: Object, transcripts: string, again?: {keys:
+ *   string, name: string, leadSilence: number, prompt?: string}}} options - again : une seconde
+ *   écoute des clips d'une liste
  * @param {typeof spawnSync} [spawn]
  */
-export function runWhisper({ python, lang, paths, transcripts }, spawn = spawnSync) {
+export function runWhisper({ python, lang, paths, transcripts, again }, spawn = spawnSync) {
   if (!fs.existsSync(python)) {
     throw new Error(
       `Interpréteur de Whisper introuvable : ${python}\n` +
@@ -105,6 +113,12 @@ export function runWhisper({ python, lang, paths, transcripts }, spawn = spawnSy
   }
   const args = [WHISPER_SCRIPT, '--manifest', paths.manifestFile, '--clips', paths.clipDir];
   args.push('--lang', lang, '--out', transcripts);
+  // Seconde écoute : seulement les clips de la liste, sous un nom qui la distingue de la première
+  if (again) {
+    const silence = ['--lead-silence', String(again.leadSilence)];
+    const prompt = again.prompt ? ['--prompt', again.prompt] : [];
+    args.push('--keys', again.keys, '--listen', again.name, ...silence, ...prompt);
+  }
   // Environnement réduit : Whisper n'a pas à voir les clés que charge node --env-file
   const result = spawn(python, args, { stdio: 'inherit', env: childEnv() });
   if (result.error) throw new Error(`Whisper n'a pas pu démarrer : ${result.error.message}`);
@@ -119,6 +133,29 @@ async function writeReviewPage(args, context) {
   return { file: await writePage(context.pageDir, page), summary: page.summary };
 }
 
+/**
+ * Secondes écoutes de la langue (secondListenings), sur les seuls clips que Whisper signale
+ * encore : chacune ajoute ses transcriptions, puis le contrôle est refait. Rien pour une langue
+ * sans seconde écoute, ni quand plus rien n'est signalé.
+ * @param {Object} args - Options de la commande (againFile : empreintes à réécouter)
+ * @param {Object} paths - Rangement de la voix
+ * @param {{transcripts: Object[]|undefined, report: Object}} state - Dernier contrôle
+ * @param {() => Promise<{transcripts: Object[]|undefined, report: Object}>} check
+ */
+async function listenAgain(args, paths, state, check) {
+  let current = state;
+  await inSequence(secondListenings(args.lang), async listening => {
+    const keys = (current.report.transcripts?.flagged ?? []).map(flag => flag.key);
+    if (keys.length === 0) return;
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
+    fs.writeFileSync(args.againFile, `${keys.join('\n')}\n`);
+    console.log(`Seconde écoute (${listening.name}) : ${keys.length} clips signalés`);
+    runWhisper({ ...args, paths, again: { ...listening, keys: args.againFile } });
+    current = await check();
+  });
+  return current;
+}
+
 async function main(argv) {
   const args = parseArgs(argv);
   const voice = loadVoiceVersion(args.lang, args.version);
@@ -127,17 +164,18 @@ async function main(argv) {
     throw new Error(`Manifeste introuvable : ${paths.manifestFile} (dépôt des voix : --out)`);
   }
   if (!args.skipWhisper) runWhisper({ ...args, paths });
-  const transcripts = fs.existsSync(args.transcripts)
-    ? readTranscripts(args.transcripts)
-    : undefined;
   const phrases = buildCorpus(args.lang);
-  const report = await checkClips({
-    lang: args.lang,
-    phrases,
-    voice,
-    outDir: args.out,
-    transcripts,
-  });
+  const check = async () => {
+    const transcripts = fs.existsSync(args.transcripts)
+      ? readTranscripts(args.transcripts)
+      : undefined;
+    const checked = { lang: args.lang, phrases, voice, outDir: args.out, transcripts };
+    return { transcripts, report: await checkClips(checked) };
+  };
+  let { transcripts, report } = await check();
+  if (!args.skipWhisper) {
+    ({ transcripts, report } = await listenAgain(args, paths, { transcripts, report }, check));
+  }
   printSummary(report);
   writeFlagged(args.flagged, report);
   const context = {

@@ -1,6 +1,6 @@
 /* eslint-env jest, node */
 /**
- * Les vrais modes jouent, dans les trois langues et pour les quatre opérations : tout
+ * Les vrais modes jouent, dans chaque langue ouverte et pour les quatre opérations : tout
  * ce qu'ils passent à speak(), ou chargent d'avance (preloadSpeech), doit figurer dans
  * le corpus de la voix enregistrée (scripts/voice/corpus.mjs). Une phrase absente du
  * corpus n'aurait pas de clip : elle retomberait sur la voix de l'appareil sans que
@@ -9,6 +9,7 @@
 import { describe, test, expect, beforeAll, beforeEach, afterEach, jest } from '@jest/globals';
 import fs from 'node:fs';
 import { createSlidesMock, createUserStateMock } from '../helpers/mode-test-helpers.mjs';
+import { OPEN_LANGS } from '../helpers/languages.mjs';
 
 const speak = jest.fn();
 const preloadSpeech = jest.fn();
@@ -47,7 +48,7 @@ const { chronoTables, chronoFact, otherFactDirection } = await import(
 );
 const { normalizeSpokenText } = await import('../../js/core/spoken-text.js');
 
-const LANGS = ['fr', 'en', 'es', 'pt'];
+const LANGS = OPEN_LANGS;
 const OPERATORS = ['×', '+', '−', '÷'];
 const QUESTIONS_PER_MODE = 40;
 

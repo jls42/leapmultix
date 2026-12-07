@@ -20,69 +20,28 @@ import {
 import { checkClips, durationOutliers, isConsistent } from '../../scripts/voice/check.mjs';
 import { loadVoice } from '../../scripts/voice/generate.mjs';
 import { newManifest, sha256, storePaths, writeManifest } from '../../scripts/voice/clip-store.mjs';
+import { expectedTables } from '../helpers/voice-expected.mjs';
+
+// Attendus écrits à la main, dans tests-esm/voice/fixtures/transcripts.json
+const TABLES = expectedTables('transcripts');
+/** [langue, phrase dont les nombres sont en lettres, la même en chiffres] */
+const NUMBERS_IN_DIGITS = TABLES.take('numbersInDigits');
+/** [langue, phrase, transcription de Whisper, à réécouter ou non] */
+const HEARD = TABLES.take('thousandsAndSpellings');
 
 describe('Nombres en lettres ramenés en chiffres', () => {
-  test.each([
-    ['fr', 'Combien font sept fois huit ?', 'combien font 7 fois 8'],
-    ['fr', 'une fois sept égale sept', '1 fois 7 égale 7'],
-    ['fr', 'vingt et une pommes', '21 pommes'],
-    ['fr', 'soixante et onze', '71'],
-    ['fr', 'soixante-dix-sept', '77'],
-    ['fr', 'quatre-vingts', '80'],
-    ['fr', 'quatre-vingt-dix-neuf', '99'],
-    ['fr', 'cent vingt et un', '121'],
-    ['fr', 'deux cent un', '201'],
-    ['fr', 'Raté ! La bonne réponse est 56.', 'raté la bonne réponse est 56'],
-    ['en', 'What is seven times eight?', 'what is 7 times 8'],
-    ['en', 'one hundred and twenty-one', '121'],
-    ['es', '¿Cuánto es siete por ocho?', 'cuánto es 7 por 8'],
-    ['es', 'treinta y una canicas', '31 canicas'],
-    ['es', 'ciento veintiuno', '121'],
-    // Milliers : « cent » ne multiplie que la partie sous mille
-    ['fr', 'mille', '1000'],
-    ['fr', 'mille un', '1001'],
-    ['fr', 'deux mille deux cent treize', '2213'],
-    ['fr', 'trois mille quatre cent cinq', '3405'],
-    ['fr', 'sept mille quarante et un', '7041'],
-    ['fr', 'mille deux cent cinquante', '1250'],
-    ['en', 'one thousand', '1000'],
-    ['en', 'two thousand two hundred and thirteen', '2213'],
-    ['es', 'mil', '1000'],
-    ['es', 'mil uno', '1001'],
-    ['es', 'dos mil ciento veintiuno', '2121'],
-    ['pt', 'Quanto é sete vezes oito?', 'quanto é 7 vezes 8'],
-    ['pt', 'vinte e duas bolinhas', '22 bolinhas'],
-    ['pt', 'cento e oito dividido por doze', '108 dividido por 12'],
-    ['pt', 'mil e cinco', '1005'],
-    ['pt', 'dois mil duzentos e treze', '2213'],
-    ['pt', 'sete mil e quarenta e um', '7041'],
-  ])('%s : %s', (lang, text, expected) => {
+  test.each(NUMBERS_IN_DIGITS)('%s : %s', (lang, text, expected) => {
     expect(normalizeForComparison(text, lang).join(' ')).toBe(expected);
   });
 });
 
 describe('Séparateur des milliers écrit par Whisper', () => {
-  test.each([
-    ['en', '2213 is divisible by 3', '2,213 is divisible by 3.', false],
-    ['en', '2213 is divisible by 3', '2,231 is divisible by 3.', true],
-    ['es', '2709 es divisible entre 9', '2.709 es divisible entre 9.', false],
-    ['es', '2709 es divisible entre 9', '2.790 es divisible entre 9.', true],
-    ['pt', '2709 é divisível por 9', '2.709 é divisível por 9.', false],
-    ['pt', '2709 é divisível por 9', '2.790 é divisível por 9.', true],
-    // Écritures de Whisper sans défaut de voix : « Quanto a » devant un nombre, « taboada »
-    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 17?', false],
-    ['pt', 'Quanto é 4 mais 17?', 'Quanto a 4 mais 70?', true],
-    ['pt', 'Tabuada do 9', 'Taboada do 9', false],
-    ['fr', '2213 est divisible par 3', '2 213 est divisible par 3.', false],
-    ['fr', '2213 est divisible par 3', '2\u202f213 est divisible par 3.', false],
-    // Un séparateur ne vaut que devant trois chiffres : deux nombres restent deux nombres
-    ['en', '1011 is divisible by 3', '10 11 is divisible by 3.', true],
-    ['fr', '345 est divisible par 9', '3,45 et divisible par 9.', true],
-    ['fr', '5372 est divisible par 2', '10 372 est divisible par 2.', true],
-    ['en', '345 is divisible by 2', '3, 4, 5 is divisible by 2.', true],
-  ])('%s : « %s » entendu « %s » : à réécouter %s', (lang, expected, heard, flagged) => {
-    expect(compareTranscript(expected, heard, lang).flagged).toBe(flagged);
-  });
+  test.each(HEARD)(
+    '%s : « %s » entendu « %s » : à réécouter %s',
+    (lang, expected, heard, flagged) => {
+      expect(compareTranscript(expected, heard, lang).flagged).toBe(flagged);
+    }
+  );
 });
 
 describe('Transcription comparée à la phrase', () => {
@@ -337,6 +296,48 @@ describe('Contrôle du rangement des clips', () => {
     ]);
   });
 
+  test('seconde écoute : un clip signalé est confirmé quand une écoute de son contenu actuel entend la phrase', async () => {
+    const entries = await Promise.all(phrases.map(p => addClip(p)));
+    await saveManifest(entries);
+    const [first, second] = entries;
+    const wrong = 'Combien font une fois six ?';
+    const report = await check({
+      transcripts: [
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz 2' },
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz', listen: 'silence' },
+        { key: second[0], sha256: second[1].sha256, heard: wrong },
+        // Réécouté et toujours faux : il reste signalé, avec ce que la seconde écoute a entendu
+        { key: second[0], sha256: second[1].sha256, heard: wrong, listen: 'silence' },
+        // La seconde écoute d'un autre contenu (clip refait depuis) ne confirme rien
+        { key: second[0], sha256: 'ancien-contenu', heard: second[1].text, listen: 'vocabulaire' },
+      ],
+    });
+    expect(report.transcripts.checked).toBe(2);
+    expect(report.transcripts.stale).toBe(0);
+    expect(report.transcripts.confirmed).toBe(1);
+    expect(report.transcripts.flagged.map(f => [f.key, f.heard, f.heardAgain])).toEqual([
+      [second[0], wrong, [wrong]],
+    ]);
+  });
+
+  test('seconde écoute : elle ne remplace pas la première, même écrite après elle', async () => {
+    const entries = await Promise.all(phrases.map(p => addClip(p)));
+    await saveManifest(entries);
+    const [first, second] = entries;
+    const report = await check({
+      transcripts: [
+        // Juste à la première écoute, faux à la seconde (jamais lancée en pratique) : juste
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz' },
+        { key: first[0], sha256: first[1].sha256, heard: 'Mode Quiz 2', listen: 'silence' },
+        // Une seconde écoute seule ne vaut pas transcription du clip
+        { key: second[0], sha256: second[1].sha256, heard: second[1].text, listen: 'silence' },
+      ],
+    });
+    expect(report.transcripts.checked).toBe(1);
+    expect(report.transcripts.flagged).toEqual([]);
+    expect(report.transcripts.confirmed).toBe(0);
+  });
+
   test('durées anormales et transcriptions douteuses : signalées, sans rendre incohérent', async () => {
     await saveManifest([
       await addClip(phrases[0], { duration: 6 }),
@@ -354,4 +355,8 @@ describe('Contrôle du rangement des clips', () => {
     expect(report.transcripts.flagged.map(f => f.key)).toEqual([phrases[1].key]);
     expect(isConsistent(report)).toBe(true);
   });
+});
+
+test('chaque tableau du fichier d’attendus sert à un test', () => {
+  expect(TABLES.unused()).toEqual([]);
 });

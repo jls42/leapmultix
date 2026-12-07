@@ -140,5 +140,103 @@
       "6 mais 6?": "Seis mais seis?",
       "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
     }
+  },
+  "hi": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "hi-IN-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "hi-IN",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
+  },
+  "ar": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "ar-XA-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "ar-XA",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "20 ناقص 11 يساوي 8": "عشرون ناقِص أحدَ عشر يساوي ثمانية",
+      "6 ناقص 6؟": "ستة ناقِص ستة؟",
+      "8 قسمة 2؟": "ثمانية قِسمة اِثنَين؟",
+      "63 قسمة 7؟": "ثلاثة وستون قِسمة سَبعة؟",
+      "2709 يقبل القسمة على 9": "أَلفان وسبعمئة وتسعة، يقبل القسمة على تسعة",
+      "2213 يقبل القسمة على 5": "أَلفانِ ومِئَتانِ وثلاثةَ عشر يقبل القسمة على خمسة",
+      "2213 يقبل القسمة على 6": "أَلفانِ ومِئَتانِ وثلاثةَ عشر يقبل القسمة على ستة",
+      "70 قسمة 7؟": "سبعون قِسمة سبعة؟",
+      "كم يساوي 44 ناقص 7؟": "كم يساوي أربعة وأربعون ناقِص سبعة؟",
+      "6 ناقص 3؟": "ستة ناقِص ثَلاثة؟",
+      "4 زائد 3 يساوي 5": "أربعة زائِد ثلاثة يساوي خمسة",
+      "7 زائد 8 يساوي 14": "سبعة زائِدْ، ثمانية يساوي أربعة عشر",
+      "10 قسمة 2؟": "عشرة قِسمة اِثنَين؟",
+      "10 زائد 8 يساوي 17": "عشرة زائِد ثمانية يساوي سبعة عشر",
+      "45 ناقص 3؟": "خمسة وأربعون ناقِص ثلاثة؟",
+      "8 ناقص 6 يساوي 3": "ثمانية ناقِص ستة يساوي ثلاثة",
+      "35 ناقص 25؟": "خمسة وثلاثون ناقِص خمسة وعشرين؟",
+      "46 ناقص 5؟": "ستة وأربعون ناقِص خمسة؟",
+      "45 ناقص 32؟": "خمسة وأربعون ناقِص اثنين وثلاثين؟",
+      "4 زائد 3 يساوي 6": "أربعة زائِدْ، ثلاثة يساوي ستة"
+    }
+  },
+  "ja": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "ja-JP-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "ja-JP",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "ざんねん！ せいかいは3だよ。": "ざんねん！ せいかいは さんだよ。",
+      "30 ひく 26 は いくつ？": "30 ひく 二十六 は いくつ？"
+    }
+  },
+  "ko": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "ko-KR-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "ko-KR",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    }
   }
 }

@@ -16,6 +16,22 @@
     "pt": {
       "phrases": 9485,
       "sha256": "aff0a686427285359acc1315defff401fda1c2edade719785db2540ba9235576"
+    },
+    "ar": {
+      "phrases": 9485,
+      "sha256": "e04537e496ce02ac30abe3ab3f397f3fab19b51afea1498d08d81df4ffc90f6d"
+    },
+    "hi": {
+      "phrases": 9485,
+      "sha256": "d8a2698ec49720968c1d3a4b8df019fb4e159bdfa53f92f87cb140eaa1970dfa"
+    },
+    "ko": {
+      "phrases": 9485,
+      "sha256": "a4fcc81d6ed0f93c44c3858b4785a4ddc2ef4fe12aff6cb712bdd68b71ff1ce7"
+    },
+    "ja": {
+      "phrases": 9485,
+      "sha256": "7b561559c85a2dfcd2588dce7f15342f820deff88d242442f950596e913bb5fb"
     }
   }
 }

@@ -53,6 +53,7 @@ coverage/
 # Fichiers de travail des contrôles (transcriptions, clips à réécouter ou à refaire)
 /transcripts-*.jsonl
 /a-reecouter*.txt
+/seconde-ecoute*.txt
 /ecartes*.txt
 
 # Deployment config (may contain secrets)

@@ -82,9 +82,12 @@ function transcriptsByKey(transcripts) {
   return byKey;
 }
 
-/** Ce que Whisper a entendu du contenu actuel (une ligne sans sha256 vaut pour lui) */
+/**
+ * Ce que Whisper a entendu du contenu actuel à la première écoute (une ligne sans sha256 vaut
+ * pour lui ; une seconde écoute, « listen », ne fait que confirmer)
+ */
 function heardNow(lines, sha) {
-  return lines.findLast(line => !line.sha256 || line.sha256 === sha)?.heard;
+  return lines.findLast(line => !line.listen && (!line.sha256 || line.sha256 === sha))?.heard;
 }
 
 /** count éléments régulièrement espacés d'une liste (toute la liste si elle est plus courte) */
@@ -150,6 +153,13 @@ export function saidSample(manifest, lang, size, { voice, only, skip = new Set()
   return [...first, ...second, ...evenlySpaced(groups.get('Échantillon'), rest)];
 }
 
+/** Ce que Whisper reproche à un clip : ses nombres, son mot de calcul, sinon le reste de la phrase */
+function whisperReason(flag) {
+  if (!flag.numbersMatch) return 'Nombres entendus différents';
+  if (flag.operatorsMatch === false) return 'Mot de calcul entendu différent';
+  return 'Phrase éloignée';
+}
+
 /**
  * Clips de la page d'écoute : signalés (Whisper, puis durée), à écouter, puis échantillon
  * pour la forme. only (empreintes d'un lot) limite les deux ; la durée se juge au débit de
@@ -174,13 +184,7 @@ export function listenItems({
   };
   const whisper = transcriptReport(transcripts, manifest, lang)
     .flagged.filter(flag => inBatch(flag.key))
-    .map(flag =>
-      card(
-        flag.key,
-        flag.numbersMatch ? 'Phrase éloignée' : 'Nombres entendus différents',
-        `similarité ${decimal(flag.similarity, 2)}`
-      )
-    );
+    .map(flag => card(flag.key, whisperReason(flag), `similarité ${decimal(flag.similarity, 2)}`));
   const seen = new Set(whisper.map(item => item.key));
   const durations = durationOutliers(Object.entries(manifest.clips))
     .filter(outlier => !seen.has(outlier.key) && inBatch(outlier.key))
@@ -204,9 +208,10 @@ function compareItem(key, entry, { lines, paths, lang }) {
   const kept = fs.existsSync(replacedFile(paths, key));
   const keptSha = kept ? sha256(fs.readFileSync(replacedFile(paths, key))) : null;
   // Ancien clip gardé : sa transcription exacte ; sinon, la dernière d'un autre contenu
+  const first = lines.filter(line => !line.listen);
   const before = kept
-    ? lines.findLast(line => line.sha256 === keptSha)
-    : lines.findLast(line => line.sha256 && line.sha256 !== entry.sha256);
+    ? first.findLast(line => line.sha256 === keptSha)
+    : first.findLast(line => line.sha256 && line.sha256 !== entry.sha256);
   const heardAfter = heardNow(lines, entry.sha256);
   return {
     key,

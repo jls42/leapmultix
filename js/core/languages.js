@@ -38,10 +38,10 @@ export const LANGUAGES = Object.freeze(
     { code: 'sv', name: 'Svenska', dir: 'ltr', speech: 'sv-SE' },
     { code: 'pl', name: 'Polski', dir: 'ltr', speech: 'pl-PL' },
     { code: 'ro', name: 'Română', dir: 'ltr', speech: 'ro-RO' },
-    { code: 'hi', name: 'हिन्दी', dir: 'ltr', speech: 'hi-IN' },
-    { code: 'ar', name: 'العربية', dir: 'rtl', speech: 'ar-SA' },
-    { code: 'ja', name: '日本語', dir: 'ltr', speech: 'ja-JP' },
-    { code: 'ko', name: '한국어', dir: 'ltr', speech: 'ko-KR' },
+    { code: 'hi', name: 'हिन्दी', dir: 'ltr', speech: 'hi-IN', recorded: true },
+    { code: 'ar', name: 'العربية', dir: 'rtl', speech: 'ar-SA', recorded: true },
+    { code: 'ja', name: '日本語', dir: 'ltr', speech: 'ja-JP', recorded: true, open: true },
+    { code: 'ko', name: '한국어', dir: 'ltr', speech: 'ko-KR', recorded: true, open: true },
     { code: 'zh', name: '中文', dir: 'ltr', speech: 'zh-CN' },
   ].map(Object.freeze)
 );

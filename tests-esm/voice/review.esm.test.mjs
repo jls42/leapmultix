@@ -16,6 +16,7 @@ import path from 'node:path';
 import { voiceKey } from '../../js/core/spoken-text.js';
 import { loadVoice, loadVoiceVersion } from '../../scripts/voice/generate.mjs';
 import { newManifest, sha256, storePaths, writeManifest } from '../../scripts/voice/clip-store.mjs';
+import { saidText } from '../../scripts/voice/said-text.mjs';
 
 const SCRIPT = path.resolve('scripts/voice/review.mjs');
 const VOICE = loadVoice('en');
@@ -229,5 +230,120 @@ describe('voice:review', () => {
     expect(result.status).toBe(0);
     expect(result.stdout).toContain(`Comparaison en ${VOICE.version} : 1 clip refait`);
     expect(fs.existsSync(pageFile(`en-${VOICE.version}-refaits.html`))).toBe(true);
+  });
+});
+
+describe('voice:review : seconde écoute des clips signalés', () => {
+  const KO = loadVoice('ko');
+  const HEARD_AT_ONCE = '퀴즈 모드';
+  const HEARD_AGAIN = '18 빼기 3?';
+  const NEVER_HEARD = '7 곱하기 8, 얼마일까요?';
+
+  /**
+   * Faux Whisper : à la première écoute, seule la première phrase est entendue juste ; la
+   * deuxième ne l'est qu'avec le vocabulaire de la langue, la troisième jamais. Garde les
+   * arguments de chaque appel.
+   */
+  const FAKE = `#!/usr/bin/env node
+const fs = require('node:fs');
+const path = require('node:path');
+const args = process.argv.slice(2);
+fs.appendFileSync(path.join(__dirname, 'calls.jsonl'), JSON.stringify(args) + '\\n');
+const value = flag => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
+const { clips } = JSON.parse(fs.readFileSync(value('--manifest'), 'utf8'));
+const only = value('--keys') ? fs.readFileSync(value('--keys'), 'utf8').trim().split('\\n') : null;
+const listen = value('--listen');
+const hears = text =>
+  text === ${JSON.stringify(HEARD_AT_ONCE)} ||
+  (text === ${JSON.stringify(HEARD_AGAIN)} && Boolean(value('--prompt')));
+const lines = Object.entries(clips)
+  .filter(([key]) => !only || only.includes(key))
+  .map(([key, entry]) =>
+    JSON.stringify({ key, sha256: entry.sha256, heard: hears(entry.text) ? entry.text : '18 백 3', ...(listen ? { listen } : {}) })
+  );
+fs.appendFileSync(value('--out'), lines.join('\\n') + '\\n');
+`;
+  let koPaths;
+
+  /** Un clip coréen rangé avec son texte dit (nombres en hangeul), comme generate.mjs le range */
+  async function addKoreanClip(text) {
+    const [key, entry] = await addClip(text, koPaths.clipDir);
+    return [key, { ...entry, said: saidText(text, 'ko') }];
+  }
+
+  beforeEach(async () => {
+    koPaths = storePaths(outDir, 'ko', KO.version);
+    await fsp.mkdir(koPaths.clipDir, { recursive: true });
+    const manifest = newManifest('ko', KO);
+    const clips = await Promise.all(
+      [HEARD_AT_ONCE, HEARD_AGAIN, NEVER_HEARD].map(text => addKoreanClip(text))
+    );
+    manifest.clips = Object.fromEntries(clips);
+    await writeManifest(koPaths, manifest);
+    fs.writeFileSync(fake, FAKE, { mode: 0o755 });
+  });
+
+  const runKo = args =>
+    spawnSync(process.execPath, [SCRIPT, '--lang', 'ko', '--out', outDir, ...args], {
+      cwd: work,
+      encoding: 'utf8',
+    });
+  const calls = () =>
+    fs
+      .readFileSync(path.join(work, 'calls.jsonl'), 'utf8')
+      .trim()
+      .split('\n')
+      .map(line => JSON.parse(line));
+  const option = (args, flag) => (args.includes(flag) ? args[args.indexOf(flag) + 1] : undefined);
+
+  test('silence, puis vocabulaire : un clip entendu juste à l’une des écoutes est confirmé', () => {
+    const result = runKo(['--python', fake, '--allow-missing']);
+    expect(result.stderr).toBe('');
+    expect(result.status).toBe(0);
+    expect(result.stdout).toContain('Seconde écoute (silence) : 2 clips signalés');
+    expect(result.stdout).toContain('Seconde écoute (vocabulaire) : 2 clips signalés');
+    expect(result.stdout).toContain(
+      'Whisper : 3 transcrits, 1 à réécouter, 1 confirmés à la seconde écoute'
+    );
+    // Seul le clip jamais entendu juste reste à réécouter
+    expect(fs.readFileSync(path.join(work, 'a-reecouter-ko.txt'), 'utf8').trim()).toBe(
+      voiceKey(NEVER_HEARD)
+    );
+    // Trois appels : tous les clips, puis les seuls signalés, entre deux silences, puis de même
+    // avec le vocabulaire de la langue ; jamais la phrase attendue
+    const [first, silence, vocabulary] = calls();
+    expect(first).not.toContain('--keys');
+    expect(first).not.toContain('--listen');
+    expect([option(silence, '--listen'), option(silence, '--lead-silence')]).toEqual([
+      'silence',
+      '0.6',
+    ]);
+    expect(silence).not.toContain('--prompt');
+    expect(option(vocabulary, '--listen')).toBe('vocabulaire');
+    expect(option(vocabulary, '--prompt')).toContain('빼기');
+    expect(option(vocabulary, '--prompt')).not.toContain('18');
+    expect(option(silence, '--keys')).toBe(path.join(work, 'seconde-ecoute-ko.txt'));
+  });
+
+  test('rien de signalé à la première écoute : aucune seconde écoute', async () => {
+    const manifest = newManifest('ko', KO);
+    manifest.clips = Object.fromEntries([await addKoreanClip(HEARD_AT_ONCE)]);
+    await writeManifest(koPaths, manifest);
+    await Promise.all(
+      [HEARD_AGAIN, NEVER_HEARD].map(text =>
+        fsp.rm(path.join(koPaths.clipDir, `${voiceKey(text)}.mp3`))
+      )
+    );
+    const result = runKo(['--python', fake, '--allow-missing']);
+    expect(result.status).toBe(0);
+    expect(result.stdout).not.toContain('Seconde écoute');
+    expect(calls()).toHaveLength(1);
+  });
+
+  test('une langue sans seconde écoute : un seul appel, même avec un clip signalé', () => {
+    fs.writeFileSync(fake, FAKE_WHISPER, { mode: 0o755 });
+    const result = run(['--python', fake, '--allow-missing']);
+    expect(result.stdout).toContain('Whisper : 2 transcrits, 1 à réécouter');
+    expect(result.stdout).not.toContain('Seconde écoute');
   });
 });
