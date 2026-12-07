@@ -642,7 +642,14 @@ export const MIN_SIMILARITY = 0.5;
  * règle de base : sans transcriptions pour le régler, ses homophones le noieraient d'alertes.
  */
 const STRICT = { minSimilarity: 0.85, maxExtraWords: 1 };
-export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT };
+/**
+ * Coréen : la phrase se compare syllabe par syllabe (said/ko-read.mjs), donc le même seuil, et
+ * deux syllabes en trop au plus. Réglé sur les 8 000 premiers clips de Sulafat, le 7/12/2026 :
+ * 7 718 des 7 788 clips aux bons nombres ressemblent à 1 ; sous 0,85 il n'en reste que 9, dont
+ * « 모험 모델 » pour « 모험 모드 » et « 받셈 » pour « 덧셈 ».
+ */
+const STRICT_SYLLABLES = { minSimilarity: 0.85, maxExtraWords: 2 };
+export const STRICT_LANGS = { en: STRICT, es: STRICT, pt: STRICT, ko: STRICT_SYLLABLES };
 
 /**
  * Écritures de Whisper sans défaut de voix, ramenées aux mots de la phrase avant la

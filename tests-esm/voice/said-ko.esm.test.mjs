@@ -310,6 +310,10 @@ const HEARD = [
   ['1 곱하기 7?', '일곱 하기 칠', true],
   ['맞아요, 2!', '맞아요.', true],
   ['맞아요, 0!', '맞아요, 형.', true],
+  // Une syllabe fausse dans une annonce courte, un mot de trop : contrôle strict
+  ['모험 모드', '모험 모델', true],
+  ['덧셈, 쉬움', '받셈 쉬움', true],
+  ['7 곱하기 8, 얼마일까요?', '7 곱하기 8 얼마일까요 여러분', true],
   // Écritures de Whisper relevées sur les clips de Sulafat, sans défaut de voix
   ['7 곱하기 8 답은 56', '7 곱하기 8. 답은 56.', false],
   ['7 곱하기 8, 얼마일까요?', '7x8 얼마일까요?', false],
