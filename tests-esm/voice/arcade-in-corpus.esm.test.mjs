@@ -11,6 +11,7 @@ import { describe, test, expect } from '@jest/globals';
 
 const { buildCorpus, readTranslations, LANGS } = await import('../../scripts/voice/corpus.mjs');
 const { spokenShortQuestion, normalizeSpokenText } = await import('../../js/core/spoken-text.js');
+const { formatMessage } = await import('../../js/core/message-format.js');
 const { DIFFICULTY_SETTINGS } = await import('../../js/difficulty.js');
 const { getOperation, fallbackCalculation } = await import(
   '../../js/core/operations/OperationRegistry.js'
@@ -31,14 +32,15 @@ function arcadeCalculations(operator, settings) {
   return [{ a: num1, b: num2 }, ...pairs].map(({ a, b }) => `${a} ${operator} ${b} = ?`);
 }
 
-/** Traducteur du corpus : le texte de la clé, ses paramètres remplacés, ou null */
-function translatorOf(dict) {
+/**
+ * Traducteur du jeu : le texte de la clé rempli par formatMessage dans la langue (en coréen,
+ * la particule que le nombre demande : « 6 곱하기 7은? »), ou null
+ */
+function translatorOf(dict, lang) {
   const texts = new Map(Object.entries(dict));
   return (key, params = {}) => {
     const text = texts.get(key);
-    if (typeof text !== 'string') return null;
-    const values = new Map(Object.entries(params));
-    return text.replaceAll(/\{(\w+)\}/g, (_, name) => String(values.get(name) ?? ''));
+    return typeof text === 'string' ? formatMessage(text, params, lang) : null;
   };
 }
 
@@ -54,7 +56,7 @@ test('chaque niveau a ses tables, toutes parmi celles énumérées ici', () => {
 
 describe.each(LANGS)('%s : chaque question d’Arcade a sa phrase dans le corpus', lang => {
   const dict = readTranslations(lang);
-  const translate = translatorOf(dict);
+  const translate = translatorOf(dict, lang);
   const corpus = new Set(buildCorpus(lang, dict).map(entry => entry.text));
 
   test.each(

@@ -44,6 +44,8 @@ const DEFAULT_NEIGHBOURS = [
   '!',
   '와',
   '과',
+  '는',
+  '은',
 ];
 
 /**
@@ -72,10 +74,12 @@ const EXAMPLES = new Map([
   ['7 곱하기 8, 얼마일까요?', '칠 곱하기 팔, 얼마일까요?'],
   ['35 빼기 22, 얼마일까요?', '삼십오 빼기 이십이, 얼마일까요?'],
   ['96 나누기 8, 얼마일까요?', '구십육 나누기 팔, 얼마일까요?'],
-  // Règle 3, question courte
-  ['1 곱하기 10?', '일 곱하기 십?'],
-  ['6 곱하기 6?', '육 곱하기 육?'],
-  ['20 빼기 12?', '이십 빼기 십이?'],
+  // Règle 3, question courte : la particule de thème (는 après une voyelle, 은 après une
+  // consonne) vient du gabarit, résolue par le jeu
+  ['1 곱하기 10은?', '일 곱하기 십은?'],
+  ['6 곱하기 6은?', '육 곱하기 육은?'],
+  ['20 빼기 12는?', '이십 빼기 십이는?'],
+  ['36 나누기 9는?', '삼십육 나누기 구는?'],
   // Règle 3, question à trou : la particule (와 après une voyelle, 과 après une consonne) vient
   // de la phrase et ne change pas ; 30, 31 et 32 ne se confondent pas à l'oreille
   ['1 곱하기 얼마가 10과 같을까요?', '일 곱하기 얼마가 십과 같을까요?'],
@@ -289,6 +293,8 @@ test('relecture : nombres collés, deux séries, espaces de Whisper', () => {
   assert.equal(read('칠단'), '7 단');
   assert.equal(read('삼십이와 같을까요'), '32 와 같 을 까 요');
   assert.equal(read('삼십과 같을까요'), '30 과 같 을 까 요');
+  assert.equal(read('십사 더하기 십구는?'), '14 더 하 기 19 는');
+  assert.equal(read('육 곱하기 칠은?'), '6 곱 하 기 7 은');
   assert.equal(
     read('칠천사십일 나누기 삼, 나누어 떨어져요'),
     read('7041 나누기 3, 나누어떨어져요')

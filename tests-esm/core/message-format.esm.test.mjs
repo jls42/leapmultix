@@ -83,6 +83,29 @@ describe('core/message-format', () => {
       expect(formatMessage('{n, plural, one {x}}', { n: 5 }, 'fr')).toBe('{n, plural, one {x}}');
     });
 
+    it('garde en coréen la particule de thème que le nombre demande', () => {
+      const short = expression => formatMessage('{expression}(는/은)?', { expression }, 'ko');
+      // Lecture finie par une voyelle (이, 사, 오, 구) : 는 ; par une consonne : 은
+      expect(['14 더하기 19', '6 곱하기 2', '8 빼기 4', '20 나누기 5'].map(short)).toEqual([
+        '14 더하기 19는?',
+        '6 곱하기 2는?',
+        '8 빼기 4는?',
+        '20 나누기 5는?',
+      ]);
+      expect(
+        ['6 곱하기 7', '43 빼기 13', '9 더하기 1', '40 빼기 30', '5 빼기 5', '2 빼기 2'].map(short)
+      ).toEqual([
+        '6 곱하기 7은?',
+        '43 빼기 13은?',
+        '9 더하기 1은?',
+        '40 빼기 30은?',
+        '5 빼기 5는?',
+        '2 빼기 2는?',
+      ]);
+      expect(short('3 빼기 3')).toBe('3 빼기 3은?');
+      expect(short('10 빼기 10')).toBe('10 빼기 10은?');
+    });
+
     it('garde en coréen la particule que le nombre demande', () => {
       const gap = '{a} 곱하기 얼마가 {result}(와/과) 같을까요?';
       const particle = result => formatMessage(gap, { a: 8, result }, 'ko').split(' ').at(-2);
