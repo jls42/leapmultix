@@ -35,11 +35,14 @@ describe('La langue du téléphone', () => {
     [['de-DE', 'es-ES'], 'de'],
     [['it-IT'], 'it'],
     [['de-AT', 'it-CH'], 'de'],
+    // Arabe, ouvert en v125
+    [['ar-SA', 'es-ES'], 'ar'],
+    [['ar-EG'], 'ar'],
     // Une langue encore fermée ne compte pas : la langue offerte qui suit, sinon l'anglais
     [['nl-NL', 'es-ES'], 'es'],
     [['zh-CN'], 'en'],
-    [['nl-NL', 'zh-CN', 'ar-SA'], 'en'],
-    [['nl-NL', 'ar-SA', 'ko-KR'], 'ko'],
+    [['nl-NL', 'zh-CN', 'hi-IN'], 'en'],
+    [['nl-NL', 'sv-SE', 'ko-KR'], 'ko'],
     [['nl-NL', 'hi-IN', 'it-IT'], 'it'],
     [[], 'en'],
     [undefined, 'en'],
