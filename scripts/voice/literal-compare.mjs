@@ -300,12 +300,29 @@ function readingOf(text, rule, numberWords = rule.numberWords) {
  * @returns {string}
  */
 function withoutSilentTail(heard, expected) {
-  const tail = /(.)\1{2,}$/u.exec(heard);
-  if (!tail) return heard;
-  const letter = tail.at(1);
-  const wanted = /(.)\1*$/u.exec(expected)?.at(0) ?? '';
-  const kept = wanted.startsWith(letter) ? Math.min([...wanted].length, [...tail.at(0)].length) : 0;
-  return heard.slice(0, tail.index) + letter.repeat(kept);
+  const letters = [...heard];
+  const run = finalRun(letters);
+  if (run < SILENT_TAIL) return heard;
+  const letter = letters.at(-1);
+  const wanted = [...expected];
+  const kept = wanted.at(-1) === letter ? Math.min(finalRun(wanted), run) : 0;
+  return letters.slice(0, letters.length - run).join('') + letter.repeat(kept);
+}
+
+/** Répétitions à partir desquelles une fin en même lettre n'est plus un son du clip */
+const SILENT_TAIL = 3;
+
+/**
+ * Longueur de la suite finale d'une même lettre (« neeee » : 4 ; rien : 0). Comptée lettre à
+ * lettre depuis la fin, en un seul passage.
+ * @param {string[]} letters
+ * @returns {number}
+ */
+function finalRun(letters) {
+  const last = letters.at(-1);
+  let length = 0;
+  while (length < letters.length && letters.at(-1 - length) === last) length += 1;
+  return length;
 }
 
 /** Symboles comptés : les sons des lettres, bruits connus du modèle retirés */
@@ -440,12 +457,14 @@ export function judgeClip(clip, heard, lang, options = {}) {
  *   proche ; others : les autres
  */
 export function judgeReadings(clip, writings, lang, options = {}) {
+  if (writings.length === 0) throw new RangeError('judgeReadings : au moins une lecture attendue');
   const results = writings.map(written => ({
     written,
     ...judgeClip(clip, written, lang, options),
   }));
-  const closest = results.reduce((best, result) =>
-    result.distance < best.distance ? result : best
+  const closest = results.reduce(
+    (best, result) => (result.distance < best.distance ? result : best),
+    results.at(0)
   );
   const flagged = results.every(result => result.flagged);
   const others = results.filter(result => result !== closest).map(result => result.written);

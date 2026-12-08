@@ -307,6 +307,11 @@ describe('deux lectures d’un clip', () => {
     assert.equal(both.written, confused);
   });
 
+  test('aucune lecture : refusé, un clip ne se juge pas sans écriture', () => {
+    const clip = { text: '2 たす 4 は 5', said: '2 たす 4 は 5' };
+    assert.throws(() => judgeReadings(clip, [], 'ja', gate), RangeError);
+  });
+
   test('une seule lecture se juge comme un clip lu une fois', () => {
     const [text, plain] = READ_TWICE.at(0);
     const clip = { text, said: gate.saidOf(text) };
@@ -378,7 +383,8 @@ describe('règles et table des modèles', () => {
   );
 
   test('chaque langue du juge a son modèle, chaque modèle sa règle', () => {
-    assert.deepEqual([...models.keys()].sort(), [...LITERAL_LANGS].sort());
+    const sorted = list => list.toSorted((a, b) => a.localeCompare(b));
+    assert.deepEqual(sorted([...models.keys()]), sorted(LITERAL_LANGS));
   });
 
   test('une seule langue en mesure seulement : le coréen', () => {

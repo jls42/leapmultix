@@ -66,6 +66,17 @@ export function parseOptions(argv, table, defaults = {}) {
   return args;
 }
 
+/**
+ * Un chemin reçu par une option de la commande existe-t-il ? Pour un interpréteur (--python,
+ * --cohere) ou un fichier du dépôt des voix (--out), avant de le lancer ou de le lire.
+ * @param {string} file - Chemin rendu absolu par pathOption, ou bâti sous lui
+ * @returns {boolean}
+ */
+export function optionPathExists(file) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- chemin choisi par qui lance la commande (option --python, --cohere ou --out, rendu absolu par pathOption) : on teste seulement sa présence, rien n'est lu ni écrit ici
+  return fs.existsSync(file);
+}
+
 /** Empreinte d'un clip (voiceKey : cyrb53 en base 36, 11 caractères au plus) */
 const CLIP_KEY = /^[0-9a-z]{1,11}$/;
 

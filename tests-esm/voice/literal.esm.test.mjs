@@ -16,11 +16,12 @@ import fsp from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
 import { voiceKey } from '../../js/core/spoken-text.js';
-import { readKeyList } from '../../scripts/voice/cli-options.mjs';
+import { optionPathExists, readKeyList } from '../../scripts/voice/cli-options.mjs';
 import { loadVoice } from '../../scripts/voice/generate.mjs';
 import {
   READINGS,
   currentWritings,
+  isThreshold,
   literalModel,
   parseArgs,
   wantedKeys,
@@ -117,7 +118,9 @@ const modelRuns = () =>
   fs.existsSync(beside('runs.json'))
     ? JSON.parse(fs.readFileSync(beside('runs.json'), 'utf8'))
     : [];
-const ALL_KEYS = [RIGHT, WRONG, SHIFTED, ATTACK].map(voiceKey).sort();
+const ALL_KEYS = [RIGHT, WRONG, SHIFTED, ATTACK]
+  .map(voiceKey)
+  .toSorted((a, b) => a.localeCompare(b));
 
 beforeEach(async () => {
   work = await fsp.mkdtemp(path.join(os.tmpdir(), 'voice-literal-work-'));
@@ -478,6 +481,32 @@ describe('fichiers de travail et écritures en vigueur', () => {
     // Une seule lecture demandée : « d » et « e » sont alors complets
     expect([...currentWritings(file, clips, MODEL.id, [0.5]).keys()]).toEqual(['a', 'd']);
     expect(currentWritings(path.join(work, 'absent.jsonl'), clips, MODEL.id).size).toBe(0);
+  });
+
+  test('fichier de travail absent : aucune écriture ; illisible : la commande s’arrête', () => {
+    const clips = new Map([['a', { sha256: 's-a' }]]);
+    expect(currentWritings(path.join(work, 'jamais-ecrit.jsonl'), clips, MODEL.id)).toEqual(
+      new Map()
+    );
+    // Un dossier à la place du fichier : ce n'est pas « pas encore de fichier »
+    expect(() => currentWritings(work, clips, MODEL.id)).toThrow(/EISDIR/);
+  });
+
+  test('seuil bien écrit : 0 ou 1, un point et des chiffres au plus, jamais au-delà de 1', () => {
+    for (const text of ['0', '1', '0.2', '0.05', '1.0', '1.000', '0.999']) {
+      expect([text, isThreshold(text)]).toEqual([text, true]);
+    }
+    for (const text of ['', '.5', '0.', '1.', '00', '01', '1.5', '1.01', '2', '-0.2', '0,2']) {
+      expect([text, isThreshold(text)]).toEqual([text, false]);
+    }
+    for (const text of ['0.2.1', '1e0', ' 0.2', '0.2 ', 'beaucoup']) {
+      expect([text, isThreshold(text)]).toEqual([text, false]);
+    }
+  });
+
+  test('un chemin donné en option existe, ou non', () => {
+    expect(optionPathExists(work)).toBe(true);
+    expect(optionPathExists(path.join(work, 'absent'))).toBe(false);
   });
 
   test('clips voulus : tous ceux du manifeste, triés, ou ceux de la liste sans doublon', () => {

@@ -105,7 +105,7 @@ print(json.dumps({"before": before, "inCache": in_cache, "absent": calls, "model
     // Le poste dit YES : le script l'écrase dès son chargement, et c'est NO quand il importe
     expect(run.before).toBe('NO');
     const imports = named(run.inCache, 'import');
-    expect(imports.map(call => call.name).sort()).toEqual([
+    expect(imports.map(call => call.name).toSorted((a, b) => a.localeCompare(b))).toEqual([
       'CohereAsrV2ForConditionalGeneration',
       'CohereAsrV2Processor',
     ]);
@@ -167,11 +167,19 @@ def raised(action):
 fail_above, failure = 0, "autre panne"
 calls.clear()
 other = raised(lambda: ct.hear_batch(listener, [[0.0] * 30, [0.0] * 30], "it"))
+def refused(key):
+    try:
+        ct.clip_file(work, key)
+    except SystemExit as error:
+        return str(error)
+    return None
 print(json.dumps({
     "todo": todo, "calls": plain,
     "written": [json.loads(line) for line in out.read_text().splitlines()][3:],
     "split": split, "splitSizes": split_sizes, "emptied": emptied,
     "other": other, "otherRequests": len(calls),
+    "clipFile": str(ct.clip_file(work, "abc123")), "work": str(work),
+    "badKeys": [refused("../ailleurs"), refused("-version"), refused("")],
 }))
 `;
 
@@ -182,7 +190,7 @@ describe('Seconde écoute par Cohere', () => {
   test('seuls les clips de la liste, sauf ceux que cette écoute a déjà faits dans leur état actuel', () => {
     // « b » est déjà fait par cette écoute ; « a » ne l'est que par la première ; « c » a
     // changé depuis ; « f » n'est pas dans la liste
-    expect([...run.todo].sort()).toEqual(['a', 'c', 'd', 'e']);
+    expect(run.todo.toSorted((a, b) => a.localeCompare(b))).toEqual(['a', 'c', 'd', 'e']);
   });
 
   test('les clips sont écoutés du plus court au plus long, par lots', () => {
@@ -208,6 +216,15 @@ describe('Seconde écoute par Cohere', () => {
       { key: 'e', sha256: 's-e', heard: 'entendu 20', listen: 'cohere' },
       { key: 'c', sha256: 's-c', heard: 'entendu 25', listen: 'cohere' },
       { key: 'a', sha256: 's-a', heard: 'entendu 30', listen: 'cohere' },
+    ]);
+  });
+
+  test('le fichier d’un clip reste dans le dossier des clips : une empreinte mal formée arrête', () => {
+    expect(run.clipFile).toBe(`${run.work}/abc123.mp3`);
+    expect(run.badKeys).toEqual([
+      'empreinte mal formée dans le manifeste : ../ailleurs',
+      'empreinte mal formée dans le manifeste : -version',
+      'empreinte mal formée dans le manifeste : ',
     ]);
   });
 

@@ -47,7 +47,9 @@ import argparse
 import json
 import os
 import re
-import subprocess
+# Le seul programme lancé est ffmpeg, pour décoder un clip (decode) : liste d'arguments fixe,
+# sans shell, et un chemin de clip absolu, résolu et confiné
+import subprocess  # nosec B404
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from types import SimpleNamespace
@@ -170,12 +172,19 @@ def load_reader(repo, revision, weights, device):
 
 
 def decode(path):
-    """Son d'un clip en 16 kHz mono (ffmpeg), nombres flottants"""
+    """Son d'un clip en 16 kHz mono (ffmpeg), nombres flottants. Le chemin doit être absolu :
+    il vient d'existing_file ou d'existing_dir, qui le résolvent et le confinent, et un nom
+    relatif commençant par « - » serait pris par ffmpeg pour une option."""
     import numpy
 
-    command = ["ffmpeg", "-loglevel", "error", "-i", str(path)]
+    if not os.path.isabs(path):
+        raise ValueError(f"chemin de clip relatif refusé : {path}")
+    command = ["ffmpeg", "-nostdin", "-loglevel", "error", "-i", str(path)]
     command += ["-ac", "1", "-ar", str(RATE), "-f", "f32le", "-"]
-    raw = subprocess.run(command, capture_output=True, check=True).stdout
+    # Liste d'arguments, jamais de shell ; seul le chemin varie, et il est absolu (ci-dessus),
+    # résolu et confiné par existing_file : rien de ce qu'il contient n'est interprété
+    # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
+    raw = subprocess.run(command, capture_output=True, check=True).stdout  # nosec B603
     return numpy.frombuffer(raw, dtype=numpy.float32)
 
 

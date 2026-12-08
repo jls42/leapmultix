@@ -43,7 +43,7 @@ os.environ["USE_HUB_KERNELS"] = "NO"
 # Les imports des modules voisins ne laissent aucun __pycache__ dans scripts/voice
 sys.dont_write_bytecode = True
 
-from literal_transcribe import decode, is_out_of_memory
+from literal_transcribe import CLIP_KEY, decode, is_out_of_memory
 from whisper_transcribe import (
     done_pairs,
     existing_dir,
@@ -107,12 +107,13 @@ def load_listener(device):
     offline = in_cache(MODEL_REVISION)
     where = "hors ligne" if offline else "téléchargé du Hub"
     print(f"Modèle {MODEL} (commit {MODEL_REVISION[:12]}, {where}) sur {device}", file=sys.stderr)
-    source = {"revision": MODEL_REVISION, "local_files_only": offline}
-    processor = CohereAsrV2Processor.from_pretrained(MODEL, **source)
+    processor = CohereAsrV2Processor.from_pretrained(
+        MODEL, revision=MODEL_REVISION, local_files_only=offline
+    )
     # Demi-précision sur la carte, comme à la mesure du 8/12/2026 ; pleine précision sur CPU
     dtype = torch.float16 if device == "cuda" else torch.float32
     model = CohereAsrV2ForConditionalGeneration.from_pretrained(
-        MODEL, **source, use_safetensors=True, dtype=dtype
+        MODEL, revision=MODEL_REVISION, local_files_only=offline, use_safetensors=True, dtype=dtype
     )
     return SimpleNamespace(torch=torch, processor=processor, model=model.to(device).eval(),
                            device=device)
@@ -151,13 +152,22 @@ def by_duration(keys, clips):
     return sorted(keys, key=lambda key: (clips[key].get("duration", 0), key))
 
 
+def clip_file(clips_dir, key):
+    """Fichier d'un clip dans le dossier des clips (résolu et confiné par existing_dir). Une
+    empreinte mal formée arrête le script : elle nomme un fichier, et le manifeste ne doit pas
+    pouvoir faire sortir du dossier."""
+    if not CLIP_KEY.fullmatch(key):
+        raise SystemExit(f"empreinte mal formée dans le manifeste : {key}")
+    return clips_dir / f"{key}.mp3"
+
+
 def transcribe_all(listener, args, clips, todo):
     """Ajoute au fichier de sortie une ligne par clip écouté, lot après lot"""
     with args.out.open("a", encoding="utf-8") as out:  # NOSONAR - chemin validé (output_file)
         for start in range(0, len(todo), args.batch):
             keys = todo[start:start + args.batch]
             with ThreadPoolExecutor(8) as pool:
-                sounds = list(pool.map(decode, [args.clips / f"{key}.mp3" for key in keys]))
+                sounds = list(pool.map(decode, [clip_file(args.clips, key) for key in keys]))
             for key, heard in zip(keys, hear_batch(listener, sounds, args.lang)):
                 line = {"key": key, "sha256": clips[key].get("sha256"), "heard": heard.strip(),
                         "listen": args.listen}

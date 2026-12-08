@@ -39,6 +39,7 @@ import {
   assertLangCode,
   flagOption,
   integerOption,
+  optionPathExists,
   parseOptions,
   pathOption,
   readKeyList,
@@ -63,16 +64,56 @@ const MODELS_PATH = path.join(HERE, 'literal-models.json');
  */
 export const READINGS = Object.freeze([0, 0.5]);
 
+/**
+ * Un seuil d'écart bien écrit : « 0 » ou « 1 », suivi ou non d'un point et de chiffres, sans
+ * dépasser 1 (« 0.2 », « 1.0 » ; ni « .5 », ni « 1. », ni « 00 », ni « 1.5 »)
+ * @param {string} text
+ * @returns {boolean}
+ */
+export function isThreshold(text) {
+  const [whole, decimals, ...rest] = text.split('.');
+  const wellFormed = rest.length === 0 && (decimals === undefined || /^\d+$/.test(decimals));
+  return wellFormed && (whole === '0' || whole === '1') && Number(text) <= 1;
+}
+
 /** Option suivie d'un seuil d'écart, de 0 à 1 */
 const thresholdOption = key => ({
   key,
   read: (value, option) => {
-    if (!/^(0(\.\d+)?|1(\.0+)?)$/.test(String(value ?? ''))) {
+    if (!isThreshold(String(value ?? ''))) {
       throw new Error(`${option} attend un seuil de 0 à 1 (reçu : ${value ?? 'rien'})`);
     }
     return Number(value);
   },
 });
+
+/**
+ * Fichiers de travail de la commande, dans le dossier courant : écritures du modèle, liste
+ * des clips donnés au modèle, empreintes à refaire. parseArgs les nomme d'après la langue
+ * (assertLangCode) et la version, que le registre des voix vérifie (loadVoiceVersion) avant
+ * tout accès au disque.
+ */
+const workFiles = {
+  /** Contenu du fichier, ou null s'il n'existe pas encore */
+  read(file) {
+    try {
+      // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
+      return fs.readFileSync(file, 'utf8');
+    } catch (error) {
+      // Pas encore de fichier : aucune écriture. Toute autre erreur de lecture arrête la commande.
+      if (error.code === 'ENOENT') return null;
+      throw error;
+    }
+  },
+  write(file, text) {
+    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
+    fs.writeFileSync(file, text);
+  },
+  /** Retire le fichier s'il existe */
+  remove(file) {
+    fs.rmSync(file, { force: true });
+  },
+};
 
 const CLI_OPTIONS = {
   '--lang': valueOption('lang'),
@@ -115,6 +156,7 @@ export function parseArgs(argv, cwd = process.cwd()) {
  *   travail ; measureOnly : modèle trop peu fiable dans cette langue pour dire quoi refaire
  */
 export function literalModel(lang, modelsPath = MODELS_PATH) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- table des modèles du dépôt, rangée à côté de ce script (MODELS_PATH) ; le paramètre ne sert qu'aux tests, aucune option de la commande n'y mène
   const models = new Map(Object.entries(JSON.parse(fs.readFileSync(modelsPath, 'utf8'))));
   const model = models.get(lang);
   if (!model) {
@@ -134,7 +176,7 @@ export function literalModel(lang, modelsPath = MODELS_PATH) {
  * @returns {string[]}
  */
 export function wantedKeys(clips, keysFile) {
-  if (!keysFile) return [...clips.keys()].sort();
+  if (!keysFile) return [...clips.keys()].sort((a, b) => a.localeCompare(b));
   const keys = [...new Set(readKeyList(keysFile))];
   const unknown = keys.find(key => !clips.has(key));
   if (unknown !== undefined) throw new Error(`Empreinte absente du manifeste : ${unknown}`);
@@ -144,7 +186,7 @@ export function wantedKeys(clips, keysFile) {
 /** Liste donnée au modèle : empreinte, sha256 du clip et fichier, un clip par ligne */
 function writeClipList(file, keys, clips, paths) {
   const lines = keys.map(key => `${key}\t${clips.get(key).sha256}\t${clipFile(paths, key)}`);
-  fs.writeFileSync(file, `${lines.join('\n')}\n`);
+  workFiles.write(file, `${lines.join('\n')}\n`);
 }
 
 /**
@@ -155,7 +197,7 @@ function writeClipList(file, keys, clips, paths) {
  * @param {typeof spawnSync} [spawn]
  */
 export function runModel({ python, list, written }, model, padSeconds, spawn = spawnSync) {
-  if (!fs.existsSync(python)) {
+  if (!optionPathExists(python)) {
     throw new Error(
       `Interpréteur du modèle littéral introuvable : ${python}\n` +
         'Installer une fois : python3 -m venv .venv-literal && .venv-literal/bin/pip install ' +
@@ -163,8 +205,9 @@ export function runModel({ python, list, written }, model, padSeconds, spawn = s
         '(ou --python <interpréteur>, ou --skip-transcription)'
     );
   }
-  const args = [SCRIPT, '--list', list, '--out', written];
-  args.push('--repo', model.repo, '--revision', model.revision, '--weights', model.weights);
+  const { repo, revision, weights } = model;
+  const reading = ['--repo', repo, '--revision', revision, '--weights', weights];
+  const args = [SCRIPT, '--list', list, '--out', written, ...reading];
   args.push('--pad-seconds', String(padSeconds));
   // Environnement réduit : le modèle n'a pas à voir les clés que charge node --env-file
   const result = spawn(python, args, { stdio: 'inherit', env: childEnv() });
@@ -185,8 +228,9 @@ export function runModel({ python, list, written }, model, padSeconds, spawn = s
  */
 export function currentWritings(file, clips, modelId, readings = READINGS) {
   const byReading = new Map(readings.map(pad => [pad, new Map()]));
-  if (!fs.existsSync(file)) return new Map();
-  for (const line of fs.readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
+  const written = workFiles.read(file);
+  if (written === null) return new Map();
+  for (const line of written.split('\n').filter(Boolean)) {
     const { key, sha256, model, pad, heard } = JSON.parse(line);
     const current = model === modelId && clips.get(key)?.sha256 === sha256;
     if (current) byReading.get(pad)?.set(key, heard);
@@ -283,17 +327,17 @@ function unreliableLine(lang) {
  */
 export function writeRedoList(file, judged, measureOnly) {
   if (measureOnly) {
-    fs.rmSync(file, { force: true });
+    workFiles.remove(file);
     return;
   }
   const doubtful = judged.filter(clip => clip.flagged).map(clip => clip.key);
-  fs.writeFileSync(file, doubtful.map(key => `${key}\n`).join(''));
+  workFiles.write(file, doubtful.map(key => `${key}\n`).join(''));
 }
 
 /** Manifeste de la voix, clips en table ; absent, le dépôt des voix n'est pas le bon */
 function loadClips(args, voice) {
   const paths = storePaths(args.out, args.lang, voice.version);
-  if (!fs.existsSync(paths.manifestFile)) {
+  if (!optionPathExists(paths.manifestFile)) {
     throw new Error(`Manifeste introuvable : ${paths.manifestFile} (dépôt des voix : --out)`);
   }
   const manifest = readManifest(paths, args.lang, voice);

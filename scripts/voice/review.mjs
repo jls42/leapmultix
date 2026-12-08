@@ -55,6 +55,7 @@ import {
   assertLangCode,
   flagOption,
   integerOption,
+  optionPathExists,
   parseOptions,
   pathOption,
   readKeyList,
@@ -196,7 +197,7 @@ function writeAgainList(file, keys) {
  * @param {typeof spawnSync} [spawn]
  */
 export function runCohere({ cohere, lang, paths, transcripts, againFile }, spawn = spawnSync) {
-  if (!fs.existsSync(cohere)) {
+  if (!optionPathExists(cohere)) {
     throw new Error(
       `Interpréteur de Cohere introuvable : ${cohere}\n` +
         'Installer une fois : python3 -m venv .venv-cohere && .venv-cohere/bin/pip install ' +

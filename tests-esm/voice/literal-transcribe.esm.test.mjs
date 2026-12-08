@@ -277,6 +277,21 @@ model.config = Model.config
 torch.no_grad = NoGrad
 reader = types.SimpleNamespace(torch=torch, extractor=extractor, model=model, device="cuda",
                                tokens={0: "お", 1: "に", 2: "|", 3: "[UNK]", 4: "[PAD]", 5: "だ"}, blank=4)
+# Décodage : la commande donnée à ffmpeg, puis un chemin relatif, refusé avant tout lancement
+launched = []
+def fake_run(command, **options):
+    launched.append({"command": [str(part) for part in command], **options})
+    return types.SimpleNamespace(stdout=b"octets")
+lt.subprocess.run = fake_run
+numpy.frombuffer = lambda raw, dtype=None: [raw.decode(), dtype]
+decoded = lt.decode(work / "clip.mp3")
+def refused(path):
+    try:
+        lt.decode(path)
+    except ValueError as error:
+        return str(error)
+    return None
+relative = [refused("-version.mp3"), refused(Path("clips") / "a.mp3")]
 lt.decode = lambda file: [0.0] * int(Path(file).stem.split("-")[1])
 
 fail_above, failure = None, ""
@@ -315,6 +330,7 @@ print(json.dumps({
     "batches": plain_batches,
     "written": [json.loads(line) for line in out.read_text().splitlines()][4:],
     "pad": 2 / lt.RATE,
+    "clip": str(work / "clip.mp3"), "launched": launched, "decoded": decoded, "relative": relative,
     "halfSecond": [len(half_second), half_second[:2], half_second[8000:8002], half_second[-1]],
     "noSilence": lt.with_silence(untouched, 0) is untouched,
     "split": split, "splitBatches": split_batches, "emptied": emptied,
@@ -330,7 +346,36 @@ describe('Lecture des clips', () => {
   test('reprise : un clip déjà écrit par ce modèle, même sha256 et même silence, est sauté', () => {
     // « a » est fait ; « b » ne l'est que par un autre modèle ; « c » a changé depuis ; « d » a
     // été écrit sans silence
-    expect([...run.todo].sort()).toEqual(['b', 'c', 'd', 'e']);
+    expect(run.todo.toSorted((a, b) => a.localeCompare(b))).toEqual(['b', 'c', 'd', 'e']);
+  });
+
+  test('ffmpeg reçoit une liste d’arguments, sans shell, et le chemin absolu du clip', () => {
+    expect(run.launched).toEqual([
+      {
+        command: ['ffmpeg', '-nostdin', '-loglevel', 'error', '-i', run.clip].concat([
+          '-ac',
+          '1',
+          '-ar',
+          '16000',
+          '-f',
+          'f32le',
+          '-',
+        ]),
+        capture_output: true,
+        check: true,
+      },
+    ]);
+    expect(run.clip.startsWith('/')).toBe(true);
+    expect(run.decoded).toEqual(['octets', 'float32']);
+  });
+
+  test('un chemin de clip relatif est refusé avant tout lancement : « -x » serait pris pour une option', () => {
+    expect(run.relative).toEqual([
+      'chemin de clip relatif refusé : -version.mp3',
+      'chemin de clip relatif refusé : clips/a.mp3',
+    ]);
+    // Seul le clip au chemin absolu a été donné à ffmpeg
+    expect(run.launched).toHaveLength(1);
   });
 
   test('chaque clip est lu entre deux silences ; sans silence demandé, le son reste tel quel', () => {

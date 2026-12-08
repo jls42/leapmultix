@@ -96,6 +96,8 @@ const run = (lang, args) =>
 const beside = name => path.join(work, name);
 const called = name => fs.existsSync(beside(`${name}.json`));
 const readJson = name => JSON.parse(fs.readFileSync(beside(name), 'utf8'));
+/** Copie triée d'une liste d'empreintes ou de codes, comparateur explicite */
+const sorted = list => list.toSorted((a, b) => a.localeCompare(b));
 
 beforeEach(async () => {
   work = await fsp.mkdtemp(path.join(os.tmpdir(), 'voice-cohere-work-'));
@@ -117,8 +119,8 @@ describe('voice:review --cohere', () => {
     expect(called('whisper')).toBe(true);
     expect(called('cohere')).toBe(false);
     expect(result.stdout).not.toContain('Cohere');
-    expect(readKeyList(beside('a-reecouter-en.txt')).sort()).toEqual(
-      [LIFTED, BOTH].map(voiceKey).sort()
+    expect(sorted(readKeyList(beside('a-reecouter-en.txt')))).toEqual(
+      sorted([LIFTED, BOTH].map(voiceKey))
     );
   });
 
@@ -139,12 +141,8 @@ describe('voice:review --cohere', () => {
       .split('\n')
       .map(line => JSON.parse(line));
     expect(lines.filter(line => !line.listen)).toHaveLength(3);
-    expect(
-      lines
-        .filter(line => line.listen === 'cohere')
-        .map(line => line.key)
-        .sort()
-    ).toEqual([LIFTED, BOTH].map(voiceKey).sort());
+    const heardByCohere = lines.filter(line => line.listen === 'cohere').map(line => line.key);
+    expect(sorted(heardByCohere)).toEqual(sorted([LIFTED, BOTH].map(voiceKey)));
   });
 
   test('Cohere reçoit le manifeste, les clips, la langue, les clips signalés et son nom d’écoute', async () => {
@@ -166,8 +164,8 @@ describe('voice:review --cohere', () => {
       '--listen',
       'cohere',
     ]);
-    expect(readKeyList(beside('seconde-ecoute-en.txt')).sort()).toEqual(
-      [LIFTED, BOTH].map(voiceKey).sort()
+    expect(sorted(readKeyList(beside('seconde-ecoute-en.txt')))).toEqual(
+      sorted([LIFTED, BOTH].map(voiceKey))
     );
     // Environnement réduit, comme pour Whisper
     expect(env).toContain('PATH');
@@ -207,7 +205,7 @@ describe('voice:review --cohere', () => {
     const [, list] = /LANGUAGES = frozenset\(\s*\[([^\]]+)\]/.exec(script);
     const inScript = list.match(/[a-z]{2}/g);
     expect(inScript).toHaveLength(14);
-    expect([...COHERE_LANGS].sort()).toEqual([...inScript].sort());
+    expect(sorted(COHERE_LANGS)).toEqual(sorted(inScript));
   });
 
   test('interpréteur de Cohere introuvable : arrêt, avec la commande d’installation', async () => {
