@@ -156,8 +156,7 @@ export function parseArgs(argv, cwd = process.cwd()) {
  *   travail ; measureOnly : modèle trop peu fiable dans cette langue pour dire quoi refaire
  */
 export function literalModel(lang, modelsPath = MODELS_PATH) {
-  // eslint-disable-next-line security/detect-non-literal-fs-filename -- table des modèles du dépôt, rangée à côté de ce script (MODELS_PATH) ; le paramètre ne sert qu'aux tests, aucune option de la commande n'y mène
-  const models = new Map(Object.entries(JSON.parse(fs.readFileSync(modelsPath, 'utf8'))));
+  const models = readModels(modelsPath);
   const model = models.get(lang);
   if (!model) {
     throw new Error(
@@ -166,6 +165,26 @@ export function literalModel(lang, modelsPath = MODELS_PATH) {
     );
   }
   return { ...model, id: `${model.repo}@${model.revision}` };
+}
+
+/** Table des modèles littéraux : langue → dépôt, commit, format des poids, mesure seulement */
+function readModels(modelsPath) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- table des modèles du dépôt, rangée à côté de ce script (MODELS_PATH) ; le paramètre ne sert qu'aux tests, aucune option de la commande n'y mène
+  return new Map(Object.entries(JSON.parse(fs.readFileSync(modelsPath, 'utf8'))));
+}
+
+/**
+ * La lecture littérale est-elle jugée dans cette langue ? Oui si la langue a son modèle et
+ * n'est pas en mesure seulement : la lecture littérale y passe alors sur tous les clips avant
+ * publication, et rattrape ce qu'une écoute « à mots » laisse passer (un « vonti » écrit
+ * « ventitré »).
+ * @param {string} lang
+ * @param {string} [modelsPath]
+ * @returns {boolean}
+ */
+export function hasJudgedLiteral(lang, modelsPath = MODELS_PATH) {
+  const model = readModels(modelsPath).get(lang);
+  return model !== undefined && !model.measureOnly;
 }
 
 /**

@@ -21,6 +21,7 @@ import { loadVoice } from '../../scripts/voice/generate.mjs';
 import {
   READINGS,
   currentWritings,
+  hasJudgedLiteral,
   isThreshold,
   literalModel,
   parseArgs,
@@ -291,6 +292,33 @@ describe('lecture littérale d’une voix', () => {
     expect(readKeyList(beside('a-refaire-ja.txt'))).toEqual([voiceKey(WRONG)]);
   });
 
+  test('--keys a-refaire-ja.txt : la liste est lue avant d’être récrite, et ne garde que les clips encore douteux', () => {
+    // Après un tour de refaits, la liste d'un passage précédent sert de --keys : elle porte
+    // ici un clip toujours douteux et un clip que le modèle écrit juste
+    const list = beside('a-refaire-ja.txt');
+    const given = [WRONG, RIGHT].map(voiceKey);
+    fs.writeFileSync(list, `${given.join('\n')}\n`);
+    const result = run(['--python', fake, '--keys', list]);
+    expect(result.status).toBe(0);
+    // Les deux clips de la liste ont été lus (elle n'a pas été vidée avant), eux seuls
+    const sorted = keys => keys.toSorted((a, b) => a.localeCompare(b));
+    expect(modelRuns().map(({ read }) => sorted(read))).toEqual([sorted(given), sorted(given)]);
+    expect(result.stdout).toContain('2 clips jugés');
+    // Le même fichier ne garde que le clip encore douteux
+    expect(readKeyList(list)).toEqual([voiceKey(WRONG)]);
+    expect(result.stdout).toContain(`À refaire : ${list}`);
+  });
+
+  test('--keys a-refaire-ja.txt, modèle en échec : la liste reste telle qu’elle était', () => {
+    const list = beside('a-refaire-ja.txt');
+    const content = `${voiceKey(WRONG)}\n${voiceKey(RIGHT)}\n`;
+    fs.writeFileSync(list, content);
+    fs.writeFileSync(beside('exit-code'), '3');
+    const result = run(['--python', fake, '--keys', list]);
+    expect(result.status).toBe(1);
+    expect(fs.readFileSync(list, 'utf8')).toBe(content);
+  });
+
   test('--keys avec une empreinte d’une autre voix : arrêt', () => {
     fs.writeFileSync(beside('tour.txt'), 'zzzzzzzzzz\n');
     const result = run(['--python', fake, '--keys', beside('tour.txt')]);
@@ -518,6 +546,12 @@ describe('fichiers de travail et écritures en vigueur', () => {
     const list = path.join(work, 'liste.txt');
     fs.writeFileSync(list, 'b2\nb2\n');
     expect(wantedKeys(clips, list)).toEqual(['b2']);
+  });
+
+  test('lecture littérale jugée : la langue a son modèle et n’est pas en mesure seulement', () => {
+    expect(['ja', 'de', 'it'].map(lang => hasJudgedLiteral(lang))).toEqual([true, true, true]);
+    // Coréen : mesure seulement ; anglais, français : pas de modèle
+    expect(['ko', 'en', 'fr'].map(lang => hasJudgedLiteral(lang))).toEqual([false, false, false]);
   });
 
   test('modèle d’une langue : dépôt, commit et format des poids, lus dans la table', () => {

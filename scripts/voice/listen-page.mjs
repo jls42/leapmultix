@@ -155,9 +155,11 @@ export function saidSample(manifest, lang, size, { voice, only, skip = new Set()
 
 /** Ce que Whisper reproche à un clip : ses nombres, son mot de calcul, sinon le reste de la phrase */
 function whisperReason(flag) {
-  if (!flag.numbersMatch) return 'Nombres entendus différents';
-  if (flag.operatorsMatch === false) return 'Mot de calcul entendu différent';
-  return 'Phrase éloignée';
+  // Avis d'une écoute qui ne confirme pas dans cette langue (Cohere sans lecture littérale jugée)
+  const advice = flag.advised ? ' (entendu juste par Cohere : avis seulement)' : '';
+  if (!flag.numbersMatch) return `Nombres entendus différents${advice}`;
+  if (flag.operatorsMatch === false) return `Mot de calcul entendu différent${advice}`;
+  return `Phrase éloignée${advice}`;
 }
 
 /**

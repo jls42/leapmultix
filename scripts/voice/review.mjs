@@ -5,7 +5,9 @@
 //   signalés sont réécoutés, entre deux silences puis avec le vocabulaire de la langue : un
 //   clip que l'une de ces écoutes entend juste est confirmé ;
 // - avec --cohere, les clips encore signalés sont donnés à un autre modèle de transcription
-//   (Cohere Transcribe 2, cohere_transcribe.py) : il confirme de même ceux qu'il entend justes ;
+//   (Cohere Transcribe 2, cohere_transcribe.py) : il confirme de même ceux qu'il entend justes,
+//   mais seulement dans une langue où la lecture littérale est jugée (ja, de, it) ; ailleurs
+//   il donne un avis et ces clips restent à réécouter ;
 // - le contrôle de voice:check juge le rangement et les transcriptions ;
 // - la page d'écoute (voice:listen) montre ce qu'il faut écouter.
 // Aucun appel payant, rien de publié.
@@ -47,6 +49,7 @@ import {
 } from './check.mjs';
 import { inSequence } from '../lib/in-sequence.cjs';
 import { childEnv } from './child-env.mjs';
+import { hasJudgedLiteral } from './literal.mjs';
 import { secondListenings } from './transcript-compare.mjs';
 import { readManifest, storePaths } from './clip-store.mjs';
 import { DEFAULT_OUT, loadVoiceVersion } from './generate.mjs';
@@ -217,6 +220,8 @@ export function runCohere({ cohere, lang, paths, transcripts, againFile }, spawn
  * transcription signale encore lui sont donnés, puis le contrôle est refait. Un clip qu'il
  * entend juste est confirmé, comme pour les autres secondes écoutes ; ce que les deux modèles
  * signalent reste à réécouter. Rien sans l'option, ni dans une langue qu'il ne transcrit pas.
+ * Il ne confirme que là où la lecture littérale est jugée (check.mjs, confirmingListens) :
+ * ailleurs il donne un avis, et les clips qu'il entend justes restent à réécouter.
  * @param {Object} args - Options de la commande (cohere : interpréteur du modèle)
  * @param {Object} paths - Rangement de la voix
  * @param {{transcripts: Object[]|undefined, report: Object}} state - Dernier contrôle
@@ -233,12 +238,28 @@ async function listenWithCohere(args, paths, state, check) {
   writeAgainList(args.againFile, keys);
   runCohere({ ...args, paths });
   const after = await check();
-  const left = flaggedKeys(after.report).length;
-  console.log(
-    `Seconde écoute par Cohere : ${keys.length} clips signalés, ${keys.length - left} levés, ` +
-      `${left} signalés par les deux`
-  );
+  console.log(cohereSummary(args.lang, keys.length, after.report.transcripts));
   return after;
+}
+
+/**
+ * Ce que la seconde écoute par Cohere a changé. Là où la lecture littérale est jugée, il lève
+ * les alertes qu'il entend justes. Ailleurs il donne un avis : ces clips restent à réécouter.
+ * @param {string} lang
+ * @param {number} given - Clips signalés qui lui ont été donnés
+ * @param {{flagged: Object[], advised: number}} transcripts - Contrôle refait après son écoute
+ * @returns {string}
+ */
+function cohereSummary(lang, given, { flagged, advised }) {
+  const head = `Seconde écoute par Cohere : ${given} clips signalés`;
+  if (hasJudgedLiteral(lang)) {
+    const lifted = given - flagged.length;
+    return `${head}, ${lifted} levés, ${flagged.length} signalés par les deux`;
+  }
+  return (
+    `${head}, ${advised} clips entendus justes par Cohere, laissés à l'écoute : pas de ` +
+    `lecture littérale jugée dans cette langue ; ${flagged.length - advised} signalés par les deux`
+  );
 }
 
 async function main(argv) {

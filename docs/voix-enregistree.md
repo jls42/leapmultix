@@ -494,13 +494,28 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
      (`scripts/voice/cohere_transcribe.py`, poids ouverts, en local), un modèle de
      transcription « à mots » comme Whisper, mais d'une autre famille ; le contrôle est refait,
      et le résumé dit combien d'alertes il lève et combien les deux modèles signalent.
-     - **Ce qu'elle lève** : les erreurs propres à Whisper. Mesuré le 8/12/2026 sur les clips
-       que Whisper signalait : 5 sur 8 en italien, 109 sur 141 en coréen, 35 sur 64 en
-       japonais. Ce que les deux modèles signalent est une vraie ambiguïté, à écouter.
+     - **Ce qu'elle entend juste** : les erreurs propres à Whisper. Mesuré le 8/12/2026 sur
+       les clips que Whisper signalait : 5 sur 8 en italien (levés), 109 sur 141 en coréen
+       (avis seulement, voir plus bas), 35 sur 64 en japonais. Ce que les deux modèles
+       signalent est une vraie ambiguïté, à écouter.
      - **Ce qu'elle ne voit pas** : une voyelle déformée ou un nombre dit dans une autre
        langue. Elle écrit « ventitré » pour un « vonti », « 11 » pour un « eleven » dit en
-       japonais, comme Whisper. **Elle confirme un clip signalé par Whisper, elle ne remplace
-       pas la lecture littérale**, qui passe sur tous les clips.
+       japonais, comme Whisper. Mesuré le 8/12/2026 sur 32 prises italiennes à la faute
+       connue (« vonti », « vanti » pour « venti », jugées par le modèle littéral) : sa
+       transcription passe le contrôle pour 27, elle n'en signale que 5. **Elle confirme un
+       clip signalé par Whisper, elle ne remplace pas la lecture littérale**, qui passe sur
+       tous les clips.
+     - **Où elle confirme, où elle donne un avis** : elle ne retire un clip de la liste à
+       réécouter que dans une langue où la lecture littérale est jugée (une entrée de
+       `literal-models.json` sans `measureOnly` : japonais, allemand, italien), parce que
+       là cette lecture rattrape ce qu'elle laisse passer. Dans les autres langues qu'elle
+       transcrit (coréen, arabe, anglais, espagnol, français, portugais…), elle donne un
+       avis : le résumé dit « N clips entendus justes par Cohere, laissés à l'écoute : pas
+       de lecture littérale jugée dans cette langue », ces clips restent dans
+       `a-reecouter-<langue>.txt`, après ceux qu'aucune écoute n'entend justes, et la page
+       d'écoute les marque « entendu juste par Cohere : avis seulement ». La règle vit dans
+       le contrôle lui-même (`check.mjs`) : `voice:check` et `voice:listen` lisent les
+       mêmes transcriptions de la même façon.
      - **Langues** : ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi, zh. Ailleurs (hindi,
        suédois, roumain), une ligne le dit et rien n'est lancé.
      - **Installation, provisoire** : le modèle n'existe encore que dans la branche `main`
@@ -539,8 +554,9 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
        dit du clip, mis dans les lettres de la langue (nombres par le module de nombres, kanji
        et katakana en hiragana, hangeul en sons).
      - **Quand** : après `voice:review`, avant de publier une langue qui a son modèle ; puis
-       après chaque tour de refaits, avec `--keys <liste>`. Aucun appel payant, aucun clip
-       modifié. Le modèle ne relit que les clips nouveaux ou changés (fichier de travail
+       après chaque tour de refaits, avec `--keys a-refaire-<langue>.txt` : la liste est lue
+       avant d'être récrite, et le même fichier ne garde que les clips encore douteux (il
+       reste tel quel si le modèle échoue). Aucun appel payant, aucun clip modifié. Le modèle ne relit que les clips nouveaux ou changés (fichier de travail
        `literal-<langue>.jsonl`, avec le sha256 du clip, le commit du modèle et le silence de
        la lecture) ; `--skip-transcription` rejuge sans relire.
      - **Deux lectures par clip** : tel quel, puis entre deux silences de 0,5 s. Un clip
