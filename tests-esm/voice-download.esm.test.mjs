@@ -25,6 +25,17 @@ function fakeDeps({ states = { es: 'missing' }, answer = true, stored = {}, inGa
     lang: 'es',
     confirm: jest.fn(async () => answer),
     notify: jest.fn(),
+    /** Message d'avancement : ses textes successifs, puis celui de la fin */
+    toast: { texts: [], last: null },
+    progress: jest.fn(message => {
+      deps.toast.texts.push(message);
+      return {
+        update: text => deps.toast.texts.push(text),
+        finish: text => {
+          deps.toast.last = text;
+        },
+      };
+    }),
     reloadIndex: jest.fn(async () => {}),
     download: jest.fn(async () => ({ state: 'downloading' })),
     /** L'appli annonce un changement */
@@ -101,7 +112,9 @@ describe('La question', () => {
     });
     expect(deps.download).toHaveBeenCalledWith({ lang: 'es' });
     expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'downloading', percent: 0 });
-    expect(deps.notify).toHaveBeenCalledWith('voice_download_started');
+    // Un message reste à l'écran pendant tout le téléchargement
+    expect(deps.progress).toHaveBeenCalledWith('voice_download_started');
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 
   test('« Plus tard » : rien ne se télécharge, et la question ne revient pas pour cette langue', async () => {
@@ -187,12 +200,21 @@ describe('Le téléchargement', () => {
     const deps = fakeDeps();
     await initVoiceDownload(wired(deps));
     await deps.change({ lang: 'es', state: 'downloading', percent: 42 });
-    expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'downloading', percent: 42 });
+    await deps.change({ lang: 'es', state: 'downloading', percent: 47 });
+    await deps.change({ lang: 'es', state: 'downloading', percent: 83 });
+    expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'downloading', percent: 83 });
+    // L'avancement se lit à l'écran, par paliers de 10 %
+    expect(deps.toast.texts).toEqual([
+      'voice_download_started',
+      'voice_download_progress {"percent":40}',
+      'voice_download_progress {"percent":80}',
+    ]);
     expect(deps.reloadIndex).not.toHaveBeenCalled();
     await deps.change({ lang: 'es', state: 'installed', percent: 100 });
     expect(deps.reloadIndex).toHaveBeenCalledTimes(1);
     expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'installed', percent: 100 });
-    expect(deps.notify).toHaveBeenLastCalledWith('voice_download_done');
+    expect(deps.toast.last).toBe('voice_download_done');
+    expect(deps.notify).not.toHaveBeenCalled();
   });
 
   test('échec : la voix reste à télécharger, avec un message', async () => {
@@ -200,7 +222,7 @@ describe('Le téléchargement', () => {
     await initVoiceDownload(wired(deps));
     await deps.change({ lang: 'es', state: 'failed', percent: 0, error: -15 });
     expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'missing', percent: 0 });
-    expect(deps.notify).toHaveBeenLastCalledWith('voice_download_failed');
+    expect(deps.toast.last).toBe('voice_download_failed');
     expect(deps.reloadIndex).not.toHaveBeenCalled();
   });
 
@@ -209,15 +231,43 @@ describe('Le téléchargement', () => {
     deps.download.mockRejectedValueOnce(new Error('refus'));
     await initVoiceDownload(wired(deps));
     expect(getVoiceDownloadState()).toEqual({ lang: 'es', state: 'missing', percent: 0 });
-    expect(deps.notify).toHaveBeenLastCalledWith('voice_download_failed');
+    expect(deps.toast.last).toBe('voice_download_failed');
   });
 
-  test('un changement pour une autre langue que celle du jeu est ignoré', async () => {
+  test('une voix d’une autre langue arrive : l’index est relu, sans message ni état changé', async () => {
     const deps = fakeDeps({ answer: false });
     await initVoiceDownload(wired(deps));
     await deps.change({ lang: 'en', state: 'installed', percent: 100 });
-    expect(deps.reloadIndex).not.toHaveBeenCalled();
+    expect(deps.reloadIndex).toHaveBeenCalledTimes(1);
+    expect(deps.notify).not.toHaveBeenCalled();
     expect(getVoiceDownloadState()).toMatchObject({ lang: 'es', state: 'missing' });
+  });
+
+  test('langue quittée pendant le téléchargement : le message d’avancement dit quand même la fin', async () => {
+    const deps = fakeDeps();
+    await initVoiceDownload(wired(deps));
+    deps.lang = 'en';
+    await deps.change({ lang: 'es', state: 'downloading', percent: 55 });
+    await deps.change({ lang: 'es', state: 'installed', percent: 100 });
+    expect(deps.toast.texts.at(-1)).toBe('voice_download_progress {"percent":50}');
+    expect(deps.toast.last).toBe('voice_download_done');
+    // L'état affiché reste celui de la langue du jeu
+    expect(getVoiceDownloadState()).toMatchObject({ lang: 'es', state: 'downloading' });
+  });
+
+  test('langue quittée pendant le téléchargement : en y revenant, sa voix enregistrée parle', async () => {
+    // Le joueur demande la voix allemande, passe en espagnol avant son arrivée, puis revient
+    const deps = fakeDeps({ states: { de: 'downloading', es: 'installed' } });
+    deps.lang = 'de';
+    await initVoiceDownload(wired(deps));
+    deps.lang = 'es';
+    deps.eventBus.emit('languageChanged', { lang: 'es' });
+    await deps.change({ lang: 'de', state: 'installed', percent: 100 });
+    deps.lang = 'de';
+    deps.eventBus.emit('languageChanged', { lang: 'de' });
+    await new Promise(resolve => setTimeout(resolve, 0));
+    // Sans relecture de l'index, le jeu garderait la voix de l'appareil jusqu'au relancement
+    expect(deps.reloadIndex).toHaveBeenCalled();
   });
 });
 

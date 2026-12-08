@@ -1,5 +1,5 @@
 import { describe, beforeEach, afterEach, test, expect, jest } from '@jest/globals';
-import { showNotification } from '../../js/notifications.js';
+import { showNotification, showProgressNotification } from '../../js/notifications.js';
 
 describe('showNotification : toast empilé et annoncé', () => {
   beforeEach(() => {
@@ -56,5 +56,44 @@ describe('showNotification : toast empilé et annoncé', () => {
     jest.advanceTimersByTime(400);
     expect(first.isConnected).toBe(false);
     expect(second.isConnected).toBe(false);
+  });
+});
+
+describe('showProgressNotification : message qui reste et qui change', () => {
+  beforeEach(() => {
+    jest.useFakeTimers();
+    document.body.textContent = '';
+  });
+
+  afterEach(() => {
+    jest.useRealTimers();
+    document.body.textContent = '';
+  });
+
+  const toastNow = () => document.querySelector('#toast-stack .notification');
+
+  test('reste à l’écran tant que la tâche dure, son texte suit l’avancement', () => {
+    const progress = showProgressNotification('info', 'La voix se télécharge…');
+    // Mis à jour avant d'être montré : c'est le dernier texte qui s'affiche
+    progress.update('Téléchargement de la voix : 10 %');
+    jest.advanceTimersByTime(10);
+    expect(toastNow().textContent).toBe('Téléchargement de la voix : 10 %');
+    expect(toastNow().classList.contains('active')).toBe(true);
+    // Bien au-delà des 6 s d'un toast ordinaire, il est toujours là
+    jest.advanceTimersByTime(60000);
+    progress.update('Téléchargement de la voix : 90 %');
+    expect(toastNow().textContent).toBe('Téléchargement de la voix : 90 %');
+  });
+
+  test('finish : dit la fin, puis se referme ; plus rien ne le change ensuite', () => {
+    const progress = showProgressNotification('info', 'La voix se télécharge…');
+    jest.advanceTimersByTime(10);
+    progress.finish('La voix est prête !');
+    progress.update('Téléchargement de la voix : 30 %');
+    expect(toastNow().textContent).toBe('La voix est prête !');
+    jest.advanceTimersByTime(6000);
+    expect(toastNow().classList.contains('active')).toBe(false);
+    jest.advanceTimersByTime(400);
+    expect(toastNow()).toBeNull();
   });
 });
