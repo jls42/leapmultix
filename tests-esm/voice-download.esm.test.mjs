@@ -144,19 +144,19 @@ describe('La question', () => {
 });
 
 describe('Langue sans voix enregistrée', () => {
-  test('allemand : l’appli n’est pas interrogée, aucune question, bouton des réglages caché', async () => {
+  test('néerlandais : l’appli n’est pas interrogée, aucune question, bouton des réglages caché', async () => {
     document.body.innerHTML = `
       <div id="voice-download-option"><button id="voice-download-btn"></button>
         <span id="voice-download-progress"></span></div>`;
     // L'appli répondrait « manquante » pour toute langue qu'elle n'a pas : le jeu ne demande pas
-    const deps = fakeDeps({ states: { de: 'missing', es: 'missing' } });
+    const deps = fakeDeps({ states: { nl: 'missing', es: 'missing' } });
     const calls = [];
     const { call } = deps.voice;
     deps.voice.call = (method, options) => {
       calls.push([method, options.lang]);
       return call(method, options);
     };
-    deps.lang = 'de';
+    deps.lang = 'nl';
     await initVoiceDownload(wired(deps));
     attachVoiceDownloadSetting(document);
     expect(calls).toEqual([]);
@@ -165,7 +165,7 @@ describe('Langue sans voix enregistrée', () => {
     expect(document.getElementById('voice-download-option').hidden).toBe(true);
   });
 
-  test('de l’espagnol (voix manquante, bouton affiché) à l’allemand : le bouton se cache', async () => {
+  test('de l’espagnol (voix manquante, bouton affiché) au néerlandais : le bouton se cache', async () => {
     document.body.innerHTML = `
       <div id="voice-download-option"><button id="voice-download-btn"></button>
         <span id="voice-download-progress"></span></div>`;
@@ -173,7 +173,7 @@ describe('Langue sans voix enregistrée', () => {
     await initVoiceDownload(wired(deps));
     attachVoiceDownloadSetting(document);
     expect(document.getElementById('voice-download-option').hidden).toBe(false);
-    deps.lang = 'de';
+    deps.lang = 'nl';
     deps.eventBus.emit('languageChanged', {});
     await new Promise(resolve => setTimeout(resolve, 0));
     expect(getVoiceDownloadState()).toBeNull();

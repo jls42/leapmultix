@@ -134,10 +134,10 @@ LeapMultix ofrece un entrenamiento completo con las 4 operaciones aritméticas e
 ### 🌍 Características transversales
 
 - **Múltiples usuarios**: un perfil por niño, con su progreso; en un equipo de clase, nombres ordenados, filtro a partir de 10 jugadores, papelera durante 30 días y copia de seguridad de los jugadores en un archivo
-- **Multilingüe**: francés, inglés, español, portugués, japonés y coreano; el idioma se elige con el botón «Idioma» del menú
+- **Multilingüe**: francés, inglés, español, portugués, alemán, italiano, japonés y coreano; el idioma se elige con el botón «Idioma» del menú
 - **Personalización**: avatares (el primero se puede elegir y los demás se desbloquean con las monedas obtenidas al jugar, 50 monedas cada uno), temas de color y fondos
 - **Accesibilidad**: navegación completa mediante teclado, compatibilidad táctil, pausa en Arcade, tamaño del texto y contraste alto; comprobada con axe-core, sin infracciones WCAG de nivel A o AA en las pantallas examinadas
-- **Voz grabada**: el juego puede leer preguntas y mensajes de ánimo con una voz sintetizada pregrabada, recurriendo automáticamente a la voz del dispositivo cuando sea necesario. Las voces no están incluidas en este repositorio: el sitio leapmultix.jls42.org utiliza Lucie en francés, Sulafat en inglés, español, portugués, japonés y coreano, y permite elegir entre Sulafat y Marie en francés y Jane en inglés (véase [Voz grabada](#-voz-grabada))
+- **Voz grabada**: el juego puede leer preguntas y mensajes de ánimo con una voz sintetizada pregrabada, recurriendo automáticamente a la voz del dispositivo cuando sea necesario. Las voces no están incluidas en este repositorio: el sitio leapmultix.jls42.org utiliza Lucie en francés, Sulafat en inglés, español, portugués, alemán, italiano, japonés y coreano, y permite elegir entre Sulafat y Marie en francés y Jane en inglés (véase [Voz grabada](#-voz-grabada))
 - **Diseño responsive para móviles**: interfaz optimizada para tabletas y smartphones
 - **Sistema de progreso**: panel de control por perfil (partidas, récords y tablas para repasar, desglosados por operación), insignias, desafíos diarios y monedas (en Crono, Aventura, Desafío y el Desafío del día)
 
@@ -606,7 +606,7 @@ estados contextuales, lo que establece el requisito mínimo:
 
 ## 🌍 Localización
 
-El juego está traducido a 15 idiomas: francés (idioma de referencia), inglés, español, portugués, alemán, italiano, neerlandés, sueco, polaco, rumano, hindi, árabe, japonés, coreano y chino. Seis se ofrecen a los jugadores: francés, inglés, español, portugués, japonés y coreano. Los demás siguen cerrados hasta tener su voz grabada (`open` en la lista de idiomas).
+El juego está traducido a 15 idiomas: francés (idioma de referencia), inglés, español, portugués, alemán, italiano, neerlandés, sueco, polaco, rumano, hindi, árabe, japonés, coreano y chino. Ocho se ofrecen a los jugadores: francés, inglés, español, portugués, alemán, italiano, japonés y coreano. Los demás siguen cerrados hasta que su voz esté lista (`open` en la lista de idiomas).
 
 La lista de idiomas está en `js/core/languages.js` (código, nombre en su propia escritura, sentido de lectura, idioma que se pide a la voz del dispositivo). Añadir un idioma es una entrada en esa lista y su archivo `assets/translations/<code>.json`: después, las pruebas dicen lo que falta.
 
@@ -706,7 +706,7 @@ npm run serve
 El sitio ofrecido por el autor sirve voces de síntesis grabadas:
 
 - en francés, **Lucie**, creada con ElevenLabs (modelo Eleven v4);
-- en inglés británico, en español de España, en portugués de Brasil, en japonés y en coreano, **Sulafat**, creada con Google Cloud Text-to-Speech (voz Chirp 3 HD);
+- en inglés británico, en español de España, en portugués de Brasil, en alemán, en italiano, en japonés y en coreano, **Sulafat**, creada con Google Cloud Text-to-Speech (voz Chirp 3 HD);
 - a elección del jugador, **Sulafat** en francés, para conservar la misma voz de un idioma a otro;
 - también a elección del jugador, **Marie** en francés y **Jane** en inglés, creadas con Mistral AI (Voxtral TTS).
 

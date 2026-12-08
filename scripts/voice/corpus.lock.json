@@ -32,6 +32,14 @@
     "ja": {
       "phrases": 9485,
       "sha256": "7b561559c85a2dfcd2588dce7f15342f820deff88d242442f950596e913bb5fb"
+    },
+    "de": {
+      "phrases": 9942,
+      "sha256": "243294c9fd499f0aa7b5053af1eebb6c17719156cb7ab56324f4902c549d083c"
+    },
+    "it": {
+      "phrases": 9485,
+      "sha256": "638b549bd65cff2a7f1cf10fc9c256a994570729d782ea7786a307c2a71b85a6"
     }
   }
 }

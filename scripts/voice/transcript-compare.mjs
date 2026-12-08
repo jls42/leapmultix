@@ -4,8 +4,10 @@
 // même normalisation (minuscules, sans ponctuation, nombres en chiffres). Il ne distingue
 // pas « un » de « une » : les formes féminines s'écoutent (voir docs/voix-enregistree.md).
 
+import { numberWords as germanNumberWords } from './said/de-numbers.mjs';
 import { numberWords as hindiNumberWords } from './said/hi-numbers.mjs';
 import { foldJapanese, splitJapanese } from './said/ja-read.mjs';
+import { numberWords as italianNumberWords } from './said/it-numbers.mjs';
 import { soundKey as koreanSoundKey, splitKorean } from './said/ko-read.mjs';
 
 /** Langues écrites en lettres latines ; les autres ajoutent leur table plus bas (WORDS.set) */
@@ -461,6 +463,101 @@ WORDS.set('hi', {
   key: hindiSoundKey,
   sameSound: HINDI_SAME_SOUND,
   split: splitHindiOperator,
+});
+
+/**
+ * Nombres allemands, un mot chacun (« siebenundzwanzig ») : la table inverse de ceux que la voix
+ * dit, et « 1 » sous les formes qu'il prend devant un mot (« ein mal », « eine Kiste »)
+ */
+const GERMAN_VALUES = new Map([
+  ...Array.from({ length: 10000 }, (_, n) => [germanNumberWords(n), n]),
+  ...['ein', 'eine', 'einen', 'einem', 'einer'].map(form => [form, 1]),
+]);
+
+/** Nom d'une table : « 7er », « siebener », « siebenerreihe », « einerreihe » */
+const GERMAN_TABLE = /^(\d+|\p{L}+?)er(reihe)?$/u;
+
+/** Valeur d'un mot allemand qui est un nombre, en chiffres ou en lettres ; sinon undefined */
+function germanValue(word) {
+  return /^\d+$/.test(word) ? Number(word) : GERMAN_VALUES.get(word);
+}
+
+/**
+ * Un mot allemand relu : un nombre en lettres rendu en chiffres, le nom d'une table rendu en
+ * nombre, « er » et « reihe » (« 7er-Reihe », « Siebenerreihe », « siebener Reihe »)
+ * @param {string} word - Mot en minuscules, sans ponctuation
+ * @returns {string[]}
+ */
+function splitGerman(word) {
+  const value = GERMAN_VALUES.get(word);
+  if (value !== undefined) return [String(value)];
+  const table = GERMAN_TABLE.exec(word);
+  const stem = table ? germanValue(table[1]) : undefined;
+  if (stem === undefined) return [word];
+  return [String(stem), 'er', ...(table[2] ? ['reihe'] : [])];
+}
+
+/** Mots de calcul allemands d'une phrase, dans l'ordre */
+function germanOperators(text) {
+  return tokens(text, 'de').filter(word => GERMAN_OPERATORS.has(word));
+}
+const GERMAN_OPERATORS = new Set(['mal', 'plus', 'minus', 'geteilt']);
+
+WORDS.set('de', {
+  units: {},
+  hundreds: [],
+  thousands: [],
+  joiners: [],
+  split: splitGerman,
+  operators: germanOperators,
+});
+
+/** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
+const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');
+
+/**
+ * Écritures d'un nombre italien, sans accents (Whisper écrit « ventitre », « ventitrè ») : celle
+ * de la voix, et les deux graphies de « cento » devant « otto », « ottanta », « uno » et
+ * « undici » (« centootto » et « centotto », « centottanta » et « centoottanta », « centuno »)
+ */
+function italianSpellings(n) {
+  const words = withoutAccents(italianNumberWords(n));
+  return [
+    words,
+    words.replaceAll('centoott', 'centott'),
+    words.replaceAll('centott', 'centoott'),
+    words.replaceAll('centou', 'centu'),
+  ];
+}
+
+/**
+ * Nombres italiens, un mot chacun (« ventotto », « duemiladuecentotredici ») : la table inverse
+ * de 0 à 9 999, et « 1 » sous ses formes d'article (« un gruppo », « una scatola », « un'amica »)
+ */
+const ITALIAN_VALUES = Object.fromEntries([
+  ...Array.from({ length: 10000 }, (_, n) => italianSpellings(n).map(form => [form, n])).flat(),
+  ['un', 1],
+  ['una', 1],
+]);
+
+/** Mots de calcul italiens d'une phrase, dans l'ordre, sans accent (Whisper écrit aussi « piu ») */
+function italianOperators(text) {
+  return tokens(text, 'it')
+    .map(withoutAccents)
+    .filter(word => ITALIAN_OPERATORS.has(word));
+}
+const ITALIAN_OPERATORS = new Set(['per', 'piu', 'meno', 'diviso']);
+
+// Un mot par nombre, cherché sans accents (key). Les mots s'additionnent quand Whisper coupe un
+// nombre (« mille duecentocinquanta », « cento venti ») ; « cento », « mille » et « mila » écrits
+// à part multiplient ce qui précède (« tre cento », « due mila »)
+WORDS.set('it', {
+  units: ITALIAN_VALUES,
+  hundreds: ['cento'],
+  thousands: ['mille', 'mila'],
+  joiners: [],
+  key: withoutAccents,
+  operators: italianOperators,
 });
 
 // Coréen : chaque mot est découpé en nombres et en syllabes (said/ko-read.mjs), le nombre en
@@ -956,6 +1053,42 @@ WHISPER_SPELLINGS.set('ja', [
   [/^線は(?=\d+でわりきれる)/g, '1000は'],
   ...JAPANESE_SPELLINGS,
 ]);
+// Allemand, relevé sur les 9 942 clips de Sulafat (8/12/2026) : le séparateur des milliers, le
+// nombre collé à « mal » (« zweimal fünf », « Achtmal. Wie viel ist 48? »), « jedesmal », les
+// intitulés à trait d'union écrits en un mot ou coupés ailleurs, et les signes à la place des mots
+WHISPER_SPELLINGS.set('de', [
+  [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
+  // Seulement devant un autre mot, même après un point ou un point d'interrogation que Whisper
+  // ajoute : « Versuch es noch einmal. » en fin de phrase reste un mot
+  [
+    /\b(ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf)mal(?=[,.?]?\s+(?:\d|\p{L}))/giu,
+    '$1 mal',
+  ],
+  // « jedes Mal » des énoncés, écrit en un mot : le « Mal » compte parmi les mots de calcul
+  [/\bjedesmal\b/gi, 'jedes Mal'],
+  // « Stoppuhr-Modus » écrit « Stopp-Uhrmodus », « Abenteuer-Modus » écrit « Abenteuermodus »
+  [/\bStopp-\s?Uhr/gi, 'Stoppuhr'],
+  [/(?<=\p{L})modus\b/giu, ' Modus'],
+  // « 10. Reihe » : « Zehnerreihe », que Whisper écrit comme un rang (une écoute à l'aveugle
+  // entend bien « Zehnerreihe »)
+  [/(?<=\d)\.\s*Reihe\b/g, 'er-Reihe'],
+  [/(\d)\s*[x×*]\s*(?=\d)/gi, '$1 mal '],
+  [/(\d)\s*\+\s*(?=\d)/g, '$1 plus '],
+  [/(\d)\s*[-−–]\s*(?=\d)/g, '$1 minus '],
+  [/(\d)\s*[÷/:]\s*(?=\d)/g, '$1 geteilt durch '],
+  [/(\d)\s*=\s*(?=\d)/g, '$1 ist '],
+]);
+
+// Italien : le séparateur des milliers, et les signes à la place des mots, question à trou
+// comprise (« 7 x quanto fa 21 » : le signe n'y est pas suivi d'un chiffre)
+WHISPER_SPELLINGS.set('it', [
+  [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
+  [/(\d)\s*[x×*]\s*(?=\d|quanto\b)/gi, '$1 per '],
+  [/(\d)\s*\+\s*(?=\d|quanto\b)/gi, '$1 più '],
+  [/(\d)\s*[-−]\s*(?=\d|quanto\b)/gi, '$1 meno '],
+  [/(\d)\s*[÷/:]\s*(?=\d|quanto\b)/gi, '$1 diviso '],
+  [/(\d)\s*=\s*(?=\d)/g, '$1 fa '],
+]);
 
 /**
  * Vocabulaire donné à Whisper pour une seconde écoute : les mots de calcul et les nombres de la
@@ -989,9 +1122,6 @@ export function secondListenings(lang) {
     { name: 'vocabulaire', leadSilence: LEAD_SILENCE_SECONDS, prompt },
   ];
 }
-
-/** Mot sans ses accents : Whisper les oublie souvent (« Facil » pour « Fácil ») */
-const withoutAccents = word => word.normalize('NFD').replaceAll(/\p{M}/gu, '');
 
 /** Transcription aux écritures de Whisper ramenées (voir WHISPER_SPELLINGS) */
 function respelled(heard, lang) {

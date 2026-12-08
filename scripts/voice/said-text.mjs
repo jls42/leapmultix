@@ -18,9 +18,14 @@
 // toute la phrase, et non du seul mot qui suit. Le hindi aussi (said/hi.mjs), pour l'inverse :
 // ses nombres ne s'accordent avec rien, mais chacun de 1 à 99 a son mot. Le coréen de même
 // (said/ko.mjs) : deux séries de nombres, choisies par le compteur qui suit. Le japonais
-// (said/ja.mjs) écrit le nombre en hiragana avec le compteur qui le contracte.
+// (said/ja.mjs) écrit le nombre en hiragana avec le compteur qui le contracte. L'allemand
+// (said/de.mjs) écrit chaque nombre en un mot, et seul « 1 » y change avec ce qui le suit.
+// L'italien (said/it.mjs) garde ses nombres en chiffres, sauf « 1 », toujours en lettres (« una
+// scatola », « uno per 7 »), et le nombre d'un article élidé (« dell'otto »).
 import { hasCountedNumber, said as arabicSaid } from './said/ar.mjs';
+import { hasCountedOne as germanAgrees, said as germanSaid } from './said/de.mjs';
 import { said as hindiSaid } from './said/hi.mjs';
+import { hasCountedOne as italianAgrees, said as italianSaid } from './said/it.mjs';
 import { said as japaneseSaid } from './said/ja.mjs';
 import { said as koreanSaid } from './said/ko.mjs';
 
@@ -380,6 +385,8 @@ const SENTENCE_RULES = new Map([
   ['hi', { said: hindiSaid, agrees: () => false }],
   ['ko', { said: koreanSaid, agrees: () => false }],
   ['ja', { said: japaneseSaid, agrees: () => false }],
+  ['de', { said: germanSaid, agrees: germanAgrees }],
+  ['it', { said: italianSaid, agrees: italianAgrees }],
 ]);
 
 /** Un nombre en chiffres, isolé (ni collé à une lettre, ni à un autre chiffre) */

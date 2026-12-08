@@ -51,11 +51,10 @@ describe('Langues ouvertes : les pages citent celles-là, et elles seules', () =
     expectOpenOnly(texts.faq_a7, lang, 'faq_a7');
     expect(texts.faq_a7).toContain(String(OPEN.length));
     expectOpenOnly(texts.about_features_multilingual, lang, 'about_features_multilingual');
-    // Toute langue ouverte a sa voix enregistrée : la FAQ n'annonce plus la voix de l'appareil
-    // « dans les autres langues »
-    for (const code of OPEN.filter(open => open !== 'fr')) {
-      expect(texts.faq_a8.toLowerCase()).toContain(nameIn(code, lang));
-    }
+    // Toute langue ouverte a sa voix enregistrée : la FAQ et la ligne « voix » d'« À propos »
+    // nomment chacune d'elles, et aucune langue fermée
+    expectOpenOnly(texts.faq_a8, lang, 'faq_a8');
+    expectOpenOnly(texts.about_features_voice, lang, 'about_features_voice');
   });
 
   test('la page d’accueil dit la même chose que la traduction française', () => {
@@ -65,6 +64,7 @@ describe('Langues ouvertes : les pages citent celles-là, et elles seules', () =
     // Dans la page (FAQ, « À propos ») et dans ses données pour les moteurs de recherche
     expect(page.split(flat(texts.faq_a7)).length - 1).toBe(2);
     expect(page).toContain(flat(texts.about_features_multilingual));
+    expect(page).toContain(flat(texts.about_features_voice));
     const featured = /"Support multilingue \(([^)]*)\)"/.exec(page);
     expectOpenOnly(featured[1], 'fr', 'featureList');
   });
@@ -120,7 +120,7 @@ describe('Langues du jeu', () => {
     const voices = Object.keys(JSON.parse(fs.readFileSync('scripts/voice/voices.json', 'utf8')));
     expect(LANGUAGE_CODES.filter(code => hasRecordedVoice(code))).toEqual(voices);
     expect(hasRecordedVoice('pt-BR')).toBe(true);
-    expect(hasRecordedVoice('de-AT')).toBe(false);
+    expect(hasRecordedVoice('nl-BE')).toBe(false);
     expect(hasRecordedVoice('tr')).toBe(false);
     expect(hasRecordedVoice(null)).toBe(false);
   });

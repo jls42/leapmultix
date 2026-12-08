@@ -293,44 +293,49 @@ describe('langues fermées : ce que voit un joueur', () => {
     setDeviceLanguages(['tr-TR']);
     LanguageScreen.open(opener);
     expect(codes()).toEqual(OPEN);
-    expect(OPEN).not.toContain('de');
-    // Coréen et japonais sont ouverts depuis la v121
-    expect(OPEN).toEqual(expect.arrayContaining(['ja', 'ko']));
+    expect(OPEN).not.toContain('nl');
+    // Coréen et japonais sont ouverts depuis la v121, allemand et italien depuis la v122
+    expect(OPEN).toEqual(expect.arrayContaining(['de', 'it', 'ja', 'ko']));
   });
 
   test('une langue fermée réglée sur l’appareil ne compte pas', () => {
-    expect(OPEN).not.toContain('de');
+    expect(OPEN).not.toContain('nl');
     expect(OPEN).not.toContain('zh');
-    expect(deviceLanguages({ languages: ['de-DE', 'en-US', 'zh-CN'] })).toEqual(['en']);
-    setDeviceLanguages(['de-DE', 'en-US']);
+    expect(deviceLanguages({ languages: ['nl-NL', 'en-US', 'zh-CN'] })).toEqual(['en']);
+    setDeviceLanguages(['nl-NL', 'en-US']);
     LanguageScreen.open(opener);
     expect(codes()).toEqual(['en', ...OPEN.filter(code => code !== 'en')]);
   });
 
   test('une langue ouverte réglée sur l’appareil compte, à sa place dans l’ordre de l’appareil', () => {
-    expect(deviceLanguages({ languages: ['ko-KR', 'de-DE', 'ja-JP'] })).toEqual(['ko', 'ja']);
-    setDeviceLanguages(['ko-KR', 'de-DE', 'ja-JP']);
+    expect(deviceLanguages({ languages: ['ko-KR', 'nl-NL', 'ja-JP'] })).toEqual(['ko', 'ja']);
+    setDeviceLanguages(['ko-KR', 'nl-NL', 'ja-JP']);
     LanguageScreen.open(opener);
     expect(codes()).toEqual(['ko', 'ja', ...OPEN.filter(code => !['ko', 'ja'].includes(code))]);
+    // Allemand et italien de même, d'où qu'ils viennent (« de-AT », « it-CH »)
+    expect(deviceLanguages({ languages: ['it-CH', 'nl-NL', 'de-AT'] })).toEqual(['it', 'de']);
   });
 
   test('une langue fermée restée dans le stockage se lit comme le français, sans y être récrite', () => {
-    expect(OPEN).not.toContain('de');
-    Storage.saveLanguage('de');
+    expect(OPEN).not.toContain('nl');
+    Storage.saveLanguage('nl');
     expect(currentLanguage()).toBe('fr');
     LanguageScreen.open(opener);
     expect(
       options().find(option => option.getAttribute('aria-current') === 'true').dataset.lang
     ).toBe('fr');
-    expect(Storage.loadLanguage()).toBe('de');
+    expect(Storage.loadLanguage()).toBe('nl');
   });
 
   test('une langue ouverte restée dans le stockage est la langue en cours', () => {
-    Storage.saveLanguage('ko');
-    expect(currentLanguage()).toBe('ko');
-    LanguageScreen.open(opener);
-    expect(
-      options().find(option => option.getAttribute('aria-current') === 'true').dataset.lang
-    ).toBe('ko');
+    for (const code of ['ko', 'de', 'it']) {
+      Storage.saveLanguage(code);
+      expect(currentLanguage()).toBe(code);
+      LanguageScreen.open(opener);
+      expect(
+        options().find(option => option.getAttribute('aria-current') === 'true').dataset.lang
+      ).toBe(code);
+      LanguageScreen.close();
+    }
   });
 });

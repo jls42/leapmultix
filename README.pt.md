@@ -134,10 +134,10 @@ LeapMultix oferece um treino completo das 4 operações aritméticas em **todos 
 ### 🌍 Funcionalidades transversais
 
 - **Vários utilizadores**: um perfil por criança, com o respetivo progresso; num computador de sala de aula, nomes ordenados, filtro a partir de 10 jogadores, reciclagem durante 30 dias e cópia de segurança dos jogadores num ficheiro
-- **Multilingue**: francês, inglês, espanhol, português, japonês e coreano; o idioma escolhe-se com o botão «Idioma» do menu
+- **Multilingue**: francês, inglês, espanhol, português, alemão, italiano, japonês e coreano; o idioma escolhe-se com o botão «Idioma» do menu
 - **Personalização**: avatares (o primeiro à escolha, os restantes desbloqueados com as moedas ganhas ao jogar, 50 moedas cada), temas de cores e fundos
 - **Acessibilidade**: navegação completa por teclado, suporte tátil, pausa no Arcade, tamanho do texto e contraste elevado; verificada com axe-core, sem violações WCAG de nível A ou AA nos ecrãs percorridos
-- **Voz gravada**: o jogo consegue ler perguntas e incentivos com uma voz sintetizada pré-gravada, recorrendo automaticamente à voz do dispositivo como alternativa. As vozes não estão neste repositório: o site leapmultix.jls42.org disponibiliza Lucie em francês, Sulafat em inglês, espanhol, português, japonês e coreano e, à escolha, Sulafat e Marie em francês e Jane em inglês (consulte [Voz gravada](#-voz-gravada))
+- **Voz gravada**: o jogo consegue ler perguntas e incentivos com uma voz sintetizada pré-gravada, recorrendo automaticamente à voz do dispositivo como alternativa. As vozes não estão neste repositório: o site leapmultix.jls42.org disponibiliza Lucie em francês, Sulafat em inglês, espanhol, português, alemão, italiano, japonês e coreano e, à escolha, Sulafat e Marie em francês e Jane em inglês (consulte [Voz gravada](#-voz-gravada))
 - **Responsivo em dispositivos móveis**: interface otimizada para tablets e smartphones
 - **Sistema de progressão**: painel por perfil (partidas, recordes e tabuadas a rever, detalhados por operação), distintivos, desafios diários, moedas (no Crono, na Aventura, no Desafio e no Desafio do dia)
 
@@ -605,7 +605,7 @@ estados contextuais, o que define os requisitos mínimos:
 
 ## 🌍 Localização
 
-O jogo está traduzido em 15 idiomas: francês (idioma de referência), inglês, espanhol, português, alemão, italiano, neerlandês, sueco, polaco, romeno, hindi, árabe, japonês, coreano e chinês. Seis são oferecidos aos jogadores: francês, inglês, espanhol, português, japonês e coreano. Os outros ficam fechados até terem a sua voz gravada (`open` na lista de idiomas).
+O jogo está traduzido em 15 idiomas: francês (idioma de referência), inglês, espanhol, português, alemão, italiano, neerlandês, sueco, polaco, romeno, hindi, árabe, japonês, coreano e chinês. Oito são oferecidos aos jogadores: francês, inglês, espanhol, português, alemão, italiano, japonês e coreano. Os outros ficam fechados até a sua voz estar pronta (`open` na lista de idiomas).
 
 A lista de idiomas está em `js/core/languages.js` (código, nome na sua própria escrita, sentido de leitura, idioma pedido à voz do dispositivo). Acrescentar um idioma é uma entrada nessa lista e o seu ficheiro `assets/translations/<code>.json`: depois, os testes dizem o que falta.
 
@@ -705,7 +705,7 @@ npm run serve
 O site disponibilizado pelo autor fornece vozes de síntese gravadas:
 
 - em francês, **Lucie**, criada com ElevenLabs (modelo Eleven v4);
-- em inglês britânico, em espanhol de Espanha, em português do Brasil, em japonês e em coreano, **Sulafat**, criada com Google Cloud Text-to-Speech (voz Chirp 3 HD);
+- em inglês britânico, em espanhol de Espanha, em português do Brasil, em alemão, em italiano, em japonês e em coreano, **Sulafat**, criada com Google Cloud Text-to-Speech (voz Chirp 3 HD);
 - à escolha do jogador, **Sulafat** em francês, para manter a mesma voz de um idioma para o outro;
 - também à escolha do jogador, **Marie** em francês e **Jane** em inglês, criadas com Mistral AI (Voxtral TTS).
 

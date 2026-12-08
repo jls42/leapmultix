@@ -1,0 +1,191 @@
+{
+  "examples": [
+    "--- énoncé : « una » devant un nom féminin, « un » devant un nom masculin ou « altro »",
+    [
+      "Se ho 1 scatola da 1 mela, quante mele ho in tutto?",
+      "Se ho una scatola da una mela, quante mele ho in tutto?"
+    ],
+    [
+      "Se ho 1 scatola da 10 mele, quante mele ho in tutto?",
+      "Se ho una scatola da 10 mele, quante mele ho in tutto?"
+    ],
+    [
+      "Se ho 10 scatole da 1 mela, quante mele ho in tutto?",
+      "Se ho 10 scatole da una mela, quante mele ho in tutto?"
+    ],
+    [
+      "Se ho 9 scatole da 2 mele, quante mele ho in tutto?",
+      "Se ho 9 scatole da 2 mele, quante mele ho in tutto?"
+    ],
+    [
+      "C'è 1 gruppo di 1 bambino. Quanti bambini ci sono in tutto?",
+      "C'è un gruppo di un bambino. Quanti bambini ci sono in tutto?"
+    ],
+    [
+      "Ci sono 10 gruppi di 1 bambino. Quanti bambini ci sono in tutto?",
+      "Ci sono 10 gruppi di un bambino. Quanti bambini ci sono in tutto?"
+    ],
+    [
+      "Ci sono 6 gruppi di 6 bambini. Quanti bambini ci sono in tutto?",
+      "Ci sono 6 gruppi di 6 bambini. Quanti bambini ci sono in tutto?"
+    ],
+    [
+      "Un razzo fa 1 salto di 1 casella. Quante caselle percorre in tutto?",
+      "Un razzo fa un salto di una casella. Quante caselle percorre in tutto?"
+    ],
+    [
+      "Un razzo fa 10 salti di 1 casella. Quante caselle percorre in tutto?",
+      "Un razzo fa 10 salti di una casella. Quante caselle percorre in tutto?"
+    ],
+    [
+      "Un razzo fa 9 salti di 4 caselle. Quante caselle percorre in tutto?",
+      "Un razzo fa 9 salti di 4 caselle. Quante caselle percorre in tutto?"
+    ],
+    [
+      "Hai 1 biglia rossa e 1 biglia blu. Quante biglie hai in tutto?",
+      "Hai una biglia rossa e una biglia blu. Quante biglie hai in tutto?"
+    ],
+    [
+      "Hai 10 biglie rosse e 1 biglia blu. Quante biglie hai in tutto?",
+      "Hai 10 biglie rosse e una biglia blu. Quante biglie hai in tutto?"
+    ],
+    [
+      "Hai 3 biglie rosse e 4 biglie blu. Quante biglie hai in tutto?",
+      "Hai 3 biglie rosse e 4 biglie blu. Quante biglie hai in tutto?"
+    ],
+    "« un ramo » est déjà écrit en lettres ; « 1 altro » se dit « un altro »",
+    [
+      "C'è 1 uccellino su un ramo, poi ne arriva 1 altro. Quanti uccellini ci sono in tutto?",
+      "C'è un uccellino su un ramo, poi ne arriva un altro. Quanti uccellini ci sono in tutto?"
+    ],
+    [
+      "Ci sono 10 uccellini su un ramo, poi ne arriva 1 altro. Quanti uccellini ci sono in tutto?",
+      "Ci sono 10 uccellini su un ramo, poi ne arriva un altro. Quanti uccellini ci sono in tutto?"
+    ],
+    [
+      "C'è 1 uccellino su un ramo, poi ne arrivano altri 10. Quanti uccellini ci sono in tutto?",
+      "C'è un uccellino su un ramo, poi ne arrivano altri 10. Quanti uccellini ci sono in tutto?"
+    ],
+    [
+      "Ho 1 cioccolatino nel cestino e ne aggiungo 1 altro. Quanti cioccolatini ho?",
+      "Ho un cioccolatino nel cestino e ne aggiungo un altro. Quanti cioccolatini ho?"
+    ],
+    [
+      "Ho 9 cioccolatini nel cestino e ne aggiungo 1 altro. Quanti cioccolatini ho?",
+      "Ho 9 cioccolatini nel cestino e ne aggiungo un altro. Quanti cioccolatini ho?"
+    ],
+    "--- énoncé : « 1 » pronom s'écrit « uno » (« ne scoppia uno. », « ne dai uno al tuo amico »)",
+    [
+      "C'è 1 palloncino e ne scoppia 1. Quanti palloncini restano?",
+      "C'è un palloncino e ne scoppia uno. Quanti palloncini restano?"
+    ],
+    [
+      "Ci sono 10 palloncini e ne scoppia 1. Quanti palloncini restano?",
+      "Ci sono 10 palloncini e ne scoppia uno. Quanti palloncini restano?"
+    ],
+    [
+      "Ci sono 15 palloncini e ne scoppiano 10. Quanti palloncini restano?",
+      "Ci sono 15 palloncini e ne scoppiano 10. Quanti palloncini restano?"
+    ],
+    [
+      "Hai 1 pastello e ne dai 1 al tuo amico. Quanti pastelli ti restano?",
+      "Hai un pastello e ne dai uno al tuo amico. Quanti pastelli ti restano?"
+    ],
+    [
+      "Hai 10 pastelli e ne dai 1 al tuo amico. Quanti pastelli ti restano?",
+      "Hai 10 pastelli e ne dai uno al tuo amico. Quanti pastelli ti restano?"
+    ],
+    [
+      "Ho 1 biscotto e ne mangio 1. Quanti biscotti mi restano?",
+      "Ho un biscotto e ne mangio uno. Quanti biscotti mi restano?"
+    ],
+    [
+      "Ho 16 biscotti e ne mangio 1. Quanti biscotti mi restano?",
+      "Ho 16 biscotti e ne mangio uno. Quanti biscotti mi restano?"
+    ],
+    "--- découverte : récitation en chiffres, sauf 1 (« uno », majuscule en tête de phrase) ; nom d'une table : en lettres après l'article élidé, en chiffres après « del »",
+    ["1 per 1 fa 1", "Uno per uno fa uno"],
+    ["10 per 1 fa 10", "10 per uno fa 10"],
+    ["7 per 8 fa 56", "7 per 8 fa 56"],
+    ["1 più 1 fa 2", "Uno più uno fa 2"],
+    ["108 diviso 12 fa 9", "108 diviso 12 fa 9"],
+    ["Tabellina dell'1", "Tabellina dell'uno"],
+    ["Tabellina dell'8", "Tabellina dell'otto"],
+    ["Tabellina del 7", "Tabellina del 7"],
+    ["Tabellina del 10", "Tabellina del 10"],
+    ["Sottrazione, Difficile", "Sottrazione, Difficile"],
+    "--- vrai ou faux",
+    ["1 meno 1 fa 0", "Uno meno uno fa 0"],
+    ["10 per 7 fa 72", "10 per 7 fa 72"],
+    ["18 diviso 9 fa 1", "18 diviso 9 fa uno"],
+    "Ni 21, ni 11, ni 10 ne sont le nombre 1",
+    ["21 meno 1 fa 20", "21 meno uno fa 20"],
+    ["11 meno 10 fa 1", "11 meno 10 fa uno"],
+    "--- question courte",
+    ["1 meno 1?", "Uno meno uno?"],
+    ["17 più 10?", "17 più 10?"],
+    "--- question à trou",
+    ["1 meno quanto fa 0?", "Uno meno quanto fa 0?"],
+    ["10 per quanto fa 70?", "10 per quanto fa 70?"],
+    "--- divisibilité : grands nombres en chiffres, 1001 compris",
+    ["1000 è divisibile per 10", "1000 è divisibile per 10"],
+    ["1001 è divisibile per 10", "1001 è divisibile per 10"],
+    ["2213 è divisibile per 9", "2213 è divisibile per 9"],
+    "--- annonce, phrase fixe, bravo, bienvenue : aucun chiffre, rien ne change",
+    ["Modalità Avventura", "Modalità Avventura"],
+    ["Ottimo! Hai trovato una coppia!", "Ottimo! Hai trovato una coppia!"],
+    ["Voce attivata", "Voce attivata"],
+    ["Ottimo, è giusto!", "Ottimo, è giusto!"],
+    [
+      "Ciao! Grazie di aver scelto me, ci divertiremo un sacco insieme!",
+      "Ciao! Grazie di aver scelto me, ci divertiremo un sacco insieme!"
+    ],
+    "--- erreur, bonne réponse : le nombre en chiffres, sauf 1 (« 1. » risque d'être lu « primo »)",
+    ["Sbagliato! La risposta giusta è 1.", "Sbagliato! La risposta giusta è uno."],
+    ["Sbagliato! La risposta giusta è 21.", "Sbagliato! La risposta giusta è 21."],
+    ["Sbagliato! La risposta giusta è Vero.", "Sbagliato! La risposta giusta è Vero."],
+    ["Sì, 0!", "Sì, 0!"],
+    ["Sì, 1!", "Sì, uno!"],
+    ["Sì, 21!", "Sì, 21!"],
+    "--- question",
+    ["Quanto fa 1 per 10?", "Quanto fa uno per 10?"],
+    ["Quanto fa 10 per 1?", "Quanto fa 10 per uno?"],
+    ["Quanto fa 1 meno 1?", "Quanto fa uno meno uno?"],
+    ["Quanto fa 17 più 10?", "Quanto fa 17 più 10?"]
+  ],
+  "articleBeforeNoun": [
+    ["Ho 1 scatola.", "Ho una scatola."],
+    ["Ho 2 scatole.", "Ho 2 scatole."],
+    ["1 scatola e 1 gruppo", "Una scatola e un gruppo"],
+    ["Bene! 1 mela.", "Bene! Una mela."],
+    ["Ho 1 Biglia", "Ho una Biglia"],
+    ["Ho 1  mela", "Ho una  mela"],
+    "Un nombre qui finit par 1 n'est pas 1 : il reste en chiffres (« ventuno », « undici »)",
+    ["Ho 21 scatole e 11 mele.", "Ho 21 scatole e 11 mele."],
+    ["Ho 21 mela.", "Ho 21 mela."],
+    ["Ho 1000 mela.", "Ho 1000 mela."],
+    ["", ""]
+  ],
+  "isolatedOne": [
+    ["Quanto fa 1 per 1?", "Quanto fa uno per uno?"],
+    ["1 per 7 fa 7. 7 per 1 fa 7.", "Uno per 7 fa 7. 7 per uno fa 7."],
+    ["Giusto! 1!", "Giusto! Uno!"],
+    ["Ne resta 1? Sì, 1.", "Ne resta uno? Sì, uno."],
+    ["(1)", "(uno)"],
+    ["Costa 1,5 euro, o 0,1, o 1.000 lire", "Costa 1,5 euro, o 0,1, o 1.000 lire"],
+    "Collé à une lettre : ce n'est pas un nombre",
+    ["A1 mela e 1a", "A1 mela e 1a"]
+  ],
+  "afterElision": [
+    ["Tabellina dell'11", "Tabellina dell'undici"],
+    ["Dall'1 all'8, poi nell'80", "Dall'uno all'otto, poi nell'ottanta"],
+    ["L'1 e l'8", "L'uno e l'otto"],
+    "Apostrophe typographique : la même règle",
+    ["Tabellina dell’8", "Tabellina dell’otto"],
+    "Après « del », après une apostrophe suivie d'une espace, ou au-delà de 9 999 : en chiffres",
+    ["Tabellina del 7", "Tabellina del 7"],
+    ["C'è 1 gruppo e c'è 8", "C'è un gruppo e c'è 8"],
+    ["Tabellina dell'10000", "Tabellina dell'10000"],
+    ["Dell'1,5", "Dell'1,5"]
+  ]
+}

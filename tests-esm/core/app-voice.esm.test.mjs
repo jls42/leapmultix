@@ -31,11 +31,16 @@ describe('La langue du téléphone', () => {
     [['ko-KR', 'es-ES'], 'ko'],
     [['ja-JP'], 'ja'],
     [['tr-TR', 'ja-JP', 'ko-KR'], 'ja'],
+    // Allemand et italien, ouverts en v122
+    [['de-DE', 'es-ES'], 'de'],
+    [['it-IT'], 'it'],
+    [['de-AT', 'it-CH'], 'de'],
     // Une langue encore fermée ne compte pas : la langue offerte qui suit, sinon l'anglais
-    [['de-DE', 'es-ES'], 'es'],
+    [['nl-NL', 'es-ES'], 'es'],
     [['zh-CN'], 'en'],
-    [['de-DE', 'zh-CN', 'ar-SA'], 'en'],
-    [['de-DE', 'ar-SA', 'ko-KR'], 'ko'],
+    [['nl-NL', 'zh-CN', 'ar-SA'], 'en'],
+    [['nl-NL', 'ar-SA', 'ko-KR'], 'ko'],
+    [['nl-NL', 'hi-IN', 'it-IT'], 'it'],
     [[], 'en'],
     [undefined, 'en'],
   ])('%j donne « %s »', (languages, expected) => {
