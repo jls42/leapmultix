@@ -6,7 +6,10 @@
  *   la voix, pendant une partie, ou après un « Plus tard » pour cette langue ;
  * - les réglages (Accessibilité & Contrôles) gardent un bouton pour la demander, avec
  *   l'avancement du téléchargement ;
- * - à son arrivée, l'index des voix est relu : la voix enregistrée parle aussitôt.
+ * - pendant le téléchargement, un message reste à l'écran et dit l'avancement (la voix de
+ *   l'appareil peut se taire dans une langue qu'elle ne connaît pas), puis l'arrivée ;
+ * - à son arrivée, l'index des voix est relu, même si le joueur a quitté la langue entre-temps :
+ *   la voix enregistrée parle aussitôt.
  * Dans une langue où le jeu n'a pas de voix enregistrée, il n'y a rien à télécharger : ni
  * question ni bouton, le jeu lit avec la voix de l'appareil.
  * Sur le site, rien de tout cela n'existe : aucun plugin, donc aucune question ni bouton.
@@ -18,7 +21,7 @@ import { hasRecordedVoice } from './core/languages.js';
 import Storage from './core/storage.js';
 import { gameInProgress } from './game-exit.js';
 import { getCurrentLanguage } from './i18n-store.js';
-import { showNotification } from './notifications.js';
+import { showNotification, showProgressNotification } from './notifications.js';
 import { getTranslation } from './utils-es6.js';
 import { reloadVoiceIndex } from './voice-clips.js';
 
@@ -35,6 +38,8 @@ const state = {
   deps: null,
   /** État de la voix de la langue du jeu : { lang, state, percent }, ou null */
   current: null,
+  /** Message d'avancement du téléchargement en cours : { lang, step, toast }, ou null */
+  progress: null,
 };
 
 function defaultDeps() {
@@ -46,6 +51,7 @@ function defaultDeps() {
     translate: getTranslation,
     confirm: confirmDialog,
     notify: message => showNotification('info', '', message),
+    progress: message => showProgressNotification('info', message),
     inGame: gameInProgress,
     reloadIndex: reloadVoiceIndex,
   };
@@ -87,7 +93,11 @@ export async function startVoiceDownload(lang = state.deps?.lang()) {
   const { deps } = state;
   if (!deps?.voice || !lang) return;
   publish({ lang, state: DOWNLOADING, percent: 0 });
-  deps.notify(deps.translate('voice_download_started'));
+  state.progress = {
+    lang,
+    step: -1,
+    toast: deps.progress(deps.translate('voice_download_started')),
+  };
   try {
     await deps.voice.call('download', { lang });
   } catch {
@@ -97,8 +107,31 @@ export async function startVoiceDownload(lang = state.deps?.lang()) {
 }
 
 function failed(lang) {
-  publish({ lang, state: MISSING, percent: 0 });
-  state.deps.notify(state.deps.translate('voice_download_failed'));
+  if (lang === state.deps.lang()) publish({ lang, state: MISSING, percent: 0 });
+  endProgress(lang, state.deps.translate('voice_download_failed'));
+}
+
+/** L'avancement se lit à l'écran, par paliers de 10 % (la région live ne l'annonce pas sans fin) */
+function showProgress(lang, percent) {
+  const step = Math.floor(percent / 10);
+  if (state.progress?.lang !== lang || step <= state.progress.step) return;
+  state.progress.step = step;
+  state.progress.toast.update(
+    state.deps.translate('voice_download_progress', { percent: step * 10 })
+  );
+}
+
+/**
+ * Fin du téléchargement : le message d'avancement dit la fin et se referme ; sans lui (voix
+ * demandée depuis un autre écran), un message ordinaire, pour la langue du jeu seulement
+ */
+function endProgress(lang, message) {
+  if (state.progress?.lang === lang) {
+    state.progress.toast.finish(message);
+    state.progress = null;
+  } else if (lang === state.deps.lang()) {
+    state.deps.notify(message);
+  }
 }
 
 async function offer(lang) {
@@ -156,16 +189,25 @@ export async function checkVoiceDownload() {
 /** Un changement dit par l'appli : avancement, arrivée ou échec d'une voix demandée */
 async function onChange(change) {
   const { deps } = state;
-  if (!change || change.lang !== deps.lang()) return;
-  if (change.state === DOWNLOADING) {
-    publish({ lang: change.lang, state: DOWNLOADING, percent: change.percent ?? 0 });
-  } else if (change.state === FAILED) {
-    failed(change.lang);
-  } else if (change.state === INSTALLED) {
-    await deps.reloadIndex();
-    publish({ lang: change.lang, state: INSTALLED, percent: 100 });
-    deps.notify(deps.translate('voice_download_done'));
-  }
+  if (!change) return;
+  // Une voix arrivée se lit tout de suite, même pour une langue quittée entre-temps : sans
+  // relecture de l'index, le jeu y garderait la voix de l'appareil jusqu'au relancement
+  if (change.state === INSTALLED) await deps.reloadIndex();
+  const shown = change.lang === deps.lang();
+  if (change.state === DOWNLOADING) downloading(change.lang, change.percent ?? 0, shown);
+  else if (change.state === FAILED) failed(change.lang);
+  else if (change.state === INSTALLED) installed(change.lang, shown);
+}
+
+/** Avancement : l'état des réglages (langue du jeu seulement) et le message à l'écran */
+function downloading(lang, percent, shown) {
+  if (shown) publish({ lang, state: DOWNLOADING, percent });
+  showProgress(lang, percent);
+}
+
+function installed(lang, shown) {
+  if (shown) publish({ lang, state: INSTALLED, percent: 100 });
+  endProgress(lang, state.deps.translate('voice_download_done'));
 }
 
 /**

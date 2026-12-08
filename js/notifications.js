@@ -80,4 +80,48 @@ export function showNotification(type, icon, message, options = {}) {
   }, VISIBLE_MS);
   return notification;
 }
-export default { showNotification };
+/**
+ * Toast qui reste affiché tant qu'une tâche dure, et dont le texte change (avancement d'un
+ * téléchargement) ; il se referme VISIBLE_MS après finish(). La région live annonce chaque texte.
+ * @param {string} type - Variante : 'info'…
+ * @param {string} message - Premier texte
+ * @returns {{update: (message: string) => void, finish: (message: string) => void}}
+ */
+export function showProgressNotification(type, message) {
+  const notification = document.createElement('div');
+  notification.className = `notification notification-${type}`;
+  const text = createSafeElement('span', '', { class: 'notification-message' });
+  const body = createSafeElement('span', '', { class: 'notification-body' });
+  body.appendChild(text);
+  notification.appendChild(body);
+  getToastStack().appendChild(notification);
+  let current = String(message || '');
+  let shown = false;
+  let finished = false;
+  // Le premier texte arrive après l'insertion : la région live l'annonce
+  setTimeout(() => {
+    shown = true;
+    text.textContent = current;
+    notification.classList.add('active');
+  }, 10);
+  const write = next => {
+    current = String(next || '');
+    if (shown) text.textContent = current;
+  };
+  return {
+    update(next) {
+      if (!finished) write(next);
+    },
+    finish(last) {
+      if (finished) return;
+      finished = true;
+      write(last);
+      setTimeout(() => {
+        notification.classList.remove('active');
+        setTimeout(() => notification.remove(), EXIT_MS);
+      }, VISIBLE_MS);
+    },
+  };
+}
+
+export default { showNotification, showProgressNotification };
