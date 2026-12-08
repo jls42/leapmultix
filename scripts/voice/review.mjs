@@ -4,6 +4,8 @@
 // - dans les langues qui le demandent (secondListenings, transcript-compare.mjs), les clips
 //   signalés sont réécoutés, entre deux silences puis avec le vocabulaire de la langue : un
 //   clip que l'une de ces écoutes entend juste est confirmé ;
+// - avec --cohere, les clips encore signalés sont donnés à un autre modèle de transcription
+//   (Cohere Transcribe 2, cohere_transcribe.py) : il confirme de même ceux qu'il entend justes ;
 // - le contrôle de voice:check juge le rangement et les transcriptions ;
 // - la page d'écoute (voice:listen) montre ce qu'il faut écouter.
 // Aucun appel payant, rien de publié.
@@ -11,7 +13,7 @@
 // Usage :
 //   node scripts/voice/review.mjs --lang en [--out <dépôt des voix>] [--compare <liste>]
 //     [--skip-whisper] [--python <interpréteur>] [--transcripts <fichier.jsonl>]
-//     [--sample <n>] [--allow-missing] [--version <version>]
+//     [--sample <n>] [--allow-missing] [--version <version>] [--cohere <interpréteur>]
 //   --version      : une autre voix de la langue (alternatives.json) ; ses fichiers de
 //                    travail portent la version, pour ne pas se mêler à ceux de la voix par
 //                    défaut
@@ -19,12 +21,16 @@
 //                    courant)
 //   --transcripts  : transcriptions lues et complétées (défaut : transcripts-<langue>.jsonl)
 //   --skip-whisper : aucune transcription de plus, celles du fichier servent telles quelles
+//   --cohere       : interpréteur Python de Cohere Transcribe 2 (venv à part, voir
+//                    requirements-cohere.in) ; sans cette option, rien n'est lancé. Cette
+//                    écoute confirme un clip que Whisper signale ; elle ne voit pas un son
+//                    déformé, que garde la lecture littérale (literal.mjs)
 //   --compare      : page avant/après des clips refaits de la liste, au lieu de la page d'écoute
 // Fichiers du dossier courant (ignorés par git) : transcripts-<langue>.jsonl et
 // a-reecouter-<langue>.txt, ou transcripts-<langue>-<version>.jsonl et
 // a-reecouter-<langue>-<version>.txt avec --version. Page : <dépôt des voix>/ecoute/.
-// Code de sortie : 0 ; 1 si Whisper échoue, si le rangement est incohérent ou si une phrase
-// manque (sauf --allow-missing).
+// Code de sortie : 0 ; 1 si Whisper ou Cohere échoue, si le rangement est incohérent ou si une
+// phrase manque (sauf --allow-missing).
 
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -55,10 +61,27 @@ import {
   valueOption,
 } from './cli-options.mjs';
 
-const WHISPER_SCRIPT = path.join(
-  path.dirname(fileURLToPath(import.meta.url)),
-  'whisper_transcribe.py'
-);
+const HERE = path.dirname(fileURLToPath(import.meta.url));
+const WHISPER_SCRIPT = path.join(HERE, 'whisper_transcribe.py');
+const COHERE_SCRIPT = path.join(HERE, 'cohere_transcribe.py');
+
+/** Langues que Cohere Transcribe 2 transcrit (LANGUAGES de cohere_transcribe.py) */
+export const COHERE_LANGS = Object.freeze([
+  'ar',
+  'de',
+  'el',
+  'en',
+  'es',
+  'fr',
+  'it',
+  'ja',
+  'ko',
+  'nl',
+  'pl',
+  'pt',
+  'vi',
+  'zh',
+]);
 
 const CLI_OPTIONS = {
   '--lang': valueOption('lang'),
@@ -69,6 +92,7 @@ const CLI_OPTIONS = {
   '--transcripts': pathOption('transcripts'),
   '--sample': integerOption('sample'),
   '--skip-whisper': flagOption('skipWhisper'),
+  '--cohere': pathOption('cohere'),
   '--allow-missing': flagOption('allowMissing'),
 };
 
@@ -145,15 +169,75 @@ async function writeReviewPage(args, context) {
 async function listenAgain(args, paths, state, check) {
   let current = state;
   await inSequence(secondListenings(args.lang), async listening => {
-    const keys = (current.report.transcripts?.flagged ?? []).map(flag => flag.key);
+    const keys = flaggedKeys(current.report);
     if (keys.length === 0) return;
-    // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
-    fs.writeFileSync(args.againFile, `${keys.join('\n')}\n`);
+    writeAgainList(args.againFile, keys);
     console.log(`Seconde écoute (${listening.name}) : ${keys.length} clips signalés`);
     runWhisper({ ...args, paths, again: { ...listening, keys: args.againFile } });
     current = await check();
   });
   return current;
+}
+
+/** Empreintes des clips que la transcription signale encore */
+const flaggedKeys = report => (report.transcripts?.flagged ?? []).map(flag => flag.key);
+
+/** Liste des clips donnés à une seconde écoute, une empreinte par ligne */
+function writeAgainList(file, keys) {
+  // eslint-disable-next-line security/detect-non-literal-fs-filename -- fichier de travail du dossier courant, nommé par parseArgs : langue et version vérifiées (assertLangCode, registre des voix)
+  fs.writeFileSync(file, `${keys.join('\n')}\n`);
+}
+
+/**
+ * Lance Cohere Transcribe 2 sur les clips d'une liste : ses transcriptions s'ajoutent au
+ * fichier, sous le nom d'écoute « cohere »
+ * @param {{cohere: string, lang: string, paths: Object, transcripts: string, againFile: string}}
+ *   options - cohere : interpréteur Python du modèle
+ * @param {typeof spawnSync} [spawn]
+ */
+export function runCohere({ cohere, lang, paths, transcripts, againFile }, spawn = spawnSync) {
+  if (!fs.existsSync(cohere)) {
+    throw new Error(
+      `Interpréteur de Cohere introuvable : ${cohere}\n` +
+        'Installer une fois : python3 -m venv .venv-cohere && .venv-cohere/bin/pip install ' +
+        '-r scripts/voice/requirements-cohere.in'
+    );
+  }
+  const args = [COHERE_SCRIPT, '--manifest', paths.manifestFile, '--clips', paths.clipDir];
+  args.push('--lang', lang, '--out', transcripts, '--keys', againFile, '--listen', 'cohere');
+  // Environnement réduit, comme pour Whisper
+  const result = spawn(cohere, args, { stdio: 'inherit', env: childEnv() });
+  if (result.error) throw new Error(`Cohere n'a pas pu démarrer : ${result.error.message}`);
+  if (result.status !== 0) throw new Error(`Cohere a échoué (code ${result.status})`);
+}
+
+/**
+ * Seconde écoute par un autre modèle (--cohere), après celles de Whisper : les clips que la
+ * transcription signale encore lui sont donnés, puis le contrôle est refait. Un clip qu'il
+ * entend juste est confirmé, comme pour les autres secondes écoutes ; ce que les deux modèles
+ * signalent reste à réécouter. Rien sans l'option, ni dans une langue qu'il ne transcrit pas.
+ * @param {Object} args - Options de la commande (cohere : interpréteur du modèle)
+ * @param {Object} paths - Rangement de la voix
+ * @param {{transcripts: Object[]|undefined, report: Object}} state - Dernier contrôle
+ * @param {() => Promise<{transcripts: Object[]|undefined, report: Object}>} check
+ */
+async function listenWithCohere(args, paths, state, check) {
+  if (!args.cohere) return state;
+  if (!COHERE_LANGS.includes(args.lang)) {
+    console.log(`Seconde écoute par Cohere : langue « ${args.lang} » non couverte, rien de lancé`);
+    return state;
+  }
+  const keys = flaggedKeys(state.report);
+  if (keys.length === 0) return state;
+  writeAgainList(args.againFile, keys);
+  runCohere({ ...args, paths });
+  const after = await check();
+  const left = flaggedKeys(after.report).length;
+  console.log(
+    `Seconde écoute par Cohere : ${keys.length} clips signalés, ${keys.length - left} levés, ` +
+      `${left} signalés par les deux`
+  );
+  return after;
 }
 
 async function main(argv) {
@@ -176,6 +260,7 @@ async function main(argv) {
   if (!args.skipWhisper) {
     ({ transcripts, report } = await listenAgain(args, paths, { transcripts, report }, check));
   }
+  ({ transcripts, report } = await listenWithCohere(args, paths, { transcripts, report }, check));
   printSummary(report);
   writeFlagged(args.flagged, report);
   const context = {

@@ -776,7 +776,7 @@ function hindiOperators(text) {
 }
 WORDS.get('hi').operators = hindiOperators;
 
-function editDistance(a, b) {
+export function editDistance(a, b) {
   let row = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];

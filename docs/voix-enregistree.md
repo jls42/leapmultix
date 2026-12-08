@@ -488,6 +488,30 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
      (lignes `"listen"`) sans remplacer la première, qui seule dit qu'un clip est transcrit.
      Dans une langue sans seconde écoute, rien ne change.
 
+     **Seconde écoute par un autre modèle (Cohere)**, facultative :
+     `npm run voice:review -- --lang it --cohere .venv-cohere/bin/python`. Après les secondes
+     écoutes de Whisper, les clips encore signalés sont donnés à Cohere Transcribe 2
+     (`scripts/voice/cohere_transcribe.py`, poids ouverts, en local), un modèle de
+     transcription « à mots » comme Whisper, mais d'une autre famille ; le contrôle est refait,
+     et le résumé dit combien d'alertes il lève et combien les deux modèles signalent.
+     - **Ce qu'elle lève** : les erreurs propres à Whisper. Mesuré le 8/12/2026 sur les clips
+       que Whisper signalait : 5 sur 8 en italien, 109 sur 141 en coréen, 35 sur 64 en
+       japonais. Ce que les deux modèles signalent est une vraie ambiguïté, à écouter.
+     - **Ce qu'elle ne voit pas** : une voyelle déformée ou un nombre dit dans une autre
+       langue. Elle écrit « ventitré » pour un « vonti », « 11 » pour un « eleven » dit en
+       japonais, comme Whisper. **Elle confirme un clip signalé par Whisper, elle ne remplace
+       pas la lecture littérale**, qui passe sur tous les clips.
+     - **Langues** : ar, de, el, en, es, fr, it, ja, ko, nl, pl, pt, vi, zh. Ailleurs (hindi,
+       suédois, roumain), une ligne le dit et rien n'est lancé.
+     - **Installation, provisoire** : le modèle n'existe encore que dans la branche `main`
+       de transformers. `scripts/voice/requirements-cohere.in` la prend à un commit précis,
+       sans fichier à empreintes tant que c'est une source git (à remplacer par la version
+       publiée dès sa sortie) : `python3 -m venv .venv-cohere`, puis
+       `.venv-cohere/bin/pip install -r scripts/voice/requirements-cohere.in` (5,5 Go ; le
+       modèle pèse 4 Go). Le modèle se charge à un commit fixé, sans code distant, hors ligne
+       dès qu'il est en cache ; le script pose lui-même `USE_HUB_KERNELS=NO`, sans quoi la
+       bibliothèque télécharge des noyaux compilés au chargement.
+
    - `npm run voice:check -- --lang fr --probe` : chaque phrase a son clip, manifeste et
      fichiers concordent, chaque MP3 est valide et n'a pas bougé depuis sa génération.
    - **Whisper, en local** (modèle `large-v3-turbo`, GPU si présent) :
@@ -506,6 +530,92 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
      Les écritures de Whisper sans défaut de voix (« watt », « 18-4 », « 8 x 10 ») sont
      ramenées aux mots de la phrase avant la comparaison.
 
+   - **Lecture littérale**, le second instrument, à côté de Whisper :
+     `node scripts/voice/literal.mjs --lang ja` (langues de `scripts/voice/literal-models.json`).
+     - **Pourquoi** : Whisper comprend le sens et écrit le bon mot, même mal dit (« 11 » pour un
+       « イレブン », « 36 » pour « trente-si »). Un modèle wav2vec2 CTC n'a pas de dictionnaire : il
+       écrit lettre à lettre ce qui est prononcé (« いれぶん », « nein plas nein » pour « Neun plus
+       neun? »). Le juge (`scripts/voice/literal-compare.mjs`) compare cette écriture au texte
+       dit du clip, mis dans les lettres de la langue (nombres par le module de nombres, kanji
+       et katakana en hiragana, hangeul en sons).
+     - **Quand** : après `voice:review`, avant de publier une langue qui a son modèle ; puis
+       après chaque tour de refaits, avec `--keys <liste>`. Aucun appel payant, aucun clip
+       modifié. Le modèle ne relit que les clips nouveaux ou changés (fichier de travail
+       `literal-<langue>.jsonl`, avec le sha256 du clip, le commit du modèle et le silence de
+       la lecture) ; `--skip-transcription` rejuge sans relire.
+     - **Deux lectures par clip** : tel quel, puis entre deux silences de 0,5 s. Un clip
+       démarre net, et le modèle écrit alors de travers sa première syllabe (« み » pour
+       « に », « ぎっかける » pour « いっかける ») ; entre deux silences il l'écrit juste, mais
+       allonge la dernière (« はちい » pour « はち »). Sur les 9 485 clips japonais, la lecture
+       sans silence sort 29 clips, l'autre 27, pas les mêmes : 14 sortent des deux. Comme pour
+       la seconde écoute de Whisper, un clip qu'une des lectures écrit juste est confirmé.
+     - **Installation** (une fois) : `python3 -m venv .venv-literal`, puis
+       `.venv-literal/bin/pip install --require-hashes --only-binary :all: -r scripts/voice/requirements-literal.txt`
+       (5,4 Go installés, torch et ses bibliothèques CUDA) ; chaque modèle pèse 1,2 Go. Sur une
+       carte NVIDIA, 6 à 8 minutes par lecture pour 9 485 clips. Le décodage passe par ffmpeg.
+     - **Lire la sortie** : la répartition des écarts (distance d'édition / longueur du texte
+       attendu, pour la lecture la plus proche ; chaque tranche comprend sa borne haute, comme
+       le seuil), puis les clips douteux, du plus éloigné au moins éloigné, chacun avec sa
+       phrase, son texte dit, ce que le modèle a écrit (« ou bien » : l'autre lecture, quand
+       elle diffère) et sa raison ; leurs empreintes vont dans `a-refaire-<langue>.txt`, que
+       lit `generate.mjs --redo` (payant : avec accord).
+       Quatre raisons :
+       - « écart au-delà du seuil » de la langue (ja 0,20 ; ko 0,50 ; de 0,12 ; it 0,10) ;
+       - un mot confondu, quel que soit l'écart : « nein » entendu pour « neun », « bis » pour
+         « plus », « vonti » ou « vanti » pour « venti » ;
+       - « N plus proche de ce qui est entendu que M » : le texte dit de la phrase avec un
+         nombre décalé de un ressemble plus à l'écriture du modèle que le texte attendu. Dans
+         une phrase longue, un nombre faux pèse trop peu pour passer le seuil ;
+       - « illisible par le juge » : un kanji absent de sa table de lectures, un chiffre resté.
+         Le juge le dit toujours, il ne le laisse jamais gonfler l'écart en silence.
+     - **Un clip signalé n'est pas un clip faux**, et l'inverse non plus : c'est une écriture
+       de machine. Elle se lit à côté de celle de Whisper, puis le clip s'écoute ou se refait.
+     - **Bruits connus des modèles**, retirés des deux côtés avant de compter (chacun est
+       commenté dans le juge avec sa mesure) : allemand « minos », « plos » pour « minus »,
+       « plus » ; italien « tra i più » pour « tre più » en tête de phrase ; japonais « ある »
+       pour « わる » et l'inverse, « は » écrit « わ », voyelles longues et petits kana, forme
+       contractée devant « かける » (« いっかける », « ろっかける ») ; coréen
+       comparé par les sons (« 백이 » vaut « 빼기 », « 다븐 » vaut « 답은 »). Une fin en lettre
+       répétée (« eee », « ひひひひ ») n'est pas un son du clip : le modèle l'invente sur le
+       remplissage d'un lot, que le script coupe ; la règle qui la retire reste par sûreté.
+     - **Mesures du 8/12/2026** (voix en ligne, deux lectures) :
+       - allemand (9 942 clips, seuil 0,12) : aucun clip douteux ; 2 sortaient de la lecture
+         sans silence seule, aucun de l'autre ; 9 021 clips à écart nul ;
+       - italien (9 485 clips, seuil 0,10) : aucun clip douteux ; 1 sortait de la lecture
+         sans silence seule ; 8 740 à écart nul. Les trois clips que Whisper et Cohere
+         signalaient ensemble (« 1.800 » pour « 1008 », « 1.500 » pour « 1005 », « Se » pour
+         « 6 ») sont écrits justes par le modèle littéral (« milleotto », « millecinque »,
+         « sei ») : les modèles à mots se trompaient, pas la voix ;
+       - japonais : 14 clips douteux (13 au-delà de 0,20, 1 par le nombre voisin), tous
+         entendus justes par Whisper. Une écoute à l'aveugle par un autre modèle à mots en a
+         reçu 13 et en entend 12 justes : bruit probable du modèle, ils restent en ligne.
+         Deux restent à écouter : `byydd8jrn1` (« 1 かける 5 は 6 », où cette écoute entend
+         elle aussi « いっかける ») et `11p6lvoktw0` (le second « 11本 » écrit « じゅっぽん »,
+         sorti par le nombre voisin, jamais soumis à cette écoute). Le modèle écrit une forme
+         contractée pour « 1 かける » (« いっかける » : 79 clips sur 79 sans silence, 75 entre
+         deux silences) et pour « 6 かける » (« ろっかける » : 46 puis 41 sur 80), jamais pour
+         « 8 かける » ni « 10 かける » ; les deux écoutes à mots entendent presque toujours
+         « いち », « ろく » : c'est un bruit connu, retiré avant de compter ;
+       - coréen : **mesure seulement**. L'instrument sépare mal, avec ou sans silence : écart
+         médian 0,105, 1 683 clips au-delà de 0,20. Le modèle écrit mal les phrases courtes
+         de calcul (« 다섯 » pour « 답은 영 »), que Whisper entend justes. Le seuil est à 0,50
+         (22 clips, tous entendus justes par Whisper) et le nombre voisin ne signale qu'à
+         trois sons d'écart : plus de la moitié des nombres voisins (« 일 » et « 이 », « 삼 »
+         et « 사 ») restent hors de sa portée. La commande affiche la répartition et les clips
+         les plus éloignés, mais n'écrit pas `a-refaire-ko.txt` (`measureOnly` dans
+         `literal-models.json`) : en coréen, rien ne se refait d'après cet outil, les clips
+         se contrôlent par Whisper.
+     - **Modèles** : chacun est chargé au commit écrit dans `literal-models.json`, jamais à
+       `main`, sans code du dépôt distant. Japonais et coréen se lisent en safetensors
+       (exigé : pas de repli silencieux). Les dépôts allemand et italien n'ont que
+       `pytorch_model.bin` : il est lu par le chargeur restreint de torch (`weights_only`),
+       et la conversion automatique que propose le Hub (un autre commit) est coupée.
+     - **Ajouter une langue** : son modèle dans `literal-models.json` (dépôt, commit complet
+       lu sur `https://huggingface.co/api/models/<dépôt>`, format des poids) ; sa règle dans
+       `LANGUAGES` de `literal-compare.mjs` (lettres, sons, seuil, bruits, mots confondus) ;
+       son module de nombres si son texte dit garde des chiffres ; des chaînes réelles dans
+       `tests-esm/voice/fixtures/literal-compare.json`. Puis mesurer sur toute la voix : le
+       seuil et chaque bruit connu se règlent sur la répartition des écarts, pas d'avance.
    - **Écoute** : `npm run voice:listen -- --lang fr --transcripts transcripts-fr.jsonl`
      écrit une page locale (`ecoute/fr-<version>.html` dans le dépôt des voix) en deux
      parties marquées : « À écouter », les clips signalés ; puis « Pour la forme », un

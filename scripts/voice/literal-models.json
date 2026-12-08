@@ -1,0 +1,27 @@
+{
+  "ja": {
+    "repo": "vumichien/wav2vec2-large-xlsr-japanese-hiragana",
+    "revision": "017225bb128a6b1c6de9d58391f891908d69bc7b",
+    "weights": "safetensors",
+    "script": "hiragana"
+  },
+  "ko": {
+    "repo": "kresnik/wav2vec2-large-xlsr-korean",
+    "revision": "629c9a3501c10ba128bf3fa1eebb12af3be03f61",
+    "weights": "safetensors",
+    "script": "hangeul",
+    "measureOnly": true
+  },
+  "de": {
+    "repo": "jonatasgrosman/wav2vec2-large-xlsr-53-german",
+    "revision": "4b8a02957378d0f2da2ef74091156b032c485a89",
+    "weights": "pickle",
+    "script": "latin"
+  },
+  "it": {
+    "repo": "jonatasgrosman/wav2vec2-large-xlsr-53-italian",
+    "revision": "dab04a3e00d8326052f3fb22a6ff276b822f6131",
+    "weights": "pickle",
+    "script": "latin"
+  }
+}
