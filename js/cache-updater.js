@@ -4,7 +4,7 @@
  */
 
 // Version globale de l'application - doit correspondre à sw.js
-export const APP_VERSION = 'v124';
+export const APP_VERSION = 'v125';
 export const VERSION_PARAM = `v=${APP_VERSION}`;
 
 const runtime = globalThis;

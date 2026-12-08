@@ -54,7 +54,7 @@ describe('i18n : une langue encore fermée ne se choisit pas', () => {
     Storage.saveLanguage('fr');
   });
 
-  test.each(['zh', 'ar', 'nl-NL', 'xx', '', null])(
+  test.each(['zh', 'hi', 'nl-NL', 'xx', '', null])(
     'changeLanguage(%j) : rien n’est enregistré ni chargé',
     async requested => {
       expect(await changeLanguage(requested)).toBe(false);

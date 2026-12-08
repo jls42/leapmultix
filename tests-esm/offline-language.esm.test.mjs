@@ -45,13 +45,13 @@ describe('Page hors ligne', () => {
 
   test('une langue encore fermée, choisie ou réglée sur l’appareil, ne s’affiche pas', () => {
     const blocks = mountPage();
-    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['nl', 'ar']));
+    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['nl', 'hi']));
     // Restée dans le stockage : la langue de l'appareil décide
     expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"nl"'))).toBe('en');
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['en']);
     // Réglée sur l'appareil : la langue offerte qui suit
     mountPage();
-    expect(showOfflineLanguage(document, { languages: ['ar-EG', 'es-ES'] }, storage(null))).toBe(
+    expect(showOfflineLanguage(document, { languages: ['hi-IN', 'es-ES'] }, storage(null))).toBe(
       'es'
     );
     expect(document.documentElement.dir).toBe('ltr');
@@ -82,6 +82,20 @@ describe('Page hors ligne', () => {
       'it'
     );
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['it']);
+  });
+
+  test('arabe, ouvert : choisi dans le jeu ou réglé sur l’appareil, il s’affiche de droite à gauche', () => {
+    let blocks = mountPage();
+    expect(OPEN_LANGS).toContain('ar');
+    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"ar"'))).toBe('ar');
+    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ar']);
+    expect(document.documentElement.lang).toBe('ar');
+    expect(document.documentElement.dir).toBe('rtl');
+    blocks = mountPage();
+    expect(showOfflineLanguage(document, { languages: ['nl-NL', 'ar-EG'] }, storage(null))).toBe(
+      'ar'
+    );
+    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ar']);
   });
 
   test('sans langue enregistrée : la première langue de l’appareil que le jeu parle', () => {

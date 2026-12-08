@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v124'; // bump to trigger client update
+const VERSION = 'v125'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -126,6 +126,7 @@ const PRECACHE_CORE = [
   '/assets/sounds/tir-laser.wav',
   '/assets/sounds/turbo.wav',
   '/assets/sounds/vie-perdue.wav',
+  '/assets/translations/ar.json',
   '/assets/translations/de.json',
   '/assets/translations/en.json',
   '/assets/translations/es.json',
