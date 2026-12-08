@@ -175,7 +175,10 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
        le 8/12/2026 : il lève 5 alertes de Whisper sur 8 en italien, 109 sur 141 en coréen, 35
        sur 64 en japonais, d'accord avec les autres écoutes ; ce que les deux signalent est une
        vraie ambiguïté, à écouter. Il ne voit ni une voyelle déformée ni un nombre dit dans une
-       autre langue : c'est la lecture littérale qui garde ces cas. Installation et limites :
+       autre langue : sur 32 prises italiennes dont la faute est connue (« vonti »), sa
+       transcription en fait passer 27. Il ne confirme donc un clip que dans une langue dont
+       la lecture littérale est jugée (japonais, allemand, italien), où elle passe ensuite sur
+       tous les clips ; ailleurs il donne son avis et le clip reste à écouter. Installation et limites :
        [reference.md](reference.md#seconde-écoute-et-lecture-littérale).
 
      Dire au propriétaire ce que « validé » veut dire dans ces langues : une écoute sur trois
@@ -205,8 +208,9 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
         clip faux, c'est une écriture de machine. Les bruits connus de chaque modèle sont déjà
         retirés par le juge.
      3. Refaire les douteux (`generate.mjs --redo a-refaire-<l>.txt`, payant : dans l'accord
-        et le plafond), relire les seuls refaits (`literal.mjs --lang <l> --keys <liste>`),
-        recommencer.
+        et le plafond), relire les seuls refaits
+        (`literal.mjs --lang <l> --keys a-refaire-<l>.txt` : la liste est lue avant d'être
+        récrite, et ne garde que les clips encore douteux), recommencer.
      4. **Palier** : quand le nombre de douteux ne baisse plus d'un tour à l'autre, refaire ne
         sert plus. Le défaut vient du texte donné à la voix : voir « Clip qui résiste ».
      5. Finir par une lecture de toute la langue, puis `voice:review`.
@@ -289,11 +293,11 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
      « 9 plus 9? ») :
      - les nombres en lettres ne changent rien (11 prises douteuses sur 12 en chiffres, 11 sur
        12 en lettres), ni une virgule, ni le retrait du « ? » ;
-     - **la forme longue de la question** (« Quanto fa 27 meno 23? ») sort juste 10 fois sur
-       10 : c'est la mélodie d'une phrase très courte qui déforme le mot ;
+     - **la forme longue de la question** (« Quanto fa 27 meno 23? ») sort juste 10 fois sur 10 ;
      - pour une affirmation, **un point final** (« 46 meno 23 fa 23. ») : 2 sur 2.
 
-     Le défaut tient au moteur, pas à la voix : cinq voix Chirp 3 HD le font sur la même phrase.
+     Changer de voix dans le même moteur ne le corrige pas : cinq voix Chirp 3 HD sur cinq sont
+     écrites « vonti » sur « 23 meno 3? ».
 
      Lucie en Eleven v3 lisait mal un nombre de trois ou quatre chiffres en tête de phrase, près
      d'une fois sur deux (« 345 » entendu « Très 45 » ou « 445 », 29/10/2026 ; non remesuré en

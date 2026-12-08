@@ -124,5 +124,5 @@ fois la voix choisie, toute la langue se génère avec le skill `generating-voic
 - **Whisper écrit le bon mot même mal dit** (« 11 » pour un « イレブン », « ventitré » pour
   « vonti ») : avant de retenir une voix pour une langue qui a son modèle dans
   `scripts/voice/literal-models.json`, passer les clips du banc à la lecture littérale
-  (skill `generating-voice-clips`, étape 5). Un défaut qui tient au moteur de synthèse se
-  retrouve chez toutes ses voix : le voir au banc évite de le payer sur toute une langue.
+  (skill `generating-voice-clips`, étape 5). Le 8/12/2026, cinq voix Chirp 3 HD sur cinq avaient le même défaut sur une même phrase
+  italienne : le voir au banc évite de le payer sur toute une langue.
