@@ -208,8 +208,8 @@ describe('Écran « Langue » (E2E)', () => {
   }, 60000);
 
   test('un joueur : seules les langues ouvertes ; une langue fermée déjà enregistrée se lit en français', async () => {
-    expect(OPEN_LANGS).not.toContain('de');
-    const start = await openGame(PHONE, { asPlayer: true, stored: 'de' });
+    expect(OPEN_LANGS).not.toContain('nl');
+    const start = await openGame(PHONE, { asPlayer: true, stored: 'nl' });
     expect(start).toBe('fr');
     await page.tap('#slide0 .burger-menu-btn');
     await page.waitForSelector(BUTTON, { visible: true });
@@ -230,7 +230,7 @@ describe('Écran « Langue » (E2E)', () => {
       [...OPEN_LANGS].sort((a, b) => a.localeCompare(b))
     );
     expect(shown.current).toBe('fr');
-    expect(shown.stored).toBe('de');
+    expect(shown.stored).toBe('nl');
     // Les textes français sont bien chargés, et aucune traduction d'une langue fermée n'est
     // demandée au serveur
     expect(shown.requested).toContain('fr');

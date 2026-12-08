@@ -134,7 +134,7 @@ LeapMultix offre un allenamento completo sulle 4 operazioni aritmetiche in **tut
 ### 🌍 Funzionalità trasversali
 
 - **Multiutente**: un profilo per ogni bambino, con i suoi progressi; su una postazione scolastica, nomi ordinati, filtro a partire da 10 giocatori, cestino di 30 giorni e salvataggio dei giocatori in un file
-- **Multilingue**: supporto per francese, inglese, spagnolo, portoghese, giapponese e coreano
+- **Multilingue**: supporto per francese, inglese, spagnolo, portoghese, tedesco, italiano, giapponese e coreano
 - **Personalizzazione**: avatar (il primo a scelta, gli altri sbloccati con le monete guadagnate giocando, 50 monete ciascuno), temi cromatici, sfondi
 - **Accessibilità**: navigazione completa da tastiera, supporto touch, pausa nell'Arcade, dimensione del testo e contrasto elevato; verificata con axe-core, senza violazioni WCAG di livello A o AA nelle schermate esaminate
 - **Voce registrata**: il gioco può leggere domande e incoraggiamenti con una voce sintetica preregistrata, passando automaticamente alla voce del dispositivo quando necessario. Le voci non sono incluse in questo repository: il sito leapmultix.jls42.org utilizza Lucie in francese, Sulafat in inglese e spagnolo e, a scelta, Sulafat e Marie in francese, Jane in inglese (vedere [Voce registrata](#-voce-registrata))

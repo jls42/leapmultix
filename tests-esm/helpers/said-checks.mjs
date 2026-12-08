@@ -5,6 +5,10 @@
 import assert from 'node:assert/strict';
 import { buildCorpus } from '../../scripts/voice/corpus.mjs';
 import { saidText } from '../../scripts/voice/said-text.mjs';
+import {
+  compareTranscript,
+  normalizeForComparison,
+} from '../../scripts/voice/transcript-compare.mjs';
 
 /**
  * Le texte dit d'une langue et son vrai corpus. Le texte dit passe par la porte commune : c'est
@@ -64,12 +68,40 @@ export function assertPlainUnchanged(said, corpus) {
   return plain.length;
 }
 
-/** Tout le corpus : un texte dit jamais vide, sans « undefined », « NaN » ni « null » */
-export function assertSpeakable(said, corpus) {
+/**
+ * Tout le corpus : un texte dit jamais vide, sans « undefined », « NaN » ni « null »
+ * @param {(text: string) => string} said
+ * @param {Array<{text: string}>} corpus
+ * @param {RegExp} [broken] - Ce qu'un texte dit ne porte jamais ; à donner quand l'un de ces mots
+ *   est un mot de la langue (« null », zéro en allemand)
+ */
+export function assertSpeakable(said, corpus, broken = /undefined|NaN|null/) {
   for (const { text } of corpus) {
     const spoken = said(text);
     assert.ok(spoken.trim().length > 0, text);
-    assert.doesNotMatch(spoken, /undefined|NaN|null/, `${text} → ${spoken}`);
+    assert.doesNotMatch(spoken, broken, `${text} → ${spoken}`);
+  }
+}
+
+/**
+ * Tout le corpus : le texte dit, relu pour la comparaison avec une transcription, redonne les
+ * nombres de la phrase, dans l'ordre
+ * @param {(text: string) => string} said
+ * @param {Array<{text: string}>} corpus
+ * @param {string} lang
+ */
+export function assertReadsBackNumbers(said, corpus, lang) {
+  const numbers = text =>
+    normalizeForComparison(text, lang)
+      .filter(word => /^\d+$/.test(word))
+      .join(' ');
+  for (const { text } of corpus) assert.equal(numbers(said(text)), numbers(text), text);
+}
+
+/** Tout le corpus : le texte dit, entendu tel quel, n'est jamais un clip à réécouter */
+export function assertSaidNeverFlagged(said, corpus, lang) {
+  for (const { text } of corpus) {
+    assert.equal(compareTranscript(text, said(text), lang).flagged, false, text);
   }
 }
 

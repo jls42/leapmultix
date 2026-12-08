@@ -38,6 +38,8 @@ const WHOLE_LANGUAGE = new Map([
   ['hi', 'Tout le hindi'],
   ['ko', 'Tout le coréen'],
   ['ja', 'Tout le japonais'],
+  ['de', "Tout l'allemand"],
+  ['it', "Tout l'italien"],
 ]);
 
 /** Réponse « aucune voix » du choix principal */

@@ -20,7 +20,9 @@ import {
   assertExamplesCoverCorpus,
   assertIdempotent,
   assertPlainUnchanged,
+  assertReadsBackNumbers,
   assertSaid,
+  assertSaidNeverFlagged,
   assertSpeakable,
   saidLanguage,
 } from '../helpers/said-checks.mjs';
@@ -153,17 +155,11 @@ test('corpus : seuls les nombres changent, et la pause de l’égalité', () => 
 });
 
 test('corpus : le texte dit, relu pour la comparaison, redonne les nombres de la phrase', () => {
-  const numbers = text =>
-    normalizeForComparison(text, 'ko')
-      .filter(word => /^\d+$/.test(word))
-      .join(' ');
-  for (const { text } of corpus) assert.equal(numbers(said(text)), numbers(text), text);
+  assertReadsBackNumbers(said, corpus, 'ko');
 });
 
 test('corpus : le texte dit, entendu tel quel, n’est jamais signalé', () => {
-  for (const { text } of corpus) {
-    assert.equal(compareTranscript(text, said(text), 'ko').flagged, false, text);
-  }
+  assertSaidNeverFlagged(said, corpus, 'ko');
 });
 
 test('relecture : nombres collés, deux séries, espaces de Whisper', () => {

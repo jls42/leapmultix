@@ -45,6 +45,15 @@ describe('Séparateur des milliers écrit par Whisper', () => {
 });
 
 describe('Transcription comparée à la phrase', () => {
+  test('allemand : le rang « 10. Reihe » se relit mot pour mot comme la table « 10er-Reihe »', () => {
+    // Les nombres suffisent à ne pas signaler le clip : c'est la ressemblance qui voit la règle
+    expect(compareTranscript('10er-Reihe', '10. Reihe', 'de')).toMatchObject({
+      similarity: 1,
+      flagged: false,
+    });
+    expect(compareTranscript('10er-Reihe', '10 Reihe', 'de').similarity).toBeLessThan(1);
+  });
+
   test('mêmes nombres, écrits autrement : pas à réécouter', () => {
     const result = compareTranscript(
       'Combien font 1 fois 7 ?',

@@ -141,6 +141,64 @@
       "Quanto é 4 mais 11?": "Quanto é 4 mais 11?"
     }
   },
+  "de": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "de-DE-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "de-DE",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "9 plus 9?": "Wie viel ist neun plus neun?"
+    }
+  },
+  "it": {
+    "provider": "google",
+    "voice": "sulafat",
+    "version": "sulafat-v1-1",
+    "voiceId": "it-IT-Chirp3-HD-Sulafat",
+    "voiceName": "Sulafat (Chirp 3 HD)",
+    "languageCode": "it-IT",
+    "sourceFormat": "wav",
+    "settings": {},
+    "encoding": {
+      "bitrateKbps": 64,
+      "loudnessLufs": -20,
+      "truePeakDb": -1,
+      "silenceDb": -50,
+      "leadSeconds": 0.15,
+      "trailSeconds": 0.08
+    },
+    "saidOverrides": {
+      "23 meno 1 fa 22": "ventitré meno uno fa 22",
+      "23 meno 3?": "ventitré meno 3?",
+      "23 meno 5?": "ventitré meno 5?",
+      "23 meno 7?": "ventitré meno 7?",
+      "23 meno 9?": "ventitré meno 9?",
+      "23 meno 10?": "ventitré meno 10?",
+      "23 meno 17 fa 6": "ventitré meno 17 fa 6",
+      "23 meno 17?": "ventitré meno 17?",
+      "23 meno 22 fa 1": "ventitré meno 22 fa uno",
+      "23 meno 22?": "Quanto fa 23 meno 22?",
+      "23 meno 23?": "Quanto fa 23 meno 23?",
+      "23 più 10 fa 33": "ventitré più 10 fa 33",
+      "25 meno 23?": "Quanto fa 25 meno 23?",
+      "27 meno 23?": "Quanto fa 27 meno 23?",
+      "29 meno 23?": "Quanto fa 29 meno 23?",
+      "33 meno 23?": "Quanto fa 33 meno 23?",
+      "46 meno 23 fa 23": "46 meno 23 fa 23."
+    }
+  },
   "hi": {
     "provider": "google",
     "voice": "sulafat",

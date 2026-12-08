@@ -134,10 +134,10 @@ LeapMultix offre un entraînement complet aux 4 opérations arithmétiques dans 
 ### 🌍 Fonctionnalités Transversales
 
 - **Multi-utilisateurs** : un profil par enfant, avec sa progression ; sur un poste de classe, prénoms triés, filtre dès 10 joueurs, corbeille de 30 jours et sauvegarde des joueurs dans un fichier
-- **Multilingue** : français, anglais, espagnol, portugais, japonais et coréen ; la langue se choisit avec le bouton « Langue » du menu
+- **Multilingue** : français, anglais, espagnol, portugais, allemand, italien, japonais et coréen ; la langue se choisit avec le bouton « Langue » du menu
 - **Personnalisation** : avatars (le premier au choix, les autres débloqués avec les pièces gagnées en jouant, 50 pièces chacun), thèmes de couleur, arrière-plans
 - **Accessibilité** : navigation complète au clavier, support tactile, pause dans l'Arcade, taille du texte et contraste élevé ; contrôlée avec axe-core, sans violation WCAG de niveau A ou AA sur les écrans parcourus
-- **Voix enregistrée** : le jeu sait lire questions et encouragements avec une voix de synthèse pré-enregistrée, avec repli automatique sur la voix de l'appareil. Les voix ne sont pas dans ce dépôt : le site leapmultix.jls42.org sert Lucie en français, Sulafat en anglais, en espagnol, en portugais, en japonais et en coréen, et au choix Sulafat et Marie en français, Jane en anglais (voir [Voix enregistrée](#-voix-enregistrée))
+- **Voix enregistrée** : le jeu sait lire questions et encouragements avec une voix de synthèse pré-enregistrée, avec repli automatique sur la voix de l'appareil. Les voix ne sont pas dans ce dépôt : le site leapmultix.jls42.org sert Lucie en français, Sulafat en anglais, en espagnol, en portugais, en allemand, en italien, en japonais et en coréen, et au choix Sulafat et Marie en français, Jane en anglais (voir [Voix enregistrée](#-voix-enregistrée))
 - **Mobile responsive** : Interface optimisée pour tablettes et smartphones
 - **Système de progression** : tableau de bord par profil (parties, records et tables à revoir, détaillés par opération), badges, défis quotidiens, pièces (en Chrono, en Aventure, en Défi et au Défi du jour)
 
@@ -611,7 +611,7 @@ L'interface s'appuie sur `oklch()` pour les couleurs et sur `:has()` pour les
 
 ## 🌍 Localisation
 
-Le jeu est traduit en 15 langues : français (langue de référence), anglais, espagnol, portugais, allemand, italien, néerlandais, suédois, polonais, roumain, hindi, arabe, japonais, coréen et chinois. Six sont offertes aux joueurs : français, anglais, espagnol, portugais, japonais et coréen. Les autres restent fermées tant qu'elles n'ont pas leur voix enregistrée (`open` dans la liste des langues).
+Le jeu est traduit en 15 langues : français (langue de référence), anglais, espagnol, portugais, allemand, italien, néerlandais, suédois, polonais, roumain, hindi, arabe, japonais, coréen et chinois. Huit sont offertes aux joueurs : français, anglais, espagnol, portugais, allemand, italien, japonais et coréen. Les autres restent fermées tant que leur voix n'est pas prête (`open` dans la liste des langues).
 
 La liste des langues vit dans `js/core/languages.js` (code, nom dans sa propre écriture, sens de lecture, langue demandée à la voix de l'appareil). Ajouter une langue, c'est une entrée dans cette liste et son fichier `assets/translations/<code>.json` : les tests disent ensuite ce qui manque.
 
@@ -711,7 +711,7 @@ npm run serve
 Le site proposé par l'auteur sert des voix de synthèse enregistrées :
 
 - en français, **Lucie**, créée avec ElevenLabs (modèle Eleven v4) ;
-- en anglais britannique, en espagnol d'Espagne, en portugais du Brésil, en japonais et en coréen, **Sulafat**, créée avec Google Cloud Text-to-Speech (voix Chirp 3 HD) ;
+- en anglais britannique, en espagnol d'Espagne, en portugais du Brésil, en allemand, en italien, en japonais et en coréen, **Sulafat**, créée avec Google Cloud Text-to-Speech (voix Chirp 3 HD) ;
 - au choix du joueur, **Sulafat** en français, pour garder la même voix d'une langue à l'autre ;
 - au choix du joueur aussi, **Marie** en français et **Jane** en anglais, créées avec Mistral AI (Voxtral TTS).
 

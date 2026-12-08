@@ -45,9 +45,9 @@ describe('Page hors ligne', () => {
 
   test('une langue encore fermée, choisie ou réglée sur l’appareil, ne s’affiche pas', () => {
     const blocks = mountPage();
-    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['de', 'ar']));
+    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['nl', 'ar']));
     // Restée dans le stockage : la langue de l'appareil décide
-    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"de"'))).toBe('en');
+    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"nl"'))).toBe('en');
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['en']);
     // Réglée sur l'appareil : la langue offerte qui suit
     mountPage();
@@ -64,11 +64,24 @@ describe('Page hors ligne', () => {
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ja']);
     expect(document.documentElement.lang).toBe('ja');
     blocks = mountPage();
-    expect(showOfflineLanguage(document, { languages: ['de-DE', 'ko-KR'] }, storage(null))).toBe(
+    expect(showOfflineLanguage(document, { languages: ['nl-NL', 'ko-KR'] }, storage(null))).toBe(
       'ko'
     );
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ko']);
     expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  test('allemand et italien, ouverts : choisis dans le jeu ou réglés sur l’appareil, ils s’affichent', () => {
+    let blocks = mountPage();
+    expect(OPEN_LANGS).toEqual(expect.arrayContaining(['de', 'it']));
+    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"de"'))).toBe('de');
+    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['de']);
+    expect(document.documentElement.lang).toBe('de');
+    blocks = mountPage();
+    expect(showOfflineLanguage(document, { languages: ['nl-NL', 'it-IT'] }, storage(null))).toBe(
+      'it'
+    );
+    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['it']);
   });
 
   test('sans langue enregistrée : la première langue de l’appareil que le jeu parle', () => {

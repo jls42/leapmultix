@@ -1,0 +1,119 @@
+{
+  "examples": [
+    "--- découverte : récitation, « ein » devant « mal » seulement, majuscule en tête de phrase",
+    ["1 mal 1 ist 1", "Ein mal eins ist eins"],
+    ["10 mal 1 ist 10", "Zehn mal eins ist zehn"],
+    ["7 mal 8 ist 56", "Sieben mal acht ist sechsundfünfzig"],
+    ["1 plus 1 ist 2", "Eins plus eins ist zwei"],
+    ["35 minus 2 ist 33", "Fünfunddreißig minus zwei ist dreiunddreißig"],
+    ["21 geteilt durch 3 ist 7", "Einundzwanzig geteilt durch drei ist sieben"],
+    ["100 geteilt durch 10 ist 10", "Hundert geteilt durch zehn ist zehn"],
+    "--- découverte : le nom d'une table, en un mot",
+    ["1er-Reihe", "Einerreihe"],
+    ["7er-Reihe", "Siebenerreihe"],
+    ["10er-Reihe", "Zehnerreihe"],
+    ["Subtraktion, Schwer", "Subtraktion, Schwer"],
+    "--- vrai ou faux",
+    ["1 mal 1 ist gleich 0", "Ein mal eins ist gleich null"],
+    ["20 minus 9 ist gleich 11", "Zwanzig minus neun ist gleich elf"],
+    ["90 geteilt durch 9 ist gleich 9", "Neunzig geteilt durch neun ist gleich neun"],
+    ["100 geteilt durch 10 ist gleich 12", "Hundert geteilt durch zehn ist gleich zwölf"],
+    "--- question courte",
+    ["1 mal 10?", "Ein mal zehn?"],
+    ["35 minus 24?", "Fünfunddreißig minus vierundzwanzig?"],
+    ["99 geteilt durch 9?", "Neunundneunzig geteilt durch neun?"],
+    "--- question à trou",
+    ["1 mal wie viel ist 10?", "Ein mal wie viel ist zehn?"],
+    ["20 minus wie viel ist 8?", "Zwanzig minus wie viel ist acht?"],
+    ["90 geteilt durch wie viel ist 9?", "Neunzig geteilt durch wie viel ist neun?"],
+    "--- divisibilité : grands nombres, jamais lus comme une année",
+    ["1000 ist durch 10 teilbar", "Tausend ist durch zehn teilbar"],
+    ["345 ist durch 5 teilbar", "Dreihundertfünfundvierzig ist durch fünf teilbar"],
+    ["1234 ist durch 3 teilbar", "Tausendzweihundertvierunddreißig ist durch drei teilbar"],
+    ["7041 ist durch 3 teilbar", "Siebentausendeinundvierzig ist durch drei teilbar"],
+    "--- annonce, phrase fixe, bravo, bienvenue : aucun nombre, rien ne change",
+    ["Abenteuer-Modus", "Abenteuer-Modus"],
+    ["Stoppuhr-Modus", "Stoppuhr-Modus"],
+    ["Bravo!", "Bravo!"],
+    ["Stimme an", "Stimme an"],
+    ["Super, das ist richtig!", "Super, das ist richtig!"],
+    [
+      "Huhu! Zusammen lernen wir und haben so viel Spaß wie noch nie!",
+      "Huhu! Zusammen lernen wir und haben so viel Spaß wie noch nie!"
+    ],
+    "--- énoncé : « eine » devant un féminin, « ein » devant un neutre ou un masculin sujet, « eins » devant « davon »",
+    [
+      "Ich habe 1 Kiste. In jeder Kiste liegt 1 Apfel. Wie viele Äpfel habe ich insgesamt?",
+      "Ich habe eine Kiste. In jeder Kiste liegt ein Apfel. Wie viele Äpfel habe ich insgesamt?"
+    ],
+    [
+      "Es gibt 1 Gruppe. In jeder Gruppe ist 1 Kind. Wie viele Kinder sind es insgesamt?",
+      "Es gibt eine Gruppe. In jeder Gruppe ist ein Kind. Wie viele Kinder sind es insgesamt?"
+    ],
+    [
+      "Eine Rakete springt 1 Mal, jedes Mal 1 Feld weit. Wie viele Felder weit kommt sie insgesamt?",
+      "Eine Rakete springt ein Mal, jedes Mal ein Feld weit. Wie viele Felder weit kommt sie insgesamt?"
+    ],
+    [
+      "Ich habe 1 Praline in meinem Korb und lege noch 1 Praline dazu. Wie viele Pralinen habe ich jetzt?",
+      "Ich habe eine Praline in meinem Korb und lege noch eine Praline dazu. Wie viele Pralinen habe ich jetzt?"
+    ],
+    [
+      "Auf einem Ast sitzt 1 Vogel. Dann kommt noch 1 Vogel dazu. Wie viele Vögel sind es insgesamt?",
+      "Auf einem Ast sitzt ein Vogel. Dann kommt noch ein Vogel dazu. Wie viele Vögel sind es insgesamt?"
+    ],
+    [
+      "Auf einem Ast sitzen 10 Vögel. Dann kommen noch 10 Vögel dazu. Wie viele Vögel sind es insgesamt?",
+      "Auf einem Ast sitzen zehn Vögel. Dann kommen noch zehn Vögel dazu. Wie viele Vögel sind es insgesamt?"
+    ],
+    [
+      "Du hast 1 rote Murmel und 1 blaue Murmel. Wie viele Murmeln hast du insgesamt?",
+      "Du hast eine rote Murmel und eine blaue Murmel. Wie viele Murmeln hast du insgesamt?"
+    ],
+    [
+      "Du hast 9 rote Murmeln und 5 blaue Murmeln. Wie viele Murmeln hast du insgesamt?",
+      "Du hast neun rote Murmeln und fünf blaue Murmeln. Wie viele Murmeln hast du insgesamt?"
+    ],
+    [
+      "Ich habe 1 Gummibärchen und esse 1 davon. Wie viele Gummibärchen habe ich noch?",
+      "Ich habe ein Gummibärchen und esse eins davon. Wie viele Gummibärchen habe ich noch?"
+    ],
+    [
+      "Da ist 1 Luftballon. Dann platzt 1 Luftballon. Wie viele Luftballons bleiben übrig?",
+      "Da ist ein Luftballon. Dann platzt ein Luftballon. Wie viele Luftballons bleiben übrig?"
+    ],
+    [
+      "Du hast 1 Heft und gibst deinem Freund 1 davon. Wie viele Hefte hast du noch?",
+      "Du hast ein Heft und gibst deinem Freund eins davon. Wie viele Hefte hast du noch?"
+    ],
+    "--- erreur : un chiffre suivi d'un point serait un ordinal (« 7. » = « siebte »)",
+    ["Daneben! Die richtige Antwort ist 1.", "Daneben! Die richtige Antwort ist eins."],
+    [
+      "Daneben! Die richtige Antwort ist 37.",
+      "Daneben! Die richtige Antwort ist siebenunddreißig."
+    ],
+    ["Daneben! Die richtige Antwort ist „Wahr“.", "Daneben! Die richtige Antwort ist „Wahr“."],
+    "--- bonne réponse",
+    ["Ja, 0!", "Ja, null!"],
+    ["Ja, 1!", "Ja, eins!"],
+    ["Ja, 36!", "Ja, sechsunddreißig!"],
+    "--- question : « ein » devant « mal », « eins » après « mal » et devant « plus »",
+    ["Wie viel ist 1 mal 10?", "Wie viel ist ein mal zehn?"],
+    ["Wie viel ist 10 mal 1?", "Wie viel ist zehn mal eins?"],
+    ["Wie viel ist 1 plus 1?", "Wie viel ist eins plus eins?"],
+    ["Wie viel ist 35 minus 24?", "Wie viel ist fünfunddreißig minus vierundzwanzig?"],
+    ["Wie viel ist 99 geteilt durch 9?", "Wie viel ist neunundneunzig geteilt durch neun?"]
+  ],
+  "beyondCorpus": [
+    ["Ich habe 21 Kisten.", "Ich habe einundzwanzig Kisten."],
+    ["Ich habe 101 Kisten.", "Ich habe hunderteins Kisten."],
+    ["Ich habe 2 Kisten.", "Ich habe zwei Kisten."],
+    ["Wie viel ist 21 mal 1?", "Wie viel ist einundzwanzig mal eins?"],
+    ["Wie viel ist 10000 plus 1?", "Wie viel ist 10000 plus eins?"],
+    ["12er-Reihe", "Zwölferreihe"],
+    ["Das ist die 6er-Reihe.", "Das ist die Sechserreihe."],
+    ["10000er-Reihe", "10000er-Reihe"],
+    ["Stark! 1 mal 1?", "Stark! Ein mal eins?"],
+    ["", ""]
+  ]
+}

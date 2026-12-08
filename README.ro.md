@@ -134,7 +134,7 @@ LeapMultix oferă exersarea completă a celor 4 operații aritmetice în **toate
 ### 🌍 Funcționalități generale
 
 - **Mai mulți utilizatori**: câte un profil pentru fiecare copil, cu progresul său; pe un calculator din clasă, prenumele sunt sortate, filtrul apare de la 10 jucători, coșul păstrează elementele timp de 30 de zile, iar jucătorii pot fi salvați într-un fișier
-- **Multilingv**: suport pentru franceză, engleză, spaniolă, portugheză, japoneză și coreeană
+- **Multilingv**: suport pentru franceză, engleză, spaniolă, portugheză, germană, italiană, japoneză și coreeană
 - **Personalizare**: avatare (primul poate fi ales, iar celelalte se deblochează cu monedele câștigate jucând, câte 50 de monede fiecare), teme de culori, fundaluri
 - **Accesibilitate**: navigare completă de la tastatură, suport tactil, pauză în Arcade, dimensiunea textului și contrast ridicat; verificată cu axe-core, fără încălcări WCAG de nivel A sau AA pe ecranele parcurse
 - **Voce înregistrată**: jocul poate citi întrebările și încurajările cu o voce de sinteză preînregistrată, cu revenire automată la vocea dispozitivului. Vocile nu se află în acest depozit: site-ul leapmultix.jls42.org oferă Lucie în franceză, Sulafat în engleză și spaniolă, precum și, la alegere, Sulafat și Marie în franceză, Jane în engleză (consultați [Voce înregistrată](#-voce-înregistrată))
