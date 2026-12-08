@@ -159,7 +159,8 @@
       "trailSeconds": 0.08
     },
     "saidOverrides": {
-      "9 plus 9?": "Wie viel ist neun plus neun?"
+      "9 plus 9?": "Wie viel ist neun plus neun?",
+      "40 minus 2?": "Wie viel ist vierzig minus zwei?"
     }
   },
   "it": {
