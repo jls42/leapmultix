@@ -484,6 +484,35 @@ describe('Moteur des clips', () => {
     expect(audio.plays).toEqual([]);
   });
 
+  test('clip lent, appareil sans voix de la langue : pas de repli au délai, le clip en retard se joue', async () => {
+    let release;
+    respond = () => new Promise(resolve => (release = () => resolve(mp3())));
+    synthesis.speaksLanguage = () => false;
+    const engine = makeEngine({ startTimeoutMs: 20 });
+    const h = handlers();
+    engine.start('Mode Quiz', h);
+    await new Promise(resolve => setTimeout(resolve, 60));
+    expect(fallbacks).toEqual([]);
+    expect(synthesis.start).not.toHaveBeenCalled();
+    release();
+    await flush();
+    await flush();
+    expect(audio.plays).toHaveLength(1);
+    audio.fire('playing');
+    expect(h.onStarted).toHaveBeenCalledTimes(1);
+  });
+
+  test('appareil sans voix de la langue, clip absent : le repli a lieu (et se taira)', async () => {
+    respond = async () => new Response('', { status: 403 });
+    synthesis.speaksLanguage = () => false;
+    const engine = makeEngine();
+    const h = handlers();
+    engine.start('Mode Quiz', h);
+    await flush();
+    expect(fallbacks).toEqual(['absent']);
+    expect(synthesis.start).toHaveBeenCalledWith('Mode Quiz', h);
+  });
+
   test('phrase coupée pendant le téléchargement : requête abandonnée, rien joué, aucun repli', async () => {
     let release;
     respond = () => new Promise(resolve => (release = () => resolve(mp3())));

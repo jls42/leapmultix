@@ -489,6 +489,15 @@ function drawHero(ctx, view) {
   ctx.restore();
 }
 
+/**
+ * Sens d'écriture de la page qui porte le canevas
+ * @param {HTMLCanvasElement} [canvas]
+ * @returns {'rtl'|'ltr'}
+ */
+function pageDirection(canvas) {
+  return canvas?.ownerDocument?.documentElement?.dir === 'rtl' ? 'rtl' : 'ltr';
+}
+
 // « Arrêté ! » au-dessus du gardien, le temps de l'arrêt : la réponse était bonne
 function drawSavedLabel(ctx, view, keeper) {
   if (view.game.phase !== 'saved' || !view.savedLabel) return;
@@ -498,6 +507,9 @@ function drawSavedLabel(ctx, view, keeper) {
   ctx.font = getCanvasFont(size);
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
+  // Une phrase de la langue du jeu, dans son sens à elle (en arabe, le « ! » à gauche) : le
+  // canevas, lui, écrit ses nombres de gauche à droite (css/general.css)
+  ctx.direction = pageDirection(ctx.canvas);
   const width = ctx.measureText(view.savedLabel).width + size;
   const x = clamp(keeper.x + keeper.width / 2, width / 2 + 4, layout.width - width / 2 - 4);
   const y = Math.max(size, keeper.y - size * 0.2);
