@@ -54,7 +54,7 @@ function recordingContext() {
     get(target, prop) {
       if (prop in target) return Reflect.get(target, prop);
       return (...args) => {
-        calls.push({ name: prop, args, alpha: target.globalAlpha });
+        calls.push({ name: prop, args, alpha: target.globalAlpha, direction: target.direction });
         return { width: 40 };
       };
     },
@@ -286,6 +286,31 @@ describe('MultiGoal : les cibles et leurs nombres', () => {
     game.tick(FLIGHT_MS);
     expect(game.phase).toBe('saved');
     expect(texts()).toContain('Arrêté !');
+  });
+
+  test('« Arrêté ! » s’écrit dans le sens de la page (arabe : de droite à gauche), les nombres non', () => {
+    const game = shootoutOf(3);
+    game.keeper.x = 1 / 6;
+    game.shoot(0);
+    game.tick(FLIGHT_MS);
+    const directions = dir => {
+      document.documentElement.dir = dir;
+      const { ctx, calls } = recordingContext();
+      drawGoalBoard(ctx, viewOf(game, { savedLabel: 'أوقفها الحارس!' }));
+      const texts = calls.filter(call => call.name === 'fillText');
+      return {
+        label: texts.find(call => call.args.at(0) === 'أوقفها الحارس!')?.direction,
+        numbers: [
+          ...new Set(texts.filter(call => /^\d+$/.test(call.args.at(0))).map(c => c.direction)),
+        ],
+      };
+    };
+    try {
+      expect(directions('rtl')).toEqual({ label: 'rtl', numbers: [undefined] });
+      expect(directions('ltr').label).toBe('ltr');
+    } finally {
+      document.documentElement.removeAttribute('dir');
+    }
   });
 });
 

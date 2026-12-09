@@ -36,6 +36,8 @@
 //   - stop() coupe le son ; la file ignore ensuite tout rappel de cette phrase.
 //   - setVolume(volume) applique le volume à la phrase en cours, si le moteur le peut.
 //   - isAvailable() (facultatif) : false si le moteur ne peut rien dire du tout.
+//   - speaksLanguage() (facultatif) : false si le moteur sait dire des phrases, mais pas dans
+//     la langue du jeu (aucune voix de cette langue sur l'appareil).
 //   - unlock() (facultatif) : appelé pendant un geste de l'utilisateur pour déverrouiller
 //     le son (iOS) ; rend un booléen ou une promesse de booléen.
 //   - preload(texts) (facultatif) : prépare des phrases sans les dire (preloadSpeech).
@@ -429,6 +431,38 @@ function startInApp(call, text, { volume, onEnded, onFailed }) {
 }
 
 /**
+ * Langue d'une voix ou d'un réglage, sans sa région : « ar » pour « ar-SA » ou « ar_EG »
+ * @param {string} tag
+ * @returns {string}
+ */
+function languageOf(tag) {
+  return String(tag ?? '')
+    .toLowerCase()
+    .replaceAll('_', '-')
+    .split('-')[0];
+}
+
+/**
+ * Le navigateur a-t-il une voix de la langue demandée ? Sinon, il lirait la phrase avec sa voix
+ * par défaut, d'une autre langue : un calcul arabe dit « quatre neuf » par une voix française,
+ * ses lettres sautées. Toutes les voix comptent, celles de piètre qualité comprises (eSpeak dit
+ * mal, mais dans la bonne langue). Liste vide (pas encore chargée, ou navigateur qui ne la
+ * remplit pas) ou voix sans langue déclarée : on ne sait pas, la phrase lui est confiée.
+ * @param {SpeechSynthesis} synth
+ * @param {string} lang - « ar-SA »
+ * @returns {boolean}
+ */
+function browserSpeaksLanguage(synth, lang) {
+  const voices = synth.getVoices?.() ?? [];
+  if (voices.length === 0) return true;
+  const wanted = languageOf(lang);
+  return voices.some(voice => {
+    const own = languageOf(voice.lang);
+    return own === '' || own === wanted;
+  });
+}
+
+/**
  * Moteur de synthèse, la « voix de l'appareil » : celle du navigateur (speechSynthesis), ou
  * celle du téléphone dans l'appli Android (appSpeech). Une seule phrase à la fois : la file ne
  * lui confie jamais deux énoncés en même temps.
@@ -444,6 +478,11 @@ function createSynthesisEngine() {
       return hasBrowserVoice() || appSpeech() !== null;
     },
 
+    /** L'appli Android refuse elle-même une langue absente (refus rendu par sa réponse) */
+    speaksLanguage() {
+      return !hasBrowserVoice() || browserSpeaksLanguage(synthesis(), speechSettings.lang);
+    },
+
     start(text, { volume, onStarted, onEnded, onFailed }) {
       const synth = synthesis();
       const app = hasBrowserVoice() ? null : appSpeech();
@@ -456,6 +495,11 @@ function createSynthesisEngine() {
       };
       if (!synth) {
         settle(onFailed)(new Error('speechSynthesis indisponible'));
+        return { stop() {} };
+      }
+      // Pas de voix de la langue : mieux vaut se taire que la lire avec une voix d'une autre
+      if (!browserSpeaksLanguage(synth, speechSettings.lang)) {
+        settle(onFailed)(new Error(`aucune voix ${speechSettings.lang} sur l'appareil`));
         return { stop() {} };
       }
       const utterance = setupUtterance(text, speechSettings);

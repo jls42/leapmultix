@@ -5,40 +5,21 @@
  * qualité (eSpeak…) restent écartées, et la région exacte passe avant les autres.
  */
 import { jest } from '@jest/globals';
-
-const voice = (name, lang, localService) => ({ name, lang, localService });
+import {
+  deviceVoice as voice,
+  loadSpeechWithVoices,
+  removeDeviceSpeech,
+} from './helpers/device-speech.mjs';
 
 /** Voix que le jeu donne à sa première phrase, l'appareil ayant ces voix */
 async function chosenVoice(voices, gameLang = 'fr') {
-  jest.resetModules();
-  jest.unstable_mockModule('../js/core/audio.js', () => ({
-    AudioManager: { getVolume: () => 1, isMuted: () => false },
-  }));
-  jest.unstable_mockModule('../js/core/eventBus.js', () => ({ eventBus: { on: () => {} } }));
-  jest.unstable_mockModule('../js/core/storage.js', () => ({
-    default: { loadVoiceEnabled: () => true },
-  }));
-  const spoken = [];
-  globalThis.speechSynthesis = {
-    cancel: () => {},
-    speak: utterance => spoken.push(utterance),
-    speaking: false,
-    pending: false,
-    getVoices: () => voices,
-  };
-  globalThis.SpeechSynthesisUtterance = function SpeechSynthesisUtterance(text) {
-    this.text = String(text ?? '');
-  };
-  const speech = await import('../js/speech.js');
+  const { speech, spoken } = await loadSpeechWithVoices(jest, '../js', voices);
   speech.updateSpeechVoice(gameLang);
   speech.speak('Bonjour');
   return spoken.at(-1)?.voice?.name ?? null;
 }
 
-afterEach(() => {
-  delete globalThis.speechSynthesis;
-  delete globalThis.SpeechSynthesisUtterance;
-});
+afterEach(removeDeviceSpeech);
 
 const GOOGLE_FR = voice('Google français', 'fr-FR', false);
 
