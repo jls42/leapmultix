@@ -231,6 +231,7 @@
   "voice_download_progress": "आवाज़ डाउनलोड हो रही है: {percent}%",
   "voice_download_done": "आवाज़ तैयार है!",
   "voice_download_failed": "आवाज़ डाउनलोड नहीं हो पाई। इंटरनेट कनेक्शन देखो, फिर दोबारा कोशिश करो।",
+  "voice_download_failed_other": "Google Play इस डिवाइस पर आवाज़ इंस्टॉल नहीं कर पाया। थोड़ी देर बाद “भाषा” स्क्रीन से दोबारा कोशिश करो।",
   "hint": "संकेत",
   "incorrect": "ओह, नहीं!",
   "incorrect_answer_was_false": "यहाँ “गलत” चुनना था।",

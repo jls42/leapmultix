@@ -233,6 +233,7 @@
   "voice_download_progress": "Descargando la voz: {percent} %",
   "voice_download_done": "¡La voz está lista!",
   "voice_download_failed": "No se ha podido descargar la voz. Comprueba la conexión a Internet y vuelve a intentarlo.",
+  "voice_download_failed_other": "Google Play no ha podido instalar la voz en este dispositivo. Vuelve a intentarlo más tarde desde la pantalla «Idioma».",
   "hint": "Pista",
   "incorrect": "¡Fallaste!",
   "incorrect_answer_was_false": "La respuesta correcta es Falso.",

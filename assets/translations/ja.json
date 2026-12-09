@@ -231,6 +231,7 @@
   "voice_download_progress": "声のダウンロード：{percent}%",
   "voice_download_done": "声のじゅんびができたよ！",
   "voice_download_failed": "声をダウンロードできなかったよ。インターネットにつながっているかたしかめて、もう一回やってみてね。",
+  "voice_download_failed_other": "Google Play がこの端末に声をインストールできなかったよ。あとで「ことば」の画面から、もう一回やってみてね。",
   "hint": "ヒント",
   "incorrect": "ざんねん！",
   "incorrect_answer_was_false": "せいかいは「まちがい」だよ。",

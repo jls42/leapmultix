@@ -7,6 +7,11 @@
  * Fenêtre du même modèle que les réglages des tables (tableSettingsModal.js) : elle reste
  * dans la page une fois fermée, Échap et le retour du téléphone la ferment, le focus y
  * reste tant qu'elle est ouverte puis revient au bouton qui l'a ouverte.
+ *
+ * Sous le titre, un bloc « voix à télécharger », caché ici : dans l'appli Android,
+ * js/voice-download.js le montre quand la voix enregistrée de la langue du jeu manque ou se
+ * télécharge. L'écran l'annonce une fois construit (« language-screen:built ») plutôt que
+ * d'importer ce module, qui tire toute la voix avec lui.
  */
 import {
   gameLanguage,
@@ -19,6 +24,7 @@ import { changeLanguage, getTranslation } from '../utils-es6.js';
 import Storage from '../core/storage.js';
 import { createIcon } from './icons.js';
 import { returnFocus } from './confirm-dialog.js';
+import { eventBus } from '../core/eventBus.js';
 
 const TITLE_ID = 'language-screen-title';
 const OPTION = '.language-option';
@@ -120,6 +126,28 @@ function buildOption(language, current) {
 }
 
 /**
+ * Bloc « voix à télécharger », caché : texte, bouton et avancement (région « status »)
+ * @returns {HTMLElement}
+ */
+function buildVoiceDownload() {
+  const block = document.createElement('div');
+  block.className = 'voice-download language-voice-download';
+  block.hidden = true;
+  const text = document.createElement('p');
+  text.dataset.voiceText = 'voice_download_missing';
+  text.textContent = "La voix enregistrée de cette langue n'est pas sur cet appareil.";
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'btn voice-download-btn';
+  button.dataset.voiceText = 'voice_download_button';
+  button.textContent = 'Télécharger la voix';
+  const progress = document.createElement('output');
+  progress.className = 'voice-download-progress';
+  block.append(text, button, progress);
+  return block;
+}
+
+/**
  * Titre d'une liste, traduit
  * @param {string} key
  * @param {string} fallback
@@ -178,6 +206,10 @@ export const LanguageScreen = {
    */
   render() {
     if (!this.element) return;
+    // Les textes du bloc de la voix suivent la langue du jeu (repli : le texte déjà posé)
+    for (const node of this.element.querySelectorAll('[data-voice-text]')) {
+      node.textContent = label(node.dataset.voiceText, node.textContent);
+    }
     const current = currentLanguage();
     // Les langues de l'appareil dans l'ordre de ses préférences, les autres dans celui du jeu
     const onDevice = deviceLanguages();
@@ -323,9 +355,12 @@ export const LanguageScreen = {
       if (code) void this.choose(code);
     });
 
-    panel.append(bar, body);
+    const voiceDownload = buildVoiceDownload();
+    panel.append(bar, voiceDownload, body);
     screen.append(scrim, panel);
     document.body.appendChild(screen);
+    // Dans l'appli, js/voice-download.js branche le bloc ; sur le site, personne n'écoute
+    eventBus.emit('language-screen:built', { block: voiceDownload });
     return screen;
   },
 };
