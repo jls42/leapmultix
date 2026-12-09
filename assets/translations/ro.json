@@ -231,6 +231,7 @@
   "voice_download_progress": "Se descarcă vocea: {percent}%",
   "voice_download_done": "Vocea este gata!",
   "voice_download_failed": "Descărcarea vocii nu a reușit. Verifică conexiunea la internet, apoi mai încearcă.",
+  "voice_download_failed_other": "Google Play nu a putut instala vocea pe acest dispozitiv. Mai încearcă mai târziu din ecranul „Limbă”.",
   "hint": "Indiciu",
   "incorrect": "Greșit!",
   "incorrect_answer_was_false": "Răspunsul corect este Fals.",

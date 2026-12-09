@@ -231,6 +231,7 @@
   "voice_download_progress": "语音下载中：{percent}%",
   "voice_download_done": "语音准备好了！",
   "voice_download_failed": "语音下载没有成功。请检查网络连接，然后再试一次。",
+  "voice_download_failed_other": "Google Play 未能在此设备上安装语音。请稍后在“语言”界面再试一次。",
   "hint": "提示",
   "incorrect": "不对哦！",
   "incorrect_answer_was_false": "正确答案是“错”。",

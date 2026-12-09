@@ -231,6 +231,7 @@
   "voice_download_progress": "تنزيل الصوت: {percent}%",
   "voice_download_done": "الصوت جاهز!",
   "voice_download_failed": "لم يكتمل تنزيل الصوت. تحقق من الاتصال بالإنترنت، ثم حاول مجددًا.",
+  "voice_download_failed_other": "تعذّر على Google Play تثبيت الصوت على هذا الجهاز. حاول مجددًا لاحقًا من شاشة «اللغة».",
   "hint": "تلميح",
   "incorrect": "إجابة خاطئة!",
   "incorrect_answer_was_false": "الإجابة الصحيحة هي «خطأ».",

@@ -20,6 +20,7 @@ const { LanguageScreen, currentLanguage, deviceLanguages, languageNameIn } = awa
   '../../js/components/languageScreen.js'
 );
 const { LANGUAGES, gameLanguage } = await import('../../js/core/languages.js');
+const { eventBus } = await import('../../js/core/eventBus.js');
 
 /** Langues réglées sur l'appareil, pour la durée d'un test */
 function setDeviceLanguages(tags) {
@@ -337,5 +338,31 @@ describe('langues fermées : ce que voit un joueur', () => {
       ).toBe(code);
       LanguageScreen.close();
     }
+  });
+});
+
+describe('bloc « voix à télécharger »', () => {
+  test('posé caché sous le titre, avec son texte, son bouton et son avancement ; annoncé une fois', () => {
+    const built = jest.fn();
+    eventBus.on('language-screen:built', built);
+    LanguageScreen.open(opener);
+    LanguageScreen.close();
+    LanguageScreen.open(opener);
+    const block = screen().querySelector('.language-voice-download');
+    expect(block.hidden).toBe(true);
+    // Entre la barre du titre et la liste : visible sans faire défiler sur un téléphone
+    expect(block.previousElementSibling.classList.contains('language-screen-bar')).toBe(true);
+    // Traduction absente : le repli français, jamais une clé entre crochets
+    expect(block.querySelector('p').textContent).toBe(
+      "La voix enregistrée de cette langue n'est pas sur cet appareil."
+    );
+    const button = block.querySelector('button.voice-download-btn');
+    expect(button.type).toBe('button');
+    expect(button.textContent).toBe('Télécharger la voix');
+    expect(block.querySelector('output.voice-download-progress')).not.toBeNull();
+    // Annoncé au reste du jeu, qui le branche (js/voice-download.js), une seule fois
+    expect(built).toHaveBeenCalledTimes(1);
+    expect(built.mock.calls[0][0].detail.block).toBe(block);
+    eventBus.off?.('language-screen:built', built);
   });
 });

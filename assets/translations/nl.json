@@ -231,6 +231,7 @@
   "voice_download_progress": "Stem downloaden: {percent}%",
   "voice_download_done": "De stem is klaar!",
   "voice_download_failed": "Het downloaden van de stem is niet gelukt. Controleer de internetverbinding en probeer het dan nog eens.",
+  "voice_download_failed_other": "Google Play kon de stem niet op dit apparaat installeren. Probeer het later nog eens via het scherm ‘Taal’.",
   "hint": "Hint",
   "incorrect": "Helaas!",
   "incorrect_answer_was_false": "Het goede antwoord is: niet waar.",

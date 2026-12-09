@@ -227,6 +227,7 @@
   "voice_download_progress": "Downloading the voice: {percent}%",
   "voice_download_done": "The voice is ready!",
   "voice_download_failed": "The voice could not be downloaded. Check your internet connection, then try again.",
+  "voice_download_failed_other": "Google Play couldn't install the voice on this device. Try again later from the “Language” screen.",
   "hint": "Hint",
   "incorrect": "Missed!",
   "incorrect_answer_was_false": "The right answer is False.",

@@ -231,6 +231,7 @@
   "voice_download_progress": "목소리 다운로드 중: {percent}%",
   "voice_download_done": "목소리가 준비됐어요!",
   "voice_download_failed": "목소리를 다운로드하지 못했어요. 인터넷 연결을 확인한 다음 다시 해 보세요.",
+  "voice_download_failed_other": "Google Play에서 이 기기에 목소리를 설치하지 못했어요. 나중에 ‘언어’ 화면에서 다시 해 보세요.",
   "hint": "힌트",
   "incorrect": "아쉬워요!",
   "incorrect_answer_was_false": "이건 틀린 말이에요.",
