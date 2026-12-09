@@ -5,41 +5,26 @@
  * Une liste de voix vide (pas encore chargée) ne prouve rien : la phrase est lue comme avant.
  */
 import { jest } from '@jest/globals';
+import {
+  deviceVoice as voice,
+  loadSpeechWithVoices,
+  removeDeviceSpeech,
+} from './helpers/device-speech.mjs';
 
-const voice = (name, lang, localService = true) => ({ name, lang, localService });
+const FRENCH = voice('Google français', 'fr-FR', false);
 
-/** Le jeu dans une langue, l'appareil ayant ces voix : ce qui est confié au navigateur */
+/** Le jeu dans une langue, l'appareil ayant ces voix : une phrase confiée au moteur */
 async function sayWith(voices, gameLang) {
-  jest.resetModules();
-  jest.unstable_mockModule('../js/core/audio.js', () => ({
-    AudioManager: { getVolume: () => 1, isMuted: () => false },
-  }));
-  jest.unstable_mockModule('../js/core/eventBus.js', () => ({ eventBus: { on: () => {} } }));
-  jest.unstable_mockModule('../js/core/storage.js', () => ({
-    default: { loadVoiceEnabled: () => true },
-  }));
-  const spoken = [];
-  globalThis.speechSynthesis = {
-    cancel: () => {},
-    speak: utterance => spoken.push(utterance),
-    speaking: false,
-    pending: false,
-    getVoices: () => voices,
-  };
-  globalThis.SpeechSynthesisUtterance = function SpeechSynthesisUtterance(text) {
-    this.text = String(text ?? '');
-  };
-  const speech = await import('../js/speech.js');
+  const { speech, spoken } = await loadSpeechWithVoices(jest, '../js', voices);
   speech.updateSpeechVoice(gameLang);
   const engine = speech.getSynthesisEngine();
   const failed = jest.fn();
-  engine.start('9 × 4 = ?', {
-    volume: 1,
-    onStarted: () => {},
-    onEnded: () => {},
-    onFailed: failed,
-  });
-  return { spoken, failed, speaksLanguage: engine.speaksLanguage() };
+  engine.start('9 × 4 = ?', { volume: 1, onStarted() {}, onEnded() {}, onFailed: failed });
+  return {
+    read: spoken.map(utterance => utterance.lang),
+    failed: failed.mock.calls.length,
+    speaksLanguage: engine.speaksLanguage(),
+  };
 }
 
 let warn;
@@ -49,77 +34,52 @@ beforeEach(() => {
 
 afterEach(() => {
   warn.mockRestore();
-  delete globalThis.speechSynthesis;
-  delete globalThis.SpeechSynthesisUtterance;
+  removeDeviceSpeech();
 });
 
-const FRENCH = voice('Google français', 'fr-FR', false);
+const SILENT = { read: [], failed: 1, speaksLanguage: false };
+const READ_IN_ARABIC = { read: ['ar-SA'], failed: 0, speaksLanguage: true };
 
 describe('Voix de l’appareil : langue absente', () => {
-  test('arabe, l’appareil n’a que du français : rien n’est lu, la phrase échoue', async () => {
-    const { spoken, failed, speaksLanguage } = await sayWith([FRENCH], 'ar');
-    expect(spoken).toEqual([]);
-    expect(failed).toHaveBeenCalledTimes(1);
-    expect(speaksLanguage).toBe(false);
-  });
-
-  test('liste de voix vide (pas encore chargée) : la phrase est confiée au navigateur', async () => {
-    const { spoken, failed, speaksLanguage } = await sayWith([], 'ar');
-    expect(spoken).toHaveLength(1);
-    expect(failed).not.toHaveBeenCalled();
-    expect(speaksLanguage).toBe(true);
-  });
-
-  test('une voix arabe d’une autre région (ar-EG) suffit', async () => {
-    const { spoken, speaksLanguage } = await sayWith([FRENCH, voice('Salma', 'ar-EG')], 'ar');
-    expect(spoken).toHaveLength(1);
-    expect(spoken[0].lang).toBe('ar-SA');
-    expect(speaksLanguage).toBe(true);
-  });
-
-  test('langue écrite avec un tiret bas (ar_SA, Android) : reconnue', async () => {
-    const { spoken } = await sayWith([FRENCH, voice('Arabic', 'ar_SA')], 'ar');
-    expect(spoken).toHaveLength(1);
-  });
-
-  test('le français avec une voix française : lu comme avant', async () => {
-    const { spoken, failed } = await sayWith([FRENCH], 'fr');
-    expect(spoken).toHaveLength(1);
-    expect(failed).not.toHaveBeenCalled();
-  });
-
-  test('seule voix arabe de piètre qualité (eSpeak) : lue quand même, dans sa langue', async () => {
-    const { spoken, speaksLanguage } = await sayWith([FRENCH, voice('eSpeak Arabic', 'ar')], 'ar');
-    expect(spoken).toHaveLength(1);
-    expect(speaksLanguage).toBe(true);
-  });
-
-  test('voix sans langue déclarée : on ne sait pas, la phrase est lue', async () => {
-    const { spoken } = await sayWith([voice('Voix du système', '')], 'ar');
-    expect(spoken).toHaveLength(1);
+  test.each([
+    ['arabe, l’appareil n’a que du français : rien n’est lu', [FRENCH], 'ar', SILENT],
+    ['liste de voix vide (pas encore chargée) : confiée au navigateur', [], 'ar', READ_IN_ARABIC],
+    [
+      'une voix arabe d’une autre région (ar-EG) suffit',
+      [FRENCH, voice('Salma', 'ar-EG')],
+      'ar',
+      READ_IN_ARABIC,
+    ],
+    [
+      'langue écrite avec un tiret bas (ar_SA, Android)',
+      [FRENCH, voice('Arabic', 'ar_SA')],
+      'ar',
+      READ_IN_ARABIC,
+    ],
+    [
+      'seule voix arabe de piètre qualité (eSpeak) : lue, dans sa langue',
+      [FRENCH, voice('eSpeak Arabic', 'ar')],
+      'ar',
+      READ_IN_ARABIC,
+    ],
+    [
+      'voix sans langue déclarée : on ne sait pas, la phrase est lue',
+      [voice('Voix du système', '')],
+      'ar',
+      READ_IN_ARABIC,
+    ],
+    [
+      'le français avec une voix française : lu comme avant',
+      [FRENCH],
+      'fr',
+      { read: ['fr-FR'], failed: 0, speaksLanguage: true },
+    ],
+  ])('%s', async (_label, voices, gameLang, expected) => {
+    expect(await sayWith(voices, gameLang)).toEqual(expected);
   });
 
   test('par la file : rien n’est lu, un seul avertissement clair', async () => {
-    jest.resetModules();
-    jest.unstable_mockModule('../js/core/audio.js', () => ({
-      AudioManager: { getVolume: () => 1, isMuted: () => false },
-    }));
-    jest.unstable_mockModule('../js/core/eventBus.js', () => ({ eventBus: { on: () => {} } }));
-    jest.unstable_mockModule('../js/core/storage.js', () => ({
-      default: { loadVoiceEnabled: () => true },
-    }));
-    const spoken = [];
-    globalThis.speechSynthesis = {
-      cancel: () => {},
-      speak: utterance => spoken.push(utterance),
-      speaking: false,
-      pending: false,
-      getVoices: () => [FRENCH],
-    };
-    globalThis.SpeechSynthesisUtterance = function SpeechSynthesisUtterance(text) {
-      this.text = String(text ?? '');
-    };
-    const speech = await import('../js/speech.js');
+    const { speech, spoken } = await loadSpeechWithVoices(jest, '../js', [FRENCH]);
     speech.updateSpeechVoice('ar');
     speech.speak('مرحبا');
     speech.speak('9 × 4 = ?');
