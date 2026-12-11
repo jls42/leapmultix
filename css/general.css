@@ -248,10 +248,31 @@ a {
   unicode-bidi: plaintext;
 }
 
-/* Une suite de nombres à flèches (« 9 → 18 → 27 », en Découverte et dans la correction) et un
-   calcul posé morceau par morceau sont des écritures de calcul : de gauche à droite dans toutes
-   les langues. Sans cela, la suite s'inversait et ses flèches pointaient à rebours. */
-:root[dir='rtl'] :is(.calc-line, .feedback-count-steps, .feedback-fact-equation) {
+/* Une suite de nombres à flèches (« 9 → 18 → 27 », en Découverte et dans la correction) et les
+   calculs posés morceau par morceau sont des écritures de calcul : de gauche à droite dans
+   toutes les langues. « unicode-bidi » range le texte, pas les éléments d'une boîte flex ou
+   d'une grille, qui suivent « direction » : sans cette règle, la suite s'inversait et ses
+   flèches pointaient à rebours, le « ? » du bandeau des jeux d'Arcade passait devant son
+   calcul (« ? 6 × 2 = »), l'exemple de la Découverte (un nombre par élément) se lisait
+   « 7 = 4 + 3 », et chaque calcul du bilan du Chrono (un texte dans une case de grille, hors
+   des blocs de « plaintext ») « 56 = 8 × 7 ». */
+:root[dir='rtl']
+  :is(
+    .calc-line,
+    .feedback-count-steps,
+    .feedback-fact-equation,
+    .arcade-question,
+    .equation,
+    .chrono-fact-eq
+  ) {
+  direction: ltr;
+}
+
+/* Les plateaux des jeux d'Arcade dessinent des nombres et des calculs : un texte de canevas suit
+   le sens de son élément (« direction » du contexte à « inherit »), et une carte de MultiMemory
+   affichait « 8 = » sous « 1 × 8 ». Le seul texte en mots, « Arrêté ! » de MultiGoal, prend le
+   sens de la page lui-même (js/multigoal-renderer.js). */
+:root[dir='rtl'] canvas {
   direction: ltr;
 }
 

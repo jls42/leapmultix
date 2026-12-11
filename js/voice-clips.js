@@ -309,10 +309,14 @@ export function createClipEngine({
         controller: new AbortController(),
         timer: null,
       };
-      phrase.timer = setTimeout(
-        () => fallBack(phrase, 'timeout', { keepDownload: true }),
-        startTimeoutMs
-      );
+      // Repli au délai seulement si l'appareil sait dire la langue : sinon le clip, même en
+      // retard, vaut mieux que le silence (ou qu'une voix d'une autre langue)
+      if (synthesis.speaksLanguage?.() !== false) {
+        phrase.timer = setTimeout(
+          () => fallBack(phrase, 'timeout', { keepDownload: true }),
+          startTimeoutMs
+        );
+      }
       loading.add(phrase);
       // download() ne rejette pas : chaque échec passe par le repli sur la synthèse
       void download(phrase, key);

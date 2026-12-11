@@ -136,6 +136,12 @@ place et ce qui vient ensuite.
   ne quitte l'appareil ; une voix réseau (« Google français » de Chrome, qui envoie chaque
   phrase à son service) seulement si l'appareil n'a aucune voix de la langue. Les voix de
   piètre qualité (eSpeak…) restent écartées.
+- **Appareil sans voix de la langue** (v126) : la liste des voix connue et aucune de la
+  langue du jeu, la phrase n'est pas lue. Le navigateur la lirait sinon avec sa voix par
+  défaut, d'une autre langue (un calcul arabe dit « quatre neuf » par une voix française,
+  ses lettres sautées). Le moteur le dit (`speaksLanguage()`), et la voix enregistrée attend
+  alors un clip lent au lieu de se replier au bout de 1,5 s. Liste vide (pas encore
+  chargée) : la phrase est lue comme avant.
 
 ## Règle : toute phrase dite passe par les traductions
 
@@ -275,7 +281,8 @@ setDeadline }) → { stop(), setVolume?() }, isAvailable?(), unlock?() }` ; la s
   depuis une URL `blob:`, libérée à la fin. Fin bornée à la durée du clip plus 1 s.
 - **Repli sur la voix de l'appareil**, phrase par phrase : clip absent (403/404, retenu pour
   la session), réponse qui n'est pas un MP3, réseau coupé, lecture refusée, erreur, ou clip
-  pas démarré en 1,5 s (le téléchargement continue alors pour le cache). Plausible compte
+  pas démarré en 1,5 s (le téléchargement continue alors pour le cache ; pas de repli au délai
+  sur un appareil sans voix de la langue, qui attend le clip). Plausible compte
   une fois par session chaque cause (`Voice fallback`).
 - **Préchargement** : les annonces de mode et les « Bravo » dès que la voix est branchée ;
   pendant chaque question, la phrase de son erreur (« Raté ! La bonne réponse est 56. ») et,

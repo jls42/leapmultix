@@ -231,6 +231,7 @@
   "voice_download_progress": "Laddar ner rösten: {percent} %",
   "voice_download_done": "Rösten är klar!",
   "voice_download_failed": "Det gick inte att ladda ner rösten. Kontrollera internetanslutningen och försök igen.",
+  "voice_download_failed_other": "Google Play kunde inte installera rösten på den här enheten. Försök igen senare från skärmen ”Språk”.",
   "hint": "Tips",
   "incorrect": "Inte riktigt!",
   "incorrect_answer_was_false": "Rätt svar är Falskt.",

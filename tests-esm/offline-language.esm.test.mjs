@@ -45,44 +45,45 @@ describe('Page hors ligne', () => {
 
   test('une langue encore fermée, choisie ou réglée sur l’appareil, ne s’affiche pas', () => {
     const blocks = mountPage();
-    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['nl', 'ar']));
+    expect(CLOSED_LANGS).toEqual(expect.arrayContaining(['nl', 'pl']));
     // Restée dans le stockage : la langue de l'appareil décide
     expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"nl"'))).toBe('en');
     expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['en']);
     // Réglée sur l'appareil : la langue offerte qui suit
     mountPage();
-    expect(showOfflineLanguage(document, { languages: ['ar-EG', 'es-ES'] }, storage(null))).toBe(
+    expect(showOfflineLanguage(document, { languages: ['pl-PL', 'es-ES'] }, storage(null))).toBe(
       'es'
     );
     expect(document.documentElement.dir).toBe('ltr');
   });
 
-  test('coréen et japonais, ouverts : choisis dans le jeu ou réglés sur l’appareil, ils s’affichent', () => {
-    let blocks = mountPage();
-    expect(OPEN_LANGS).toEqual(expect.arrayContaining(['ja', 'ko']));
-    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"ja"'))).toBe('ja');
-    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ja']);
-    expect(document.documentElement.lang).toBe('ja');
-    blocks = mountPage();
-    expect(showOfflineLanguage(document, { languages: ['nl-NL', 'ko-KR'] }, storage(null))).toBe(
-      'ko'
-    );
-    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['ko']);
-    expect(document.documentElement.dir).toBe('ltr');
-  });
-
-  test('allemand et italien, ouverts : choisis dans le jeu ou réglés sur l’appareil, ils s’affichent', () => {
-    let blocks = mountPage();
-    expect(OPEN_LANGS).toEqual(expect.arrayContaining(['de', 'it']));
-    expect(showOfflineLanguage(document, { languages: ['en-US'] }, storage('"de"'))).toBe('de');
-    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['de']);
-    expect(document.documentElement.lang).toBe('de');
-    blocks = mountPage();
-    expect(showOfflineLanguage(document, { languages: ['nl-NL', 'it-IT'] }, storage(null))).toBe(
-      'it'
-    );
-    expect(blocks.filter(block => !block.hidden).map(block => block.lang)).toEqual(['it']);
-  });
+  // Langues ouvertes après la v120 : choisie dans le jeu (stockage), puis réglée sur l'appareil
+  // derrière une langue fermée ; le sens d'écriture suit le bloc affiché
+  test.each([
+    ['ja', ['nl-NL', 'ko-KR'], 'ko', 'ltr'],
+    ['de', ['nl-NL', 'it-IT'], 'it', 'ltr'],
+    ['ar', ['nl-NL', 'ar-EG'], 'ar', 'rtl'],
+    ['hi', ['nl-NL', 'hi-IN'], 'hi', 'ltr'],
+  ])(
+    'ouverte : %s choisie dans le jeu, puis %j sur l’appareil donne « %s » (%s)',
+    (stored, deviceLanguages, fromDevice, dir) => {
+      expect(OPEN_LANGS).toEqual(expect.arrayContaining([stored, fromDevice]));
+      let blocks = mountPage();
+      const shown = () => blocks.filter(block => !block.hidden).map(block => block.lang);
+      expect(
+        showOfflineLanguage(document, { languages: ['en-US'] }, storage(JSON.stringify(stored)))
+      ).toBe(stored);
+      expect(shown()).toEqual([stored]);
+      expect(document.documentElement.lang).toBe(stored);
+      expect(document.documentElement.dir).toBe(stored === 'ar' ? 'rtl' : 'ltr');
+      blocks = mountPage();
+      expect(showOfflineLanguage(document, { languages: deviceLanguages }, storage(null))).toBe(
+        fromDevice
+      );
+      expect(shown()).toEqual([fromDevice]);
+      expect(document.documentElement.dir).toBe(dir);
+    }
+  );
 
   test('sans langue enregistrée : la première langue de l’appareil que le jeu parle', () => {
     const blocks = mountPage();
