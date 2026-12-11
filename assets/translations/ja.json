@@ -915,5 +915,15 @@
   "a11y_back_to_players": "「だれがあそぶ？」にもどる",
   "a11y_sound_off": "音をオフにしたよ",
   "a11y_sound_on": "音をオンにしたよ",
-  "a11y_shortcuts_help": "LeapMultixのキーボードショートカット：\n- Esc：あそんでいるゲームをやめる（たしかめたあと）。それいがいは「だれがあそぶ？」にもどる\n- TabとShift+Tab：つぎのこうもくへうつる\n- Enter：ボタンをおす\n- やじるしキー：グループの中をうごく\n- Ctrl+M：音をオフ／オンにする\n- Ctrl+H：このヘルプ"
+  "a11y_shortcuts_help": "LeapMultixのキーボードショートカット：\n- Esc：あそんでいるゲームをやめる（たしかめたあと）。それいがいは「だれがあそぶ？」にもどる\n- TabとShift+Tab：つぎのこうもくへうつる\n- Enter：ボタンをおす\n- やじるしキー：グループの中をうごく\n- Ctrl+M：音をオフ／オンにする\n- Ctrl+H：このヘルプ",
+  "android_app_link_text": "Android のスマホやタブレットでもあそべるよ。",
+  "android_app_badge": "Google Play で手に入れよう",
+  "android_app_about_title": "Android アプリ",
+  "android_app_about_text": "LeapMultix は Android のスマートフォン・タブレット向けのアプリとしても使えます。無料で広告はなく、インターネットがなくても動きます。",
+  "android_app_qr_label": "Google Play の LeapMultix の QR コード",
+  "android_app_qr_caption": "Android のスマホでこのコードを読みとって、アプリをインストールしよう。",
+  "android_announce_title": "新登場：LeapMultix が Android に！",
+  "android_announce_text": "スマホやタブレットで、インターネットがなくてもあそべるよ。",
+  "android_announce_later": "あとで",
+  "android_announce_close": "とじる"
 }

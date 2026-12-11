@@ -915,5 +915,15 @@
   "a11y_back_to_players": "返回“谁来玩？”",
   "a11y_sound_off": "声音已关闭",
   "a11y_sound_on": "声音已开启",
-  "a11y_shortcuts_help": "LeapMultix 键盘快捷键：\n- Esc：放弃正在进行的游戏（需要确认），否则返回“谁来玩？”\n- Tab 和 Shift+Tab：从一个项目移到另一个项目\n- 回车键：按下按钮\n- 方向键：在一组项目里移动\n- Ctrl+M：关闭或开启声音\n- Ctrl+H：显示这份帮助"
+  "a11y_shortcuts_help": "LeapMultix 键盘快捷键：\n- Esc：放弃正在进行的游戏（需要确认），否则返回“谁来玩？”\n- Tab 和 Shift+Tab：从一个项目移到另一个项目\n- 回车键：按下按钮\n- 方向键：在一组项目里移动\n- Ctrl+M：关闭或开启声音\n- Ctrl+H：显示这份帮助",
+  "android_app_link_text": "也可以在你的 Android 手机或平板上玩。",
+  "android_app_badge": "去商店下载 Google Play",
+  "android_app_about_title": "Android 应用",
+  "android_app_about_text": "LeapMultix 也有 Android 手机和平板应用，免费且没有广告，没有网络也能使用。",
+  "android_app_qr_label": "Google Play 上 LeapMultix 的二维码",
+  "android_app_qr_caption": "用 Android 手机扫描这个二维码，安装应用。",
+  "android_announce_title": "新消息：LeapMultix 上架 Android 啦！",
+  "android_announce_text": "在手机或平板上玩，没有网络也可以。",
+  "android_announce_later": "以后再说",
+  "android_announce_close": "关闭"
 }

@@ -915,5 +915,15 @@
   "a11y_back_to_players": "العودة إلى «من يلعب؟»",
   "a11y_sound_off": "الصوت مكتوم",
   "a11y_sound_on": "الصوت مفعل",
-  "a11y_shortcuts_help": "اختصارات لوحة المفاتيح في LeapMultix:\n- Esc: ترك الجولة الجارية (بعد التأكيد)، وإلا فالعودة إلى «من يلعب؟»\n- Tab أو Shift+Tab: الانتقال من عنصر إلى آخر\n- Enter: تفعيل زر\n- الأسهم: التنقل داخل مجموعة\n- Ctrl+M: كتم الصوت أو تشغيله\n- Ctrl+H: هذه المساعدة"
+  "a11y_shortcuts_help": "اختصارات لوحة المفاتيح في LeapMultix:\n- Esc: ترك الجولة الجارية (بعد التأكيد)، وإلا فالعودة إلى «من يلعب؟»\n- Tab أو Shift+Tab: الانتقال من عنصر إلى آخر\n- Enter: تفعيل زر\n- الأسهم: التنقل داخل مجموعة\n- Ctrl+M: كتم الصوت أو تشغيله\n- Ctrl+H: هذه المساعدة",
+  "android_app_link_text": "العب أيضًا على هاتفك أو جهازك اللوحي بنظام Android.",
+  "android_app_badge": "احصل عليه من Google Play",
+  "android_app_about_title": "تطبيق Android",
+  "android_app_about_text": "يتوفر LeapMultix أيضًا كتطبيق للهواتف والأجهزة اللوحية بنظام Android، مجانًا ودون إعلانات. ويعمل حتى دون إنترنت.",
+  "android_app_qr_label": "رمز QR لتطبيق LeapMultix على Google Play",
+  "android_app_qr_caption": "امسح هذا الرمز بهاتف Android لتثبيت التطبيق.",
+  "android_announce_title": "جديد: LeapMultix متوفر على Android!",
+  "android_announce_text": "العب على هاتفك أو جهازك اللوحي، حتى دون إنترنت.",
+  "android_announce_later": "لاحقًا",
+  "android_announce_close": "إغلاق"
 }

@@ -572,7 +572,7 @@
       'outils presentation' auto
       'joueurs presentation' auto
       'nouveau presentation' auto
-      'sauvegarde presentation' 1fr
+      'sauvegarde appli' 1fr
       / minmax(0, 1fr) minmax(0, 0.85fr);
     align-content: start;
     column-gap: clamp(var(--space-5), 4vw, var(--space-7));
@@ -602,6 +602,26 @@
 
   #slide0 .players-backup {
     grid-area: sauvegarde;
+  }
+
+  /* Lien vers l'appli Android : sous la présentation, à côté de la sauvegarde, aligné comme
+     elle (filet et texte à gauche). Sa place est dans la grille même masqué : la présentation
+     se centre toujours sur les mêmes rangées, et le bloc, moins haut que la sauvegarde, arrive
+     sans rien déplacer */
+  #slide0 .android-app-link {
+    grid-area: appli;
+    align-self: end;
+    max-width: none;
+    margin: 0;
+    padding: var(--space-4) 0 0 clamp(var(--space-5), 3vw, var(--space-6));
+    text-align: left;
+    border-top: 0;
+    border-left: 1px solid var(--color-border);
+  }
+
+  /* Le dessin du badge s'aligne sur le texte ; son espace libre déborde dans la marge */
+  #slide0 .android-app-link .play-badge-link {
+    margin-left: calc(var(--badge-visible) / -4);
   }
 
   /* Filet vertical de séparation, et texte aligné à gauche : il se lit,
@@ -646,5 +666,263 @@
 
   #slide0 .seo-hero {
     max-width: 380px;
+  }
+}
+
+/* ========== APPLI ANDROID (js/components/androidAppOffer.js) ==========
+   Le badge officiel de Google Play, tel que Google le fournit : jamais recoloré ni recadré.
+   Ses images n'ont pas toutes la même marge transparente (anglais et arabe : le dessin est au
+   milieu, les autres : sur toute la largeur) ; chacune est donc agrandie pour que le dessin
+   ait la même hauteur visible (--badge-visible, 28 px au moins selon Google), puis entourée
+   de l'espace libre demandé, un quart de cette hauteur de chaque côté. */
+.play-badge-link {
+  --badge-visible: 48px;
+
+  display: inline-block;
+  line-height: 0;
+  vertical-align: middle;
+  border-radius: var(--radius-md);
+}
+
+.play-badge-link[hidden] {
+  display: none;
+}
+
+.play-badge-link:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+.play-badge {
+  display: block;
+  inline-size: auto;
+  max-inline-size: none;
+  block-size: calc(var(--badge-visible) * 250 / 192);
+  margin: calc(var(--badge-visible) * (0.25 - 29 / 192)) calc(var(--badge-visible) / 4);
+}
+
+.play-badge[data-badge-frame='inset'] {
+  block-size: calc(var(--badge-visible) * 250 / 168);
+  margin: calc(var(--badge-visible) * (0.25 - 41 / 168));
+}
+
+/* Lien permanent, en pied de « Qui joue ? » et de l'accueil : une phrase et le badge, sous
+   un filet, comme la présentation du projet */
+.android-app-link {
+  max-width: 62ch;
+  margin: var(--space-5) auto 0;
+  padding-top: var(--space-4);
+  text-align: center;
+  border-top: 1px solid var(--color-border);
+}
+
+.android-app-link p {
+  margin: 0;
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--color-ink);
+  text-wrap: balance;
+}
+
+/* Écrit masqué dans la page : rien ne le montre avant que le jeu sache où il est */
+[data-android-app-link][hidden] {
+  display: none;
+}
+
+/* Dans « À propos », aligné à gauche comme le reste de la page (.about-content), le dessin
+   du badge sur le texte */
+.android-app-about .play-badge-link {
+  margin-block-start: var(--space-2);
+  margin-left: calc(var(--badge-visible) / -4);
+}
+
+.android-app-about .android-app-qr-figure {
+  display: grid;
+  justify-items: left;
+  margin-inline: 0;
+}
+
+/* Code QR de la fiche (ordinateur) : 45 modules de 4 px, marge claire comprise, sur sa
+   plaque blanche dans les deux thèmes */
+.android-app-qr-figure {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-4) auto 0;
+}
+
+.android-app-qr {
+  display: block;
+  inline-size: 180px;
+  block-size: 180px;
+  border-radius: var(--radius-sm);
+}
+
+.android-app-qr-figure figcaption {
+  max-inline-size: 30ch;
+  font-size: var(--text-sm);
+  color: var(--color-ink-muted);
+  text-wrap: balance;
+}
+
+/* --- L'annonce de l'ouverture : une fenêtre au lancement, une seule fois --- */
+.android-announce-layer {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-modal);
+  display: grid;
+  place-items: center;
+  padding: var(--space-4);
+}
+
+.android-announce-scrim {
+  position: absolute;
+  inset: 0;
+  background: var(--color-scrim-modal);
+  animation: android-announce-veil var(--dur-slow) var(--ease-out) both;
+}
+
+.android-announce {
+  position: relative;
+  inline-size: min(100%, 26rem);
+  max-block-size: 100%;
+  overflow-y: auto;
+  padding: var(--space-5);
+  font-size: var(--text-body);
+  line-height: var(--leading-body);
+  color: var(--color-ink);
+  text-align: center;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-lg);
+  animation: android-announce-in var(--dur-slow) var(--ease-out) both;
+}
+
+.android-announce-close {
+  position: absolute;
+  inset-block-start: var(--space-2);
+  inset-inline-end: var(--space-2);
+  display: grid;
+  place-items: center;
+  inline-size: 44px;
+  block-size: 44px;
+  padding: 0;
+  color: var(--color-ink-muted);
+  background: none;
+  border: 0;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .android-announce-close:hover {
+    color: var(--color-ink);
+    background: var(--color-action-tint);
+  }
+}
+
+.android-announce-close:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 0;
+}
+
+/* L'icône de l'appli, comme sur le téléphone : la tête du panda sur sa tuile */
+.android-announce-icon {
+  display: block;
+  inline-size: 72px;
+  block-size: 72px;
+  margin: 0 auto var(--space-3);
+  padding: var(--space-1);
+  background: var(--color-action-tint);
+  border-radius: 22%;
+}
+
+.android-announce h2 {
+  margin: 0 0 var(--space-2);
+  font-size: var(--text-xl);
+}
+
+.android-announce p {
+  margin: 0;
+  text-wrap: balance;
+}
+
+.android-announce-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  margin-block-start: var(--space-3);
+}
+
+.android-announce-actions .play-badge-link {
+  --badge-visible: 56px;
+}
+
+.android-announce-actions .btn {
+  margin: 0;
+}
+
+/* Sur ordinateur, le code QR se met à côté du texte : la fenêtre tient dans un écran bas */
+@media (min-width: 720px) {
+  .android-announce[data-platform='computer'] {
+    display: grid;
+    grid-template:
+      'icon qr' auto
+      'title qr' auto
+      'text qr' auto
+      'actions qr' auto
+      / minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+    align-items: center;
+    inline-size: min(100%, 42rem);
+    padding-block-start: var(--space-6);
+  }
+
+  .android-announce[data-platform='computer'] .android-announce-icon {
+    grid-area: icon;
+  }
+
+  .android-announce[data-platform='computer'] h2 {
+    grid-area: title;
+  }
+
+  .android-announce[data-platform='computer'] p {
+    grid-area: text;
+  }
+
+  .android-announce[data-platform='computer'] .android-app-qr-figure {
+    grid-area: qr;
+    margin: 0;
+    padding-inline-start: var(--space-5);
+    border-inline-start: 1px solid var(--color-border);
+  }
+
+  .android-announce[data-platform='computer'] .android-announce-actions {
+    grid-area: actions;
+  }
+}
+
+@keyframes android-announce-in {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes android-announce-veil {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
   }
 }

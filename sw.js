@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v128'; // bump to trigger client update
+const VERSION = 'v129'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -90,6 +90,7 @@ const PRECACHE_CORE = [
   '/assets/fonts/baloo2-700.woff2',
   '/assets/fonts/leapmultix-lecture-400.woff2',
   '/assets/fonts/leapmultix-lecture-700.woff2',
+  '/assets/icons/panda-128.png',
   '/assets/icons/panda-16.png',
   '/assets/icons/panda-180.png',
   '/assets/icons/panda-192.png',
@@ -205,6 +206,7 @@ const PRECACHE_CORE = [
   '/js/cache-updater.js',
   '/js/coin-display.js',
   '/js/coin-effects.js',
+  '/js/components/androidAppOffer.js',
   '/js/components/avatarShop.js',
   '/js/components/confirm-dialog.js',
   '/js/components/customization.js',
@@ -220,6 +222,7 @@ const PRECACHE_CORE = [
   '/js/components/topBar.js',
   '/js/core/adventure-data.js',
   '/js/core/adventure-progress.js',
+  '/js/core/android-app.js',
   '/js/core/app-voice.js',
   '/js/core/audience-refusal.js',
   '/js/core/audio.js',

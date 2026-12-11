@@ -915,5 +915,15 @@
   "a11y_back_to_players": "“कौन खेलेगा?” पर वापस",
   "a11y_sound_off": "साउंड बंद",
   "a11y_sound_on": "साउंड चालू",
-  "a11y_shortcuts_help": "LeapMultix के कीबोर्ड शॉर्टकट:\n- Esc: चल रहा गेम छोड़ना (पुष्टि के बाद), वरना “कौन खेलेगा?” पर वापस जाना\n- Tab और Shift+Tab: एक चीज़ से दूसरी पर जाना\n- Enter: बटन दबाना\n- तीर वाले बटन: किसी समूह के अंदर घूमना\n- Ctrl+M: साउंड बंद या चालू करना\n- Ctrl+H: यह मदद"
+  "a11y_shortcuts_help": "LeapMultix के कीबोर्ड शॉर्टकट:\n- Esc: चल रहा गेम छोड़ना (पुष्टि के बाद), वरना “कौन खेलेगा?” पर वापस जाना\n- Tab और Shift+Tab: एक चीज़ से दूसरी पर जाना\n- Enter: बटन दबाना\n- तीर वाले बटन: किसी समूह के अंदर घूमना\n- Ctrl+M: साउंड बंद या चालू करना\n- Ctrl+H: यह मदद",
+  "android_app_link_text": "अपने Android फ़ोन या टैबलेट पर भी खेलो।",
+  "android_app_badge": "इसे Google Play पर पाएं",
+  "android_app_about_title": "Android ऐप",
+  "android_app_about_text": "LeapMultix Android फ़ोन और टैबलेट के लिए ऐप के रूप में भी है, मुफ़्त और बिना विज्ञापन के। यह बिना इंटरनेट के भी चलता है।",
+  "android_app_qr_label": "Google Play पर LeapMultix का QR कोड",
+  "android_app_qr_caption": "Android फ़ोन से यह कोड स्कैन करो और ऐप इंस्टॉल करो।",
+  "android_announce_title": "नया: LeapMultix अब Android पर है!",
+  "android_announce_text": "अपने फ़ोन या टैबलेट पर खेलो, बिना इंटरनेट के भी।",
+  "android_announce_later": "बाद में",
+  "android_announce_close": "बंद करो"
 }

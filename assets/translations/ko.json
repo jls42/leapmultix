@@ -915,5 +915,15 @@
   "a11y_back_to_players": "‘누가 할까요?’로 돌아가기",
   "a11y_sound_off": "소리 꺼짐",
   "a11y_sound_on": "소리 켜짐",
-  "a11y_shortcuts_help": "LeapMultix 키보드 단축키:\n- Esc: 하고 있는 게임 그만하기(확인 후), 게임 중이 아니면 ‘누가 할까요?’로 돌아가기\n- Tab, Shift+Tab: 다음 항목이나 이전 항목으로 이동\n- Enter: 버튼 누르기\n- 방향키: 그룹 안에서 이동\n- Ctrl+M: 소리 끄기 또는 켜기\n- Ctrl+H: 이 도움말"
+  "a11y_shortcuts_help": "LeapMultix 키보드 단축키:\n- Esc: 하고 있는 게임 그만하기(확인 후), 게임 중이 아니면 ‘누가 할까요?’로 돌아가기\n- Tab, Shift+Tab: 다음 항목이나 이전 항목으로 이동\n- Enter: 버튼 누르기\n- 방향키: 그룹 안에서 이동\n- Ctrl+M: 소리 끄기 또는 켜기\n- Ctrl+H: 이 도움말",
+  "android_app_link_text": "Android 휴대폰이나 태블릿에서도 즐겨 보세요.",
+  "android_app_badge": "Google Play에서 다운로드",
+  "android_app_about_title": "Android 앱",
+  "android_app_about_text": "LeapMultix는 Android 휴대폰과 태블릿용 앱으로도 제공됩니다. 무료이며 광고가 없고, 인터넷 없이도 작동합니다.",
+  "android_app_qr_label": "Google Play의 LeapMultix QR 코드",
+  "android_app_qr_caption": "Android 휴대폰으로 이 코드를 스캔해 앱을 설치하세요.",
+  "android_announce_title": "새 소식: LeapMultix가 Android에 나왔어요!",
+  "android_announce_text": "휴대폰이나 태블릿에서 인터넷 없이도 즐겨 보세요.",
+  "android_announce_later": "나중에",
+  "android_announce_close": "닫기"
 }
