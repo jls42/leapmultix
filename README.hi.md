@@ -64,6 +64,10 @@ LeapMultix 6 से 12 वर्ष के बच्चों के लिए �
 
 **ऑनलाइन URL:** https://leapmultix.jls42.org/
 
+**Android ऐप:** https://play.google.com/store/apps/details?id=org.jls42.leapmultix
+
+<a href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"><img alt="इसे Google Play पर पाएं" src="https://play.google.com/intl/en_us/badges/static/images/badges/hi_badge_web_generic.png" height="80"></a>
+
 ## 📸 अवलोकन
 
 ### स्क्रीन

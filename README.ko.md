@@ -64,6 +64,10 @@ LeapMultix는 6세부터 12세까지의 어린이가 곱셈(×), 덧셈(+), 뺄�
 
 **온라인 URL:** https://leapmultix.jls42.org/
 
+**Android 앱:** https://play.google.com/store/apps/details?id=org.jls42.leapmultix
+
+<a href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"><img alt="Google Play에서 다운로드" src="https://play.google.com/intl/en_us/badges/static/images/badges/ko_badge_web_generic.png" height="80"></a>
+
 ## 📸 개요
 
 ### 화면
