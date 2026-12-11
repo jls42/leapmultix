@@ -1,6 +1,6 @@
 // Tournage de la vidéo de la fiche Play Store : une scène par écran ou par jeu, chacune dans
 // son fichier, avec le journal de ce qui s'y passe (pour couper au montage).
-//   node .claude/skills/filming-store-video/filmer.mjs <fr|en|es> [scène…]
+//   node .claude/skills/filming-store-video/filmer.mjs <langue> [scène…]  (fr en es pt de it ja ko ar hi)
 // Sorties : analysis/video-fiche/prises/<langue>/<scène>.webm, journal.json (les moments) et
 // sons.json (ce que le jeu a joué : bruitages et voix, dont les clips rangés dans voix/).
 // PRISES=<dossier> pour un autre endroit. Sans scène nommée, toutes sont filmées.

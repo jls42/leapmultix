@@ -1,9 +1,9 @@
 <!doctype html>
 <!-- Carton de fin de la vidéo de la fiche : une image (?image=<adresse>) et deux lignes dans la
-     langue (?lang=fr|en|es). Photographié en 1920 × 1080 par monter.mjs. Google refuse dans une
-     vidéo de fiche les mots qui vantent (« le meilleur », « nouveau », « gratuit »…) et les
-     invitations (« Télécharger », « Installer », « Jouer ») : ces lignes disent ce qu'est le
-     jeu, rien d'autre. -->
+     langue (?lang=fr, en, es, pt, de, it, ja, ko, ar, hi). Photographié en 1920 × 1080 par
+     monter.mjs. Google refuse dans une vidéo de fiche les mots qui vantent (« le meilleur »,
+     « nouveau », « gratuit »…) et les invitations (« Télécharger », « Installer », « Jouer ») :
+     ces lignes disent ce qu'est le jeu, rien d'autre. -->
 <html lang="fr">
   <head>
     <meta charset="utf-8" />
@@ -92,11 +92,50 @@
             'Sin anuncios · Sin cuenta · Funciona sin Internet',
           ],
         ],
+        [
+          'pt',
+          [
+            'Tabuadas e cálculo mental de 6 a 12 anos',
+            'Sem anúncios · Sem cadastro · Funciona sem internet',
+          ],
+        ],
+        [
+          'de',
+          [
+            'Einmaleins und Kopfrechnen für 6- bis 12-Jährige',
+            'Ohne Werbung · Ohne Konto · Funktioniert ohne Internet',
+          ],
+        ],
+        [
+          'it',
+          [
+            'Tabelline e calcolo mentale dai 6 ai 12 anni',
+            'Senza pubblicità · Senza account · Funziona senza Internet',
+          ],
+        ],
+        ['ja', ['6〜12歳の九九と暗算', '広告なし · アカウント不要 · インターネットなしで遊べる']],
+        ['ko', ['6~12세를 위한 구구단과 암산', '광고 없음 · 계정 없음 · 인터넷 없이 작동']],
+        [
+          'ar',
+          [
+            'جدول الضرب والحساب الذهني لسن 6 إلى 12 سنة',
+            'بلا إعلانات · دون إنشاء حساب · يعمل دون إنترنت',
+          ],
+        ],
+        [
+          'hi',
+          [
+            'पहाड़े और मानसिक गणित, 6 से 12 साल के बच्चों के लिए',
+            'विज्ञापन नहीं · खाता नहीं · इंटरनेट के बिना चलता है',
+          ],
+        ],
       ]);
       const params = new URLSearchParams(location.search);
       const lang = TEXTS.has(params.get('lang')) ? params.get('lang') : 'fr';
       const [what, how] = TEXTS.get(lang);
       document.documentElement.lang = lang;
+      // L'arabe s'écrit de droite à gauche : le sens de la page suit la langue
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
       document.getElementById('what').textContent = what;
       document.getElementById('how').textContent = how;
       // L'image arrive par l'adresse : monter.mjs attend qu'elle soit chargée avant la photo

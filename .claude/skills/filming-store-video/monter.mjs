@@ -1,6 +1,6 @@
 // Montage de la vidéo de la fiche Play Store : un extrait par scène, coupé autour des moments
 // marqués au tournage, mis bout à bout, puis le carton de fin.
-//   node .claude/skills/filming-store-video/monter.mjs <fr|en|es>
+//   node .claude/skills/filming-store-video/monter.mjs <langue>  (fr en es pt de it ja ko ar hi)
 // Lit analysis/video-fiche/prises/<langue>/, écrit analysis/video-fiche/sorties/
 // (PRISES=<dossier> et SORTIES=<dossier> pour d'autres endroits). Si le tournage a noté les
 // sons du jeu (sons.json), la vidéo a leur piste : les extraits s'allongent alors de peu, pour
