@@ -143,13 +143,13 @@ Un contrôle vert ne dit pas qu'il n'y a rien : la Quality Gate SonarCloud ne
 juge que le **nouveau code**. Le 24/09/2026, elle était verte alors que `main`
 affichait Sécurité D, Fiabilité C et 27 hotspots jamais revus, remontés sur du
 code ancien par un changement de profil qualité. On compte donc les remontées,
-sur la PR puis sur `main` :
+sur la PR puis sur `main`. Les API de SonarCloud et de Codacy répondent aussi « 0 » pour une PR
+qu'elles n'ont pas analysée (numéro faux, analyse en retard d'un commit) : le script vérifie
+d'abord que chacune a analysé la tête de la PR.
 
 ```bash
-PR=52 # numéro de la PR : les trois nombres doivent valoir 0
-curl -s "https://sonarcloud.io/api/issues/search?componentKeys=jls42_leapmultix&pullRequest=$PR&resolved=false" | jq .total
-curl -s "https://sonarcloud.io/api/hotspots/search?projectKey=jls42_leapmultix&pullRequest=$PR" | jq .paging.total
-curl -s "https://app.codacy.com/api/v3/analysis/organizations/gh/jls42/repositories/leapmultix/pull-requests/$PR/issues?status=new" | jq '.data | length'
+# Code 0 : rien à corriger ; 3 : remontées à corriger ; 1 : analyse absente ou en retard
+bash scripts/verifier-analyseurs.sh 52
 
 # Après fusion, notes globales de main : ratings à 1.0 (A), vulnérabilités, bugs et hotspots à 0
 curl -s "https://sonarcloud.io/api/measures/component?component=jls42_leapmultix&branch=main&metricKeys=security_rating,reliability_rating,sqale_rating,security_review_rating,vulnerabilities,bugs,security_hotspots,duplicated_lines_density" \

@@ -87,13 +87,12 @@ et `gh pr create --base main`, au titre du commit : la fusion en squash le repre
 Codacy, CodeFactor et CodeQL y ont chacun une ligne, sinon attendre. Puis on compte, vert ou non :
 
 ```bash
-PR=211 # les trois nombres doivent valoir 0
-curl -s "https://sonarcloud.io/api/issues/search?componentKeys=jls42_leapmultix&pullRequest=$PR&resolved=false" | jq .total
-curl -s "https://sonarcloud.io/api/hotspots/search?projectKey=jls42_leapmultix&pullRequest=$PR" | jq .paging.total
-curl -s "https://app.codacy.com/api/v3/analysis/organizations/gh/jls42/repositories/leapmultix/pull-requests/$PR/issues?status=new" | jq '.data | length'
+# Code 0 : rien à corriger ; 3 : remontées à corriger ; 1 : analyse absente ou en retard
+# (les API répondent « 0 » pour une PR non analysée : le script compare d'abord les commits)
+bash scripts/verifier-analyseurs.sh 211
 ```
 
-Le détail est dans la même réponse (`.issues[]` chez Sonar, `.data[].commitIssue` chez Codacy).
+Le détail se lit dans les mêmes API (`.issues[]` de `issues/search` chez Sonar, `.data[].commitIssue` de `issues?status=new` chez Codacy).
 Une remontée se corrige à la source, puis batterie, commit, push, et on revient lire.
 
 ### 5. Fusion
