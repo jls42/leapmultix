@@ -21,7 +21,10 @@ erreur() {
   printf '%s\n' "$*" >&2
   exit 1
 }
-lire() { curl -fsS --max-time 20 "$1"; }
+lire() {
+  local adresse=$1
+  curl -fsS --max-time 20 "$adresse"
+}
 
 tete() {
   gh pr view "$pr" --repo "$depot" --json headRefOid 2>/dev/null |
@@ -41,7 +44,10 @@ analyse_codacy() {
     jq -er 'select(.isAnalysing == false) | .pullRequest.headCommitSha
       | strings | select(test("^[a-f0-9]{40}$"))'
 }
-nombre() { jq -e "$1 | numbers | select(. >= 0 and . == floor)"; }
+nombre() {
+  local chemin=$1
+  jq -e "$chemin | numbers | select(. >= 0 and . == floor)"
+}
 
 sha=$(tete) || erreur "PR #$pr absente ou tête GitHub illisible."
 
