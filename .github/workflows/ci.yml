@@ -57,6 +57,14 @@ jobs:
       - name: Check formatting
         run: npm run format:check
 
+      # Chaque langue suit le français : clé manquante, en trop, vide ou de type différent
+      - name: Traductions synchronisées avec le français
+        run: npm run i18n:compare -- --check
+
+      # Motif entre guillemets : Stylelint le développe lui-même, sous-dossiers compris
+      - name: Feuilles de style (Stylelint)
+        run: npx stylelint "css/**/*.css"
+
   seo-report:
     runs-on: ubuntu-24.04
     needs: verify

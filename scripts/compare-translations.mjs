@@ -3,6 +3,9 @@
  * Script to compare translation files and identify discrepancies
  * Uses fr.json as the reference source
  * Date: 2025-10-05
+ *
+ * Exit code 1 when a language differs from fr.json (missing, extra or empty keys, type
+ * mismatches), so the CI fails. `--check` only reads: no report written in docs/.
  */
 
 import fs from 'node:fs';
@@ -225,14 +228,15 @@ function printFinalSummary(results) {
   console.log(`\n\n💡 Conclusion:`);
   if (totalIssues === 0) {
     console.log(`✅ Tous les fichiers de traduction sont parfaitement synchronisés !`);
-    return;
+    return 0;
   }
 
   console.log(`⚠️  ${totalIssues} problème(s) détecté(s) nécessitant une correction.`);
   console.log(`\n📝 Prochaines étapes recommandées:`);
-  console.log(`  1. Corriger les clés manquantes dans en.json et es.json`);
+  console.log(`  1. Ajouter les clés manquantes dans chaque langue signalée`);
   console.log(`  2. Supprimer les clés supplémentaires non nécessaires`);
   console.log(`  3. Vérifier et compléter les valeurs vides`);
+  return totalIssues;
 }
 
 function main() {
@@ -273,7 +277,9 @@ function main() {
     printTypeMismatches(stats.typeMismatches, lang);
   }
 
-  printFinalSummary(results);
+  const totalIssues = printFinalSummary(results);
+  if (totalIssues > 0) process.exitCode = 1;
+  if (process.argv.includes('--check')) return;
 
   const reportPath = path.join(
     import.meta.dirname,
