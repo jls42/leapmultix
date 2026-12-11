@@ -381,8 +381,23 @@ export function initAndroidAppOffer({
 } = {}) {
   const platform = appOfferPlatform(device);
   showAppLinks(platform);
-  if (!followingLanguage) eventBus.on('languageChanged', followLanguage);
+  followLanguageOnce();
+  return announceIfDue(platform, { device, now, storage });
+}
+
+/** Les badges suivent la langue du jeu : un seul abonnement, même si le lancement se répète */
+function followLanguageOnce() {
+  if (followingLanguage) return;
+  eventBus.on('languageChanged', followLanguage);
   followingLanguage = true;
+}
+
+/**
+ * Ouvre l'annonce si c'est le moment : appareil concerné, avant la date de fin, jamais vue,
+ * page libre (accueil, aucune partie, aucune fenêtre, aucun geste encore)
+ * @returns {boolean} Vrai si l'annonce s'est ouverte
+ */
+function announceIfDue(platform, { device, now, storage }) {
   const announced = storage.get(ANNOUNCED_KEY, false) === true;
   if (!shouldAnnounce({ platform, now, announced, automated: device.automated })) return false;
   if (!pageIsFree()) return false;

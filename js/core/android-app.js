@@ -60,12 +60,20 @@ export const INSET_BADGES = new Set(['en', 'ar']);
 const badgeLanguage = lang => (BADGE_LANGUAGES.has(lang) ? lang : 'en');
 
 /**
+ * Adresse du badge de chaque langue, écrite d'avance : l'adresse rendue vient de cette table,
+ * jamais de la langue reçue
+ */
+const BADGE_SOURCES = new Map(
+  [...BADGE_LANGUAGES].map(code => [code, `assets/google-play/badge-${code}.png`])
+);
+
+/**
  * Adresse du badge d'une langue
  * @param {string} lang
  * @returns {string}
  */
 export function badgeSource(lang) {
-  return `assets/google-play/badge-${badgeLanguage(lang)}.png`;
+  return BADGE_SOURCES.get(badgeLanguage(lang));
 }
 
 /**
