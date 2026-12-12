@@ -1,17 +1,17 @@
 ---
 name: generating-voice-clips
 description: >-
-  Génère, contrôle et publie les clips de la voix enregistrée de LeapMultix : Lucie
-  (ElevenLabs), Marie (Mistral) et Sulafat (Google Cloud Text-to-Speech, Chirp 3 HD) en
-  français, Sulafat et Jane (Mistral) en anglais, Sulafat en espagnol et en portugais, rangés
-  dans le dépôt privé leapmultix-voices et servis par CloudFront sur /voice/. À utiliser pour estimer le coût,
-  générer ou compléter les clips d'une langue ou d'une autre voix au choix du joueur (menu
-  « Voix », alternatives.json, --version), reprendre une génération interrompue ou à court de
-  crédits, régénérer après un changement de phrase parlée (verrou du corpus en échec),
-  contrôler (npm run voice:review, Whisper local, refaits en boucle, page d'écoute), publier,
-  ouvrir la voix aux testeurs ou à tous, couper une langue, ajouter une langue ou un
-  fournisseur, ou préparer un essai local (?voix=local). Pas pour comparer des voix candidates
-  avant d'en choisir une : c'est le skill comparing-voices.
+  Génère, contrôle et publie les clips de la voix enregistrée de LeapMultix : Lucie (ElevenLabs),
+  Marie (Mistral) et Sulafat (Google Cloud Text-to-Speech, Chirp 3 HD) en français, Sulafat et
+  Jane (Mistral) en anglais, Sulafat dans les autres langues ouvertes, rangés dans le dépôt privé
+  leapmultix-voices et servis par CloudFront sur /voice/. À utiliser pour estimer le coût, générer
+  ou compléter les clips d'une langue ou d'une autre voix au choix du joueur (menu « Voix »,
+  alternatives.json, --version), reprendre une génération interrompue ou à court de crédits,
+  régénérer après un changement de phrase parlée (verrou du corpus en échec), contrôler (npm run
+  voice:review, Whisper local, seconde écoute Cohere, lecture littérale lettre à lettre, refaits
+  en boucle, page d'écoute), publier, ouvrir la voix aux testeurs ou à tous, couper une langue,
+  ajouter une langue ou un fournisseur, ou préparer un essai local (?voix=local). Pas pour
+  comparer des voix candidates avant d'en choisir une : c'est le skill comparing-voices.
 allowed-tools: Read, Grep, Glob
 ---
 
@@ -28,6 +28,10 @@ racine du dépôt du jeu. Détails, codes de sortie et dépannage : [reference.m
 | en     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `en-GB-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | 30 $ le million de caractères, le premier million du mois offert | non                       |
 | es     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `es-ES-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
 | pt     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `pt-BR-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
+| de     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `de-DE-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
+| it     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `it-IT-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres en chiffres, « 1 » accordé                        | non                       |
+| ja     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `ja-JP-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; compteurs en hiragana                                     | non                       |
+| ko     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `ko-KR-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
 
 Lucie est passée d'Eleven v3 (`lucie-v3-3`, 0,53 crédit par caractère) à Eleven v4 le
 6/12/2026 : nouvelle version, toute la langue régénérée.
@@ -91,7 +95,7 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
 - [ ] 2. Estimation
 - [ ] 3. Portes : solde, licence, accord du propriétaire avec un plafond
 - [ ] 4. Génération (reprise possible)
-- [ ] 5. Contrôles : voice:review, écoute, refaits
+- [ ] 5. Contrôles : voice:review, lecture littérale, refaits, écoute
 - [ ] 6. Sauvegarde du dépôt privé
 - [ ] 7. Publication : clips, contrôle en ligne, index en test
 - [ ] 8. Ouverture par étapes
@@ -165,7 +169,17 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
        le résumé dit combien (`confirmed`), la liste réécoutée est dans
        `seconde-ecoute-<tag>.txt` ;
      - ces écoutes s'ajoutent au fichier de transcriptions (lignes `"listen"`) sans remplacer
-       la première, qui seule dit qu'un clip est transcrit ; un clip refait est réécouté.
+       la première, qui seule dit qu'un clip est transcrit ; un clip refait est réécouté ;
+     - **`--cohere <interpréteur>`** (facultatif, gratuit, 14 langues) ajoute une écoute par un
+       modèle d'une autre famille, Cohere Transcribe 2, sur les clips encore signalés. Mesuré
+       le 8/12/2026 : il lève 5 alertes de Whisper sur 8 en italien, 109 sur 141 en coréen, 35
+       sur 64 en japonais, d'accord avec les autres écoutes ; ce que les deux signalent est une
+       vraie ambiguïté, à écouter. Il ne voit ni une voyelle déformée ni un nombre dit dans une
+       autre langue : sur 32 prises italiennes dont la faute est connue (« vonti »), sa
+       transcription en fait passer 27. Il ne confirme donc un clip que dans une langue dont
+       la lecture littérale est jugée (japonais, allemand, italien), où elle passe ensuite sur
+       tous les clips ; ailleurs il donne son avis et le clip reste à écouter. Installation et limites :
+       [reference.md](reference.md#seconde-écoute-et-lecture-littérale).
 
      Dire au propriétaire ce que « validé » veut dire dans ces langues : une écoute sur trois
      au moins entend la phrase. Mesuré le 7/12/2026 sur les clips arabes, hindis et coréens
@@ -174,10 +188,37 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
 
    - **Angle mort à chercher dans chaque langue nouvelle** : une écriture de Whisper qui se lit
      comme un autre calcul. En coréen, « 43 빼기 13 » s'écrit aussi « 43-23 » : 203 soustractions
-     passaient avec dix de trop. Un second instrument les couvre : un modèle de phonèmes ou de
-     syllabes de la langue, lancé sur les seules phrases concernées, hors du dépôt. Sans oreille
-     humaine pour la langue, un clip qui reste douteux se refait ou reçoit un texte dit imposé ;
-     si le doute reste, la langue ne se publie pas.
+     passaient avec dix de trop. Un second instrument les couvre : la lecture littérale
+     ci-dessous, ou, pour une langue sans modèle fiable (le coréen), un modèle de phonèmes
+     lancé sur les seules phrases concernées, hors du dépôt. Sans oreille humaine pour la
+     langue, un clip qui reste douteux se refait ou reçoit un texte dit imposé ; si le doute
+     reste, la langue ne se publie pas.
+   - **Lecture littérale, sur tous les clips** (`node scripts/voice/literal.mjs --lang <l>`,
+     langues de `scripts/voice/literal-models.json`), **avant de publier**. Whisper et Cohere
+     comprennent le sens et écrivent le bon mot même mal dit ; un modèle sans dictionnaire
+     écrit lettre à lettre ce qui est prononcé, et le juge compare cette écriture au texte dit.
+     Gratuit, aucun clip modifié ; deux lectures par clip, 15 minutes par langue sur la carte
+     graphique. Mesuré le 8/12/2026 : 106 prises italiennes et allemandes, remplacées depuis,
+     sortent aux deux lectures (mot avalé, en trop, autre mot : « nein » pour « neun »,
+     « geteilte vier », « vonti » pour « venti ») ; le 7/12/2026 en japonais, « 11 » en tête
+     de phrase était dit « イレブン » dans 24 phrases sur 129, que Whisper écrivait « 11 ».
+     1. Lancer la lecture, **une seule passe à la fois sur la carte** : deux passes ensemble
+        manquent de mémoire, et une passe tombée ne prouve rien.
+     2. Lire chaque clip douteux à côté de ce que Whisper a écrit : un clip signalé n'est pas un
+        clip faux, c'est une écriture de machine. Les bruits connus de chaque modèle sont déjà
+        retirés par le juge.
+     3. Refaire les douteux (`generate.mjs --redo a-refaire-<l>.txt`, payant : dans l'accord
+        et le plafond), relire les seuls refaits
+        (`literal.mjs --lang <l> --keys a-refaire-<l>.txt` : la liste est lue avant d'être
+        récrite, et ne garde que les clips encore douteux), recommencer.
+     4. **Palier** : quand le nombre de douteux ne baisse plus d'un tour à l'autre, refaire ne
+        sert plus. Le défaut vient du texte donné à la voix : voir « Clip qui résiste ».
+     5. Finir par une lecture de toute la langue, puis `voice:review`.
+
+     Le coréen est en « mesure seulement » : son modèle est trop bruité, l'outil n'écrit pas de
+     liste à refaire. Une langue sans modèle (hindi, arabe…) n'a pas ce contrôle : le dire au
+     propriétaire. Détails, installation, témoins : [reference.md](reference.md#seconde-écoute-et-lecture-littérale).
+
    - **Liaisons et fins de mots du français : Whisper ne les voit pas.** La liaison de « moins
      un », « six » et « dix » devant plus, moins, divisé : une voix peut les rater avec 0 clip
      signalé. Les mesurer en phonèmes sur les phrases concernées, avant l'écoute du
@@ -245,6 +286,18 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
        propre. Exemple : Sulafat en français, `{ "plus": "plusse" }` (elle disait « plu »). Un
        mot absent du corpus est refusé. Whisper n'entend pas ce genre de défaut : le vérifier
        sur un échantillon des phrases qui contiennent le mot.
+
+     Quel texte imposer : l'essayer hors du dépôt, deux prises par écriture, jugées par la
+     lecture littérale, avant de toucher au registre. Mesuré le 8/12/2026 (Sulafat, Chirp 3 HD,
+     italien et allemand) sur des questions courtes où un nombre sonnait mal (« 27 meno 23? »,
+     « 9 plus 9? ») :
+     - les nombres en lettres ne changent rien (11 prises douteuses sur 12 en chiffres, 11 sur
+       12 en lettres), ni une virgule, ni le retrait du « ? » ;
+     - **la forme longue de la question** (« Quanto fa 27 meno 23? ») sort juste 10 fois sur 10 ;
+     - pour une affirmation, **un point final** (« 46 meno 23 fa 23. ») : 2 sur 2.
+
+     Changer de voix dans le même moteur ne le corrige pas : cinq voix Chirp 3 HD sur cinq sont
+     écrites « vonti » sur « 23 meno 3? ».
 
      Lucie en Eleven v3 lisait mal un nombre de trois ou quatre chiffres en tête de phrase, près
      d'une fois sur deux (« 345 » entendu « Très 45 » ou « 445 », 29/10/2026 ; non remesuré en

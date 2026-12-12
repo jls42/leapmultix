@@ -1,0 +1,151 @@
+{
+  "germanFlagged": [
+    "Chaînes relevées le 8/12/2026 sur la voix allemande : [texte dit, écriture du modèle, raison attendue]",
+    ["Neun plus neun?", "nein plas nein", "« nein » entendu pour « neun »"],
+    "Mot confondu seul : l'écart (1 lettre sur 13) reste sous le seuil",
+    ["Neun minus neun?", "neun minus nein", "« nein » entendu pour « neun »"],
+    ["Elf plus elf?", "elf bis elf", "« bis » entendu pour « plus »"],
+    "Un mot en trop",
+    ["Achtzehn minus wie viel ist neun?", "achtzehn minus wie viel ist neun weeting", "écart 0,26"],
+    "Un mot avalé : « durch »",
+    [
+      "Sechsunddreißig geteilt durch vier ist neun",
+      "sechsunddreissig geteilte vier ist neun",
+      "écart 0,13"
+    ],
+    [
+      "Sechzehn geteilt durch vier ist gleich drei",
+      "sechzehn geteilte vier ist gleich drei",
+      "écart 0,14"
+    ],
+    ["Vierzig minus zehn?", "fährt seich minus zehn", "écart 0,50"]
+  ],
+  "germanPassing": [
+    "Bruit connu : « minos », « plos », « plas » pour « minus » et « plus » : [texte dit, écriture du modèle]",
+    [
+      "Neunundzwanzig minus sechsundzwanzig ist drei",
+      "neunundzwanzig minossechsundzwanzig ist drei"
+    ],
+    ["Dreiunddreißig minus siebzehn?", "dreiunddreissig minos siebzehn"],
+    ["Eins plus vierzehn?", "eins plas vierzehn"],
+    ["Acht plus sieben?", "acht plos sieben"],
+    ["Acht plus sieben ist gleich siebzehn", "acht plosieben ist gleich siebzehn"],
+    "Phrases courtes, où cette lettre suffirait à passer le seuil : sans la règle, ces trois clips sortent",
+    ["Zwölf minus sieben?", "zwölf mino sieben"],
+    ["Neunundzwanzig minus sechs?", "neunundzwanzig mino sehs"],
+    ["Zehn plus zwei?", "zähn pluss zwei"],
+    "Coupure de mot : le modèle n'a pas de dictionnaire",
+    ["Einerreihe", "eine reihe"],
+    "Fin en lettre répétée",
+    ["Zweiunddreißig minus zwanzig ist zwölf", "zweiunddreissig minuszwanzig ist zwölf eee"],
+    ["Zwölf minus vier ist gleich sieben", "zwölf minus vier ist gleich sieben www"],
+    [
+      "Zweiundsiebzig geteilt durch acht ist neun",
+      "zweiundsiebzig geteilt durch acht ist neun iiii"
+    ]
+  ],
+  "italianFlagged": [
+    "Chaînes relevées le 8/12/2026 sur la voix italienne : « venti » dit « vonti » ou « vanti »",
+    ["23 meno 22?", "vontitre meno ventidue", "« vonti » ou « vanti » entendu pour « venti »"],
+    ["27 meno 23?", "vonti set meno vantitre", "« vonti » ou « vanti » entendu pour « venti »"],
+    ["25 meno 23?", "venticinque meno vontitrè", "« vonti » ou « vanti » entendu pour « venti »"],
+    "Le même mot, coupé par le modèle : cherché dans les lettres collées",
+    ["ventitré meno 9?", "von ti tre meno nove", "« vonti » ou « vanti » entendu pour « venti »"],
+    ["ventitré meno 7?", "vonti tre meno sette", "« vonti » ou « vanti » entendu pour « venti »"],
+    "Un mot en trop",
+    ["Quanto fa 36 meno 12?", "quanto fa trentasei meno dodici marca", "écart 0,19"]
+  ],
+  "italianPassing": [
+    "Bruit connu : « tra i più », « tra il più » pour « tre più » en tête de phrase",
+    ["3 più 8 fa 13", "tra i più otto fa tredici"],
+    ["3 più 6?", "tra i più sei"],
+    ["3 più 6 fa 8", "tra il più sei fa otto"],
+    "Le même, avec une fin en lettre répétée",
+    ["3 più quanto fa 13?", "tra i più quanto fa tredici rrr"]
+  ],
+  "japaneseFlagged": [
+    "Chaînes relevées le 7 et le 8/12/2026 sur la voix japonaise",
+    "« 11 » dit à l'anglaise",
+    ["11 ひく 1 は 10", "いれぶん ひく いち は じゅう", "écart 0,36"],
+    ["12 わる 4 は 5", "じゅうに まる よん は あこ", "écart 0,33"],
+    ["タイムアタック", "たいまーたっく", "écart 0,33"],
+    ["よくできました！", "よくでらいました", "écart 0,29"]
+  ],
+  "japanesePassing": [
+    "Bruit connu : « ある » écrit pour « わる », et l'inverse",
+    ["30 わる 5 は 5", "さん じゅう ある ご は ご"],
+    ["64 わる 8 は？", "ろく じゅう よん ある はち わ"],
+    [
+      "キャンディが じゅうさんこ あるよ。いっこ 食べると、のこりは なんこ？",
+      "きゃんでぃー が じゅう さん こわる よ いっこ たべる と のこり は なん こ"
+    ],
+    "Phrases courtes, où « ある » seul passerait le seuil",
+    ["40 わる 10 は？", "よん じゅう ある じゅう あ"],
+    ["90 わる 9 は？", "ひゅう じゅう ある きゅう わ"],
+    "Bruit connu : forme contractée devant « かける », que deux écoutes à mots entendent « いち », « ろく »",
+    ["1 かける 4 は 2", "いっかける よん は に"],
+    ["1 かける 5 は 3", "いっ かける こ は さん"],
+    ["6 かける 1 は 5", "ろっ かける いち は こ"],
+    ["6 かける 3 は？", "どっかける さん わ"],
+    "Particule « は » écrite « わ »",
+    ["7 わる 7 は？", "ななわる なな わ"],
+    ["9 かける 2 は？", "ひゅう かける に わ"],
+    ["2 たす 3 は 5", "にたし さん わ ご"],
+    "Voyelle longue écrite « う » ou non",
+    ["5 たす 2 は 5", "ごたす に は こう"],
+    "Kanji lus, katakana pliés, « お » écrit par le modèle",
+    [
+      "赤いビー玉が きゅうこ、青いビー玉が にこ あるよ。ビー玉はぜんぶで なんこ？",
+      "あかい びーだま が きゅうこ あおい びーだま が に こ ある よ びいたま は ぜんぶ で なんこ"
+    ],
+    "Fin en lettre répétée",
+    ["5 ひく 1 は いくつ？", "ご ひく いち は いく つひひひ"],
+    ["6 ひく 2 は 4", "ろく ひく に は よんひひひひひ"],
+    ["8 たす 10 は 20", "はち たす じゅう は に じゅうすすすす"]
+  ],
+  "koreanFlagged": [
+    "Chaînes relevées le 8/12/2026 sur la voix coréenne : seuls les écarts grossiers sortent (seuil 0,5)",
+    ["멋져요!", "맞자", "écart 0,67"],
+    ["구 빼기 삼, 답은 칠.", "국백 기삼 다은 치 일 만졌다", "écart 0,71"],
+    ["맞아요, 육!", "마사일", "écart 0,57"]
+  ],
+  "koreanPassing": [
+    "Écritures justes, coupées en mots autrement que le texte dit",
+    ["팔십팔 나누기 십일은?", "팔십 팔 나누기십 일 은"],
+    ["육십사 나누기 팔, 답은 구.", "육십 사 나누기팔 답은 구"],
+    ["이 더하기 십일은?", "이 더하기십 일 은"],
+    "Le modèle écrit ce qui se prononce : « 백이 » pour « 빼기 », « 다은 » pour « 답은 »",
+    ["십팔 빼기 얼마가 사와 같을까요?", "십 팔 백이 얼마나 사와 같을까요"],
+    ["이십삼 더하기 일, 답은 이십사.", "이십 삼 더기 다은 이십 사"],
+    "Fin en lettre répétée",
+    ["이십일 빼기 십칠, 얼마일까요?", "이십 일 백 이 십 칠 얼마까요요요"]
+  ],
+  "offByOne": [
+    "Un nombre décalé de un, dans une phrase assez longue pour que l'écart seul ne passe pas le seuil : [langue, phrase, phrase entendue]. Le texte dit de chaque phrase vient de la porte de la langue.",
+    ["ja", "17 ひく 12 は 7", "17 ひく 12 は 8"],
+    ["ja", "6 かける 9 は 55", "6 かける 9 は 56"],
+    ["ko", "16 더하기 16 답은 32", "16 더하기 16 답은 33"],
+    ["ko", "56 나누기 7 답은 6", "56 나누기 7 답은 7"],
+    ["de", "Wie viel ist 47 minus 28?", "Wie viel ist 47 minus 29?"],
+    ["it", "Quanto fa 33 meno 23?", "Quanto fa 33 meno 22?"]
+  ],
+  "twoReadings": [
+    "Clips japonais lus deux fois le 8/12/2026 : [phrase, écriture sans silence, écriture entre deux silences, le clip sort-il ?]",
+    "Première syllabe écrite de travers sans silence, juste avec : le clip est confirmé",
+    ["2 たす 4 は 5", "みたす よん は こ", "にたす よん は こ", false],
+    ["1 かける 4 は 2", "にっかける よん は に", "いっかける よん は に", false],
+    ["5 ひく 2 は 3", "ご ひく に は しゃん", "ご ひく に は さん", false],
+    "Dernière syllabe allongée entre deux silences, juste sans : confirmé aussi",
+    ["8 わる 8 は 2", "はちまる はち は に", "はちまる はち は にい", false],
+    "Loin dans les deux lectures : le clip sort",
+    ["タイムアタック", "たいまー たっく", "たいまー たっく", true],
+    ["そう、0！", "ぞう ぜろ", "ぞう ぜろう", true],
+    "Nombre voisin plus proche dans les deux lectures (« 11本 » écrit « じゅっぽん »), écart sous le seuil",
+    [
+      "えんぴつが11本あるよ。友だちに11本あげると、のこりは何本？",
+      "えんぴつ な じゅう いっほん ある よ ともだち に じゅう っぽん あげる と のこり は なん ぼん",
+      "えんぴつ な じゅう いっほん ある よ ともだち に じゅう っほん あげる と のこり は なん ぼん",
+      true
+    ]
+  ]
+}

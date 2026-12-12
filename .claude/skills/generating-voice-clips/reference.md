@@ -220,14 +220,23 @@ retraité sans nouvel appel ; un clip de plus de 30 s (hallucination du modèle)
    - **Langue qui n'écrit pas ses nombres comme le français** (arabe, hindi, coréen…) : un
      module `scripts/voice/said/<langue>.mjs` écrit le texte dit (nombres en lettres,
      compteurs, particules), relu par deux relecteurs avant tout son. Dans
-     `transcript-compare.mjs` : `WORDS.<langue>` (découpage, mots de calcul comparés à part),
-     `WHISPER_SPELLINGS.<langue>`, et le vocabulaire de la seconde écoute
-     (`LISTENING_VOCABULARY`) : sans lui, `voice:review` signale des centaines de clips sains.
+     `transcript-compare.mjs` : `WORDS.set('<langue>', …)` (découpage, mots de calcul comparés
+     à part), `WHISPER_SPELLINGS.set('<langue>', […])` (chaque expression avec le drapeau `g`),
+     et le vocabulaire de la seconde écoute (`LISTENING_VOCABULARY`) : sans lui, `voice:review`
+     signale des centaines de clips sains. L'ancienne écriture `WORDS.<langue> = …` lève une
+     erreur au chargement.
+   - **Lecture littérale** : si un modèle CTC de la langue existe, l'ajouter (table des
+     modèles, règle du juge, chaînes réelles en test : « Ajouter une langue » dans
+     `docs/voix-enregistree.md`), puis régler seuil et bruits connus sur une lecture de toute
+     la voix, pas d'avance.
    - **Essai avant la langue entière** : une centaine de phrases prises dans chaque famille et
      chaque opération (le `--limit 25` ne donne que des phrases fixes), transcrites par Whisper,
      pour régler le texte dit et la comparaison avant de payer le reste. Quand Whisper entend mal
      une tournure, essayer une autre écriture du même texte sur trente phrases : c'est souvent la
      voix qui la dit mal, pas Whisper qui l'entend mal.
+   - **Un nombre laissé en chiffres peut être dit dans une autre langue**, et Whisper l'écrit
+     quand même en chiffres : en japonais, « 11 » en tête de phrase dit « イレブン » (7/12/2026).
+     Passer l'essai à la lecture littérale avant de choisir entre chiffres et lettres.
 4. **Mention « voix de synthèse »** : `recorded_voice_hint_<provider>` (dans chaque langue) nomme le
    service de la voix entendue, d'après le `provider` de l'index ; `recorded_voice_hint` de la
    langue sert quand l'index ne le donne pas, et doit nommer le service de sa voix par défaut.
@@ -244,6 +253,46 @@ retraité sans nouvel appel ; un clip de plus de 30 s (hallucination du modèle)
      `PROVIDER_LABELS` (`js/voice-clips.js`), sa mention `recorded_voice_hint_<provider>` en
      fr, en et es. Sans eux, l'index publié ne porte pas son `provider`, le menu la nomme sans
      service et la mention reste celle de la langue.
+
+## Seconde écoute et lecture littérale
+
+Trois instruments, trois questions. Aucun ne remplace l'autre, et aucun ne remplace une oreille
+de la langue.
+
+| Instrument                                    | Ce qu'il voit                                                                                     | Ce qu'il ne voit pas                                                                               |
+| :-------------------------------------------- | :------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------------------------- |
+| Whisper (`voice:review`)                      | un nombre faux, un mot en trop ou en moins, un clip coupé                                         | une voyelle déformée, un nombre dit dans une autre langue : il écrit le mot juste                  |
+| Cohere Transcribe 2 (`voice:review --cohere`) | la même chose, avec d'autres erreurs que Whisper : il confirme un clip que Whisper signale à tort | la même chose que Whisper                                                                          |
+| Lecture littérale (`literal.mjs`)             | ce qui est prononcé, lettre à lettre : « vonti », « nein » pour « neun », un mot avalé            | le sens ; et chaque modèle a ses bruits (« minos » pour « minus », « tra i più » pour « tre più ») |
+
+- **Ordre** : `voice:review` (avec ou sans `--cohere`), boucle des refaits de Whisper, lecture
+  littérale de toute la langue, boucle de ses refaits, lecture finale de toute la langue,
+  `voice:review`, puis seulement la publication : un clip en ligne ne se réécrit pas.
+- **Lire deux écritures côte à côte.** Un clip que la lecture littérale signale et que Whisper
+  et Cohere entendent juste est le plus souvent un bruit du modèle littéral (japonais : 14
+  clips sur 9 485, que Whisper entend tous justes). Un clip que Whisper valide et que la lecture
+  littérale écrit avec un autre mot est le plus souvent un vrai défaut. Un clip que Whisper et
+  Cohere signalent tous les deux est une vraie ambiguïté : en italien « millecinque » (1005)
+  écrit « 1500 » par les deux, parce que « mille e cinque » se dit aussi pour 1 500.
+- **Installation**, une fois, chacun dans son venv (`docs/voix-enregistree.md` donne les
+  commandes) : `.venv-literal` par `requirements-literal.txt`, à empreintes (5,4 Go, 1,2 Go par
+  modèle) ; `.venv-cohere` par `requirements-cohere.in`, **provisoire** : le modèle exige une
+  version de transformers pas encore publiée, prise à un commit précis, sans empreintes. À
+  remplacer par la version publiée dès sa sortie.
+- **Carte graphique** : une passe à la fois. Deux passes ensemble manquent de mémoire ; une
+  passe tombée ne prouve rien, lire son code de sortie avant de conclure « 0 douteux ».
+- **Régler un instrument avant de s'en servir comme juge** : lui donner des prises dont la
+  faute est connue (les clips remplacés restent dans `ecoute/avant/`) et des prises saines. Un
+  bon contrôle signale les premières sans signaler les secondes. Mesuré le 8/12/2026 : une
+  écoute à l'aveugle par un grand modèle de langage écrit « ventitré » pour « vonti » et
+  « otto » pour « atto » (elle voit un mot absent, pas une voyelle) ; en japonais elle écrit
+  bien « イレブン », et sert donc d'arbitre des lectures de nombres.
+- **Un bruit de modèle se prouve par un témoin**, pas par une impression : « tra i più » est
+  écrit aussi pour des voix d'autres familles de synthèse ; « いっかける » pour « 1 かける »
+  est écrit 79 fois sur 79 alors qu'une écoute à l'aveugle écrit « いちかける ».
+- **Sans modèle fiable** (coréen : « mesure seulement » ; hindi, arabe : aucun modèle) : le
+  contrôle reste Whisper, ses secondes écoutes, un modèle de phonèmes sur la classe à risque
+  et une écoute à l'aveugle par échantillon. Le dire au propriétaire tel quel.
 
 ## Infra (dépôt `leapmultix-infra`, `voices.tf`)
 

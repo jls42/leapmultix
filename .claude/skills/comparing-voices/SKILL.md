@@ -121,3 +121,8 @@ fois la voix choisie, toute la langue se génère avec le skill `generating-voic
 - **Whisper n'entend ni une liaison ni un « six » dit « si »** : le banc peut afficher 0 doute
   sur une voix qui les rate. Ces défauts se mesurent en phonèmes (skill
   `generating-voice-clips`, étape 5).
+- **Whisper écrit le bon mot même mal dit** (« 11 » pour un « イレブン », « ventitré » pour
+  « vonti ») : avant de retenir une voix pour une langue qui a son modèle dans
+  `scripts/voice/literal-models.json`, passer les clips du banc à la lecture littérale
+  (skill `generating-voice-clips`, étape 5). Le 8/12/2026, cinq voix Chirp 3 HD sur cinq avaient le même défaut sur une même phrase
+  italienne : le voir au banc évite de le payer sur toute une langue.

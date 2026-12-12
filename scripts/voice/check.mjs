@@ -26,6 +26,7 @@ import { flagOption, parseOptions, pathOption, valueOption } from './cli-options
 import { compareTranscript } from './transcript-compare.mjs';
 import { clipFile, readManifest, sha256, storePaths } from './clip-store.mjs';
 import { DEFAULT_OUT, loadVoiceVersion } from './generate.mjs';
+import { hasJudgedLiteral } from './literal.mjs';
 
 /**
  * Durée à réécouter, rapportée au débit de la voix elle-même : la médiane des secondes par
@@ -128,9 +129,27 @@ function secondHearings(transcripts, manifest) {
   for (const line of transcripts) {
     const entry = manifest.clips[line.key];
     if (!entry || !line.listen || line.sha256 !== entry.sha256) continue;
-    again.set(line.key, [...(again.get(line.key) ?? []), line.heard]);
+    again.set(line.key, [...(again.get(line.key) ?? []), line]);
   }
   return again;
+}
+
+/** Nom d'écoute de Cohere Transcribe 2 (cohere_transcribe.py, voice:review --cohere) */
+export const COHERE_LISTEN = 'cohere';
+
+/**
+ * Une seconde écoute peut-elle confirmer un clip dans cette langue ? Celles de Whisper,
+ * toujours : c'est le même modèle, réécouté autrement. Celle de Cohere, seulement là où la
+ * lecture littérale est jugée (hasJudgedLiteral : ja, de, it). Cohere écrit le bon mot pour un
+ * son déformé : sur 32 prises italiennes à la faute connue (« vonti », « vanti » pour
+ * « venti »), sa transcription passait ce contrôle pour 27 (8/12/2026). Là où aucune lecture
+ * littérale ne rattrape cela, il donne un avis et le clip reste à écouter.
+ * @param {string} lang
+ * @returns {(line: {listen: string}) => boolean}
+ */
+function confirmingListens(lang) {
+  const cohereConfirms = hasJudgedLiteral(lang);
+  return line => line.listen !== COHERE_LISTEN || cohereConfirms;
 }
 
 /**
@@ -142,20 +161,36 @@ function secondHearings(transcripts, manifest) {
 export function transcriptReport(transcripts, manifest, lang) {
   const { current, seen } = currentTranscripts(transcripts, manifest);
   const again = secondHearings(transcripts, manifest);
+  const confirms = confirmingListens(lang);
   const flagged = [];
   let confirmed = 0;
   for (const [key, { heard }] of current) {
     const entry = manifest.clips[key];
     const result = compareTranscript(entry.text, heard, lang);
     if (!result.flagged) continue;
-    const heardAgain = again.get(key) ?? [];
-    if (heardAgain.some(other => !compareTranscript(entry.text, other, lang).flagged)) {
+    const hearsRight = line => !compareTranscript(entry.text, line.heard, lang).flagged;
+    const lines = again.get(key) ?? [];
+    if (lines.filter(confirms).some(hearsRight)) {
       confirmed += 1;
-    } else {
-      flagged.push({ key, text: entry.text, said: entry.said, heard, heardAgain, ...result });
+      continue;
     }
+    // Entendu juste par une écoute qui ne confirme pas ici : un avis, le clip reste signalé
+    const advised = lines.some(hearsRight);
+    const heardAgain = lines.map(line => line.heard);
+    flagged.push({
+      key,
+      text: entry.text,
+      said: entry.said,
+      heard,
+      heardAgain,
+      advised,
+      ...result,
+    });
   }
-  return { checked: current.size, stale: seen.size - current.size, flagged, confirmed };
+  // Les clips qu'aucune écoute n'entend justes d'abord : ce sont eux qu'il faut écouter en premier
+  flagged.sort((a, b) => Number(a.advised) - Number(b.advised));
+  const advised = flagged.filter(flag => flag.advised).length;
+  return { checked: current.size, stale: seen.size - current.size, flagged, confirmed, advised };
 }
 
 /**

@@ -55,6 +55,14 @@ coverage/
 /a-reecouter*.txt
 /seconde-ecoute*.txt
 /ecartes*.txt
+# Lecture littérale (scripts/voice/literal.mjs) : venv, écritures du modèle, clips à refaire
+/.venv-literal/
+/.venv-cohere/
+/literal-*.jsonl
+/literal-*.tsv
+/a-refaire*.txt
+# Bytecode Python laissé par un import des scripts de voix
+__pycache__/
 
 # Deployment config (may contain secrets)
 deploy.config

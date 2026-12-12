@@ -1,0 +1,7 @@
+# Têtes de la lecture littérale (modèles wav2vec2 CTC, scripts/voice/literal_transcribe.py) ;
+# requirements-literal.txt en est la fermeture complète, chaque paquet avec ses empreintes. Pour
+# monter de version : changer ces lignes, régénérer le .txt par la commande écrite en tête de
+# celui-ci, puis relancer une lecture et comparer les écritures avant et après.
+# Le son est décodé par ffmpeg (déjà requis par la génération) : aucun paquet audio ici.
+transformers==5.27.0
+torch==2.15.0

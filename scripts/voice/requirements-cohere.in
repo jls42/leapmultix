@@ -1,0 +1,16 @@
+# Seconde écoute par Cohere Transcribe 2 (scripts/voice/cohere_transcribe.py, voice:review --cohere).
+#
+# PROVISOIRE : le modèle (CohereAsrV2) n'existe aujourd'hui que dans la branche « main » de
+# transformers, pas encore publiée sur PyPI. La bibliothèque est donc prise à un commit précis
+# du dépôt huggingface/transformers, celui de la mesure du 8/12/2026 (5.28.0.dev0). À
+# remplacer par la version publiée, avec un fichier à empreintes comme ceux de Whisper et de la
+# lecture littérale (uv pip compile … --generate-hashes), dès sa sortie : une source git ne se
+# vérifie pas par empreinte.
+#
+# Installation, dans un venv à part (ni .venv-whisper ni .venv-literal) :
+#   python3 -m venv .venv-cohere
+#   .venv-cohere/bin/pip install -r scripts/voice/requirements-cohere.in
+# puis : npm run voice:review -- --lang it --cohere .venv-cohere/bin/python
+transformers[audio,torch] @ git+https://github.com/huggingface/transformers@4d3c8dcf9064055d92f5ff36b6b5e25706cb79c0
+torch==2.15.0
+scipy==1.18.1
