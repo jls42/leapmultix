@@ -64,6 +64,10 @@ LeapMultix es una aplicación web educativa e interactiva destinada a niños de 
 
 **URL en línea:** https://leapmultix.jls42.org/
 
+**App para Android:** https://play.google.com/store/apps/details?id=org.jls42.leapmultix
+
+<a href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"><img alt="Disponible en Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
+
 ## 📸 Vista previa
 
 ### Las pantallas
