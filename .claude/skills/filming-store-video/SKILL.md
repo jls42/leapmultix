@@ -4,22 +4,23 @@ description: >-
   Tourne et monte la vidéo de présentation de LeapMultix pour sa fiche Google Play : Chrome
   sans fenêtre joue au jeu (accueil, six modes, menu Arcade, sept jeux d'Arcade) en lisant ce
   que chaque plateau dessine, filme une scène par écran en 1920 × 1080 en notant chaque son du
-  jeu (voix et bruitages), puis le montage coupe autour des moments marqués, refait la piste son
-  et ajoute un carton de fin, une vidéo par langue (fr, en, es). À
-  utiliser quand le propriétaire demande une vidéo du jeu, une « preview » de la fiche, de la
-  refaire après un changement d'écran ou de jeu, d'en changer l'ordre ou les durées, d'ajouter
-  une scène ou un jeu au tournage, ou de filmer une vraie partie pour une annonce. Pas pour une
-  vidéo générée ni pour un film d'animation : ici tout est une vraie capture du jeu.
+  jeu (voix et bruitages), puis le montage coupe autour des moments marqués, refait la piste son,
+  pose une voix off et ajoute un carton de fin, une vidéo par langue (fr, en, es, pt, de, it,
+  ja, ko, ar, hi), son contrôlé avant toute mise en ligne. À utiliser quand le propriétaire
+  demande une vidéo du jeu, une « preview » de la fiche, de la refaire après un changement
+  d'écran ou de jeu, d'en changer l'ordre ou les durées, d'ajouter une scène ou un jeu au
+  tournage, ou de filmer une vraie partie pour une annonce. Pas pour une vidéo générée ni pour
+  un film d'animation : ici tout est une vraie capture du jeu.
 ---
 
 # Vidéo de la fiche : tourner, monter, contrôler
 
 Tout est dans ce dossier : `base.mjs` (ouvrir le jeu, toucher, lire un plateau, enregistrer),
 `modes.mjs` (questions des modes), `arcade.mjs` (les sept jeux), `filmer.mjs` (les scènes),
-`monter.mjs`, `son.mjs` et `carton.html` (le montage et sa piste son), `sonde-jeu.mjs`
-(repérage). Il faut `ffmpeg` et le
-Chrome de Puppeteer (`npm install`). Prises et vidéos vont dans `analysis/video-fiche/`, que git
-ignore.
+`monter.mjs`, `son.mjs` et `carton.html` (le montage et sa piste son), `voix-off.mjs` (les
+phrases de voix off), `controle-son.mjs` et `ecouter.py` (le contrôle du son),
+`sonde-jeu.mjs` (repérage). Il faut `ffmpeg` et le Chrome de Puppeteer (`npm install`). Prises
+et vidéos vont dans `analysis/video-fiche/`, que git ignore.
 
 ## Règles
 
@@ -31,8 +32,14 @@ ignore.
   Store.
 - **Aucune fête à l'image** (`?saison=aucune`, posé par `base.mjs`) : Google demande de ne rien
   montrer de daté.
-- **Le propriétaire décide** l'ordre, les durées et le carton, met lui-même les vidéos sur
-  YouTube et colle leur adresse dans la fiche.
+- **Le propriétaire décide** l'ordre, les durées et le carton. La session téléverse les vidéos
+  sur YouTube en privé (« conçue pour les enfants », abonnés non prévenus) ; le propriétaire
+  décide de leur mise en public, puis leur adresse va dans la fiche. Description : la phrase
+  de la fiche, puis le lien Google Play et le lien du site, chacun annoncé dans la langue.
+- **Toute vidéo de la fiche a une voix off**, dans sa langue : l'accueil, le menu Arcade et le
+  carton, là où le jeu ne parle pas. Une vidéo sans voix off ne part jamais (« Le son »).
+- **Le son se vérifie avant toute publication**, même une vidéo privée sur YouTube : contrôle
+  de la piste `CONFORME`, voix off entendue par Whisper, `piste-<langue>.json` relu.
 - **Des images peuvent s'écarter du montage** : le tournage note `ami` quand un héros apparaît
   en « ami » (toujours dans MultiPop ; dans MultiInvaders, seulement ceux que nomme
   `AMIS_ECARTES=<début du nom de l'image>,…`), et le montage choisit un extrait sans ces
@@ -58,10 +65,12 @@ ignore.
 
 ```
 - [ ] 1. Tourner une langue, lire le compte rendu
-- [ ] 2. Monter, regarder chaque planche
-- [ ] 3. Corriger ce que les planches montrent, refilmer la scène, remonter
-- [ ] 4. Les deux autres langues
-- [ ] 5. Envoyer les vidéos au propriétaire, avec ce qu'il a à trancher
+- [ ] 2. Voix off de la langue : phrases prêtes et écoutées par Whisper
+- [ ] 3. Monter avec la voix off, regarder chaque planche
+- [ ] 4. Corriger ce que les planches montrent, refilmer la scène, remonter
+- [ ] 5. Contrôler le son de la vidéo finie : CONFORME, voix off entendue au début
+- [ ] 6. Les autres langues
+- [ ] 7. Envoyer les vidéos au propriétaire, avec ce qu'il a à trancher
 ```
 
 1. **Tourner** (5 minutes par langue, en tâche de fond) :
@@ -72,18 +81,25 @@ arcade-menu multipop multigoal invasion multimiam multisnake multimemory`. Chaqu
    sons dans `sons.json` (la ligne du compte rendu dit combien de sons et de phrases). Une
    prise où le montage ne trouverait pas son extrait est refaite toute seule, trois fois au
    plus ; la ligne dit `bonne` ou `à refaire`, et la commande sort en erreur s'il en reste.
-2. **Monter** : `node .claude/skills/filming-store-video/monter.mjs fr` écrit
-   `analysis/video-fiche/sorties/leapmultix-fr.mp4` (H.264, avec le son du jeu) et des planches
-   `planche-fr-N.jpg`, deux images par seconde. **Regarder chaque planche** : c'est la seule
-   vraie vérification de l'image ; le son, lui, s'écoute : c'est le propriétaire qui l'entend. Y chercher un extrait qui ne montre pas ce qu'il doit (pas de bonne
-   réponse, écran de transition), une faute, une image à écarter, une langue qui n'est pas la
-   bonne, une fête.
-3. **Régler** : l'ordre et les durées sont le tableau `PLAN` de `monter.mjs` (secondes avant et
+2. **Voix off** (« La voix off » plus bas) : `voix-off.mjs fr` écrit les phrases prêtes dans
+   `analysis/video-fiche/voix-off/pret/fr/`.
+3. **Monter** :
+   `VOIX_OFF=analysis/video-fiche/voix-off/pret node .claude/skills/filming-store-video/monter.mjs fr`
+   écrit `analysis/video-fiche/sorties/leapmultix-fr.mp4` (H.264, son du jeu et voix off) et
+   des planches `planche-fr-N.jpg`, deux images par seconde. **Regarder chaque planche** : c'est
+   la seule vraie vérification de l'image ; le son, lui, se contrôle à l'étape 5 et s'écoute :
+   c'est le propriétaire qui l'entend. Y chercher un extrait qui ne montre pas ce qu'il doit
+   (pas de bonne réponse, écran de transition), une faute, une image à écarter, une langue qui
+   n'est pas la bonne, une fête.
+4. **Régler** : l'ordre et les durées sont le tableau `PLAN` de `monter.mjs` (secondes avant et
    après le moment marqué) ; remonter ne demande pas de refilmer. Les deux lignes du carton sont
    dans `carton.html`, reprises des descriptions courtes de la fiche.
-4. **Envoyer** les MP4 au propriétaire. Dire ce qui reste à lui : l'ordre, les durées, un mot à
-   l'écran par scène ou non (Google le recommande, la vidéo se lisant sans le son), puis
-   YouTube et la fiche (une modification de fiche repart en examen).
+5. **Contrôler le son**, sur la vidéo finie, avant tout envoi (« Le son ») ; une vidéo en
+   `ÉCHEC` ou sans voix off ne part pas.
+6. **Envoyer** les MP4 au propriétaire et les téléverser sur YouTube en privé. Dire ce qui
+   reste à lui : l'ordre, les durées, un mot à l'écran par scène ou non (Google le recommande,
+   la vidéo se lisant sans le son), la mise en public, puis la fiche (une modification de fiche
+   repart en examen).
 
 ## Le son
 
@@ -99,11 +115,47 @@ ajouté.
   couperait (1,3 s avant, 2 s après, réglage `REACH` de `son.mjs`) ; une phrase qu'il ne peut
   pas rattraper ne s'entend pas du tout. La vidéo dure donc plus que la somme du `PLAN`.
 - **Le script attend la fin de la question** avant de répondre (`voiceQuiet`).
-- `SANS_SON=1` monte la vidéo muette. `VOIX_OFF=<dossier>` pose une voix off, seulement si le
-  propriétaire la demande : `<dossier>/<langue>/<scène>.wav` au début de l'extrait de la scène,
-  `carton.wav` sur le carton, qui dure alors le temps de sa phrase.
+- `VOIX_OFF=<dossier>` pose la voix off : `<dossier>/<langue>/<scène>.wav` au début de
+  l'extrait de la scène, `carton.wav` sur le carton, qui dure alors le temps de sa phrase.
+  `SANS_SON=1` monte une vidéo muette : un essai d'image, jamais une vidéo de la fiche.
 - Le montage écrit `piste-<langue>.json` (chaque morceau de son et sa place) : s'en servir pour
   contrôler que chaque son tombe à sa place, et pour lire ce que dit la voix.
+
+### La voix off
+
+- **Les phrases** sont dans `LINES` de `voix-off.mjs`, trois par langue (`accueil`,
+  `arcade-menu`, `carton`), avec les règles de Google pour le texte : ni « meilleur », ni
+  « gratuit », ni invitation. Même voix que le jeu (`scripts/voice/voices.json`) : Lucie
+  (ElevenLabs, crédits) en français, Sulafat (Google) ailleurs. Une langue nouvelle demande ses
+  trois phrases, traduites et relues.
+- **Appel payant** : accord du propriétaire d'abord, sur l'aperçu sans frais
+  (`node .claude/skills/filming-store-video/voix-off.mjs <langue> --dry-run` : phrases et
+  caractères, 60 à 200 par langue). Puis
+  `node --env-file=<.env des voix, jamais lu> .claude/skills/filming-store-video/voix-off.mjs <langue> --max-total-chars <plafond accordé>`.
+  Le plafond est obligatoire ; il vaut pour ce lancement, le journal
+  `voix-off/<langue>/journal.jsonl` garde chaque phrase payée.
+- **Bruts et phrases prêtes** : le brut va dans `analysis/video-fiche/voix-off/<langue>/` et
+  n'est jamais racheté ; pour refaire une phrase, déplacer son brut, puis relancer avec
+  `--seulement <phrase>`. La phrase prête (bords sans silence, 48 kHz mono, -19 dB de moyenne,
+  au niveau des voix du jeu) va dans `voix-off/pret/<langue>/`, à donner à `VOIX_OFF`.
+- **Écoute par Whisper**, avec le Python du venv de `voice:review` (skill
+  `generating-voice-clips`) :
+  `.venv-whisper/bin/python .claude/skills/filming-store-video/ecouter.py <langue> analysis/video-fiche/voix-off/pret/<langue>/*.wav`.
+  Chaque phrase doit être entendue telle qu'écrite, nom du jeu compris. Une voix qui le lit mal
+  en lettres latines le reçoit dans l'alphabet de la langue (hindi : लीपमल्टिक्स, entendu juste).
+
+### Avant toute publication : le son de la vidéo finie
+
+1. `node .claude/skills/filming-store-video/controle-son.mjs analysis/video-fiche/sorties/leapmultix-<langue>.mp4 analysis/video-fiche/sorties/piste-<langue>.json`
+   doit dire `CONFORME` : image et son de même durée, chaque son attendu entendu à sa place,
+   silences tenus, pas de saturation, et une voix off dont celle de l'accueil. Une fois par
+   série, l'essai à faux (troisième argument `1`, piste décalée d'une seconde) doit dire `ÉCHEC`.
+2. `ecouter.py <langue> <la vidéo>` : la voix off de l'accueil entendue dans les premières
+   secondes, celle du carton à la fin.
+3. Relire `piste-<langue>.json` : les voix et la voix off de la bonne langue, rien en trop.
+
+Ces trois mesures ne remplacent pas l'oreille : dire au propriétaire que la prononciation reste
+à écouter.
 
 ## Comment le script joue juste
 

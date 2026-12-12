@@ -32,6 +32,13 @@ export const PLAYERS = new Map([
   ['fr', 'Léa'],
   ['en', 'Emma'],
   ['es', 'Lucía'],
+  ['pt', 'Ana'],
+  ['de', 'Mia'],
+  ['it', 'Giulia'],
+  ['ja', 'ゆい'],
+  ['ko', '지우'],
+  ['ar', 'ليلى'],
+  ['hi', 'प्रिया'],
 ]);
 export const BOARD = '#game canvas';
 const UA =
