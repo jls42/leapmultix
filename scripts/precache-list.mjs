@@ -19,6 +19,8 @@
 //   personnages, fusées) que liste js/arcade-sprite-catalog.js, dont les adresses se
 //   construisent (aucun nom à chercher) : hors ligne, le service worker la sert pour toutes
 //   les tailles de l'image.
+// Jamais les badges de Google Play (assets/google-play/) : leur lien demande Internet, et le
+// service worker garde celui qui s'est affiché.
 // Jamais les images des fêtes (« fox_halloween_head_avatar.png », isSeasonalImage de
 // js/core/seasons.js) : elles ne servent que quelques jours par an, et hors ligne l'image
 // classique les remplace.
@@ -379,6 +381,9 @@ const isClosedTranslation = sitePath => {
   return code !== undefined && !OPEN_LANGUAGES.has(code);
 };
 
+/** Badges de Google Play, un par langue : en ligne seulement (js/components/androidAppOffer.js) */
+const ONLINE_ONLY = '/assets/google-play/';
+
 /**
  * Liste de préchargement du dépôt
  * @param {string} [root]
@@ -391,7 +396,10 @@ export function buildPrecacheList(root = ROOT) {
   // Images des fêtes (js/core/seasons.js) : quelques jours par an, pas à chaque installation ;
   // hors ligne, l'image classique les remplace
   const all = [...found, ...firstBackgrounds(index), ...arcade].filter(
-    sitePath => !isSeasonalImage(path.posix.basename(sitePath)) && !isClosedTranslation(sitePath)
+    sitePath =>
+      !isSeasonalImage(path.posix.basename(sitePath)) &&
+      !isClosedTranslation(sitePath) &&
+      !sitePath.startsWith(ONLINE_ONLY)
   );
   const isImage = sitePath => IMAGE_FAMILY.test(sitePath) || sitePath.startsWith(GENERATED);
   return {

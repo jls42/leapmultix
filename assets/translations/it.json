@@ -915,5 +915,15 @@
   "a11y_back_to_players": "Torna a «Chi gioca?»",
   "a11y_sound_off": "Audio disattivato",
   "a11y_sound_on": "Audio riattivato",
-  "a11y_shortcuts_help": "Scorciatoie da tastiera di LeapMultix:\n- Esc: abbandonare la partita in corso (dopo la conferma), altrimenti tornare a «Chi gioca?»\n- Tab e Maiusc+Tab: passare da un elemento all’altro\n- Invio: attivare un pulsante\n- Frecce: spostarsi all’interno di un gruppo\n- Ctrl+M: disattivare o riattivare l’audio\n- Ctrl+H: questa guida"
+  "a11y_shortcuts_help": "Scorciatoie da tastiera di LeapMultix:\n- Esc: abbandonare la partita in corso (dopo la conferma), altrimenti tornare a «Chi gioca?»\n- Tab e Maiusc+Tab: passare da un elemento all’altro\n- Invio: attivare un pulsante\n- Frecce: spostarsi all’interno di un gruppo\n- Ctrl+M: disattivare o riattivare l’audio\n- Ctrl+H: questa guida",
+  "android_app_link_text": "Gioca anche sul tuo telefono o tablet Android.",
+  "android_app_badge": "Disponibile su Google Play",
+  "android_app_about_title": "App Android",
+  "android_app_about_text": "LeapMultix esiste anche come app per telefoni e tablet Android, gratuita e senza pubblicità. Funziona anche senza Internet.",
+  "android_app_qr_label": "Codice QR di LeapMultix su Google Play",
+  "android_app_qr_caption": "Con un telefono Android, inquadra questo codice per installare l’app.",
+  "android_announce_title": "Novità: LeapMultix è su Android!",
+  "android_announce_text": "Gioca sul tuo telefono o tablet, anche senza Internet.",
+  "android_announce_later": "Più tardi",
+  "android_announce_close": "Chiudi"
 }

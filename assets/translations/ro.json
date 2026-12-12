@@ -915,5 +915,15 @@
   "a11y_back_to_players": "Înapoi la „Cine joacă?”",
   "a11y_sound_off": "Sunet oprit",
   "a11y_sound_on": "Sunet pornit",
-  "a11y_shortcuts_help": "Scurtături de tastatură LeapMultix:\n- Esc: renunțare la partida în curs (după confirmare), altfel întoarcere la „Cine joacă?”\n- Tab și Shift+Tab: trecere de la un element la altul\n- Enter: activarea unui buton\n- Săgeți: deplasare în interiorul unui grup\n- Ctrl+M: oprirea sau pornirea sunetului\n- Ctrl+H: acest ajutor"
+  "a11y_shortcuts_help": "Scurtături de tastatură LeapMultix:\n- Esc: renunțare la partida în curs (după confirmare), altfel întoarcere la „Cine joacă?”\n- Tab și Shift+Tab: trecere de la un element la altul\n- Enter: activarea unui buton\n- Săgeți: deplasare în interiorul unui grup\n- Ctrl+M: oprirea sau pornirea sunetului\n- Ctrl+H: acest ajutor",
+  "android_app_link_text": "Joacă și pe telefonul sau tableta ta cu Android.",
+  "android_app_badge": "Descarcă de pe Google Play",
+  "android_app_about_title": "Aplicația Android",
+  "android_app_about_text": "LeapMultix există și ca aplicație pentru telefoane și tablete cu Android, gratuită și fără reclame. Funcționează chiar și fără internet.",
+  "android_app_qr_label": "Cod QR pentru LeapMultix pe Google Play",
+  "android_app_qr_caption": "Cu un telefon Android, scanează acest cod ca să instalezi aplicația.",
+  "android_announce_title": "Nou: LeapMultix este pe Android!",
+  "android_announce_text": "Joacă pe telefon sau pe tabletă, chiar și fără internet.",
+  "android_announce_later": "Mai târziu",
+  "android_announce_close": "Închide"
 }

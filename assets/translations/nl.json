@@ -915,5 +915,15 @@
   "a11y_back_to_players": "Terug naar “Wie speelt er?”",
   "a11y_sound_off": "Geluid uit",
   "a11y_sound_on": "Geluid aan",
-  "a11y_shortcuts_help": "Sneltoetsen van LeapMultix:\n- Esc: stoppen met het huidige spel (na bevestiging), anders terug naar “Wie speelt er?”\n- Tab en Shift+Tab: naar het volgende of vorige onderdeel\n- Enter: een knop activeren\n- Pijltjestoetsen: bewegen binnen een groep\n- Ctrl+M: geluid uit- of aanzetten\n- Ctrl+H: deze hulp"
+  "a11y_shortcuts_help": "Sneltoetsen van LeapMultix:\n- Esc: stoppen met het huidige spel (na bevestiging), anders terug naar “Wie speelt er?”\n- Tab en Shift+Tab: naar het volgende of vorige onderdeel\n- Enter: een knop activeren\n- Pijltjestoetsen: bewegen binnen een groep\n- Ctrl+M: geluid uit- of aanzetten\n- Ctrl+H: deze hulp",
+  "android_app_link_text": "Speel ook op je Android-telefoon of -tablet.",
+  "android_app_badge": "Ontdek het op Google Play",
+  "android_app_about_title": "Android-app",
+  "android_app_about_text": "LeapMultix bestaat ook als app voor Android-telefoons en -tablets, gratis en zonder reclame. Hij werkt zelfs zonder internet.",
+  "android_app_qr_label": "QR-code van LeapMultix op Google Play",
+  "android_app_qr_caption": "Scan deze code met een Android-telefoon om de app te installeren.",
+  "android_announce_title": "Nieuw: LeapMultix is er voor Android!",
+  "android_announce_text": "Speel op je telefoon of tablet, zelfs zonder internet.",
+  "android_announce_later": "Later",
+  "android_announce_close": "Sluiten"
 }

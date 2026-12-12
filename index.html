@@ -662,6 +662,32 @@
               <strong>open source</strong>.
             </p>
           </div>
+
+          <!-- Appli Android, lien permanent (js/components/androidAppOffer.js) : écrit masqué,
+               montré seulement là où elle s'installe (Android, ordinateur), donc jamais dans
+               l'appli ni sur iPhone ou iPad. Dernier de la carte : son arrivée ne pousse rien -->
+          <div class="android-app-link" data-android-app-link hidden>
+            <p data-translate="android_app_link_text">
+              Joue aussi sur ton téléphone ou ta tablette Android.
+            </p>
+            <a
+              class="play-badge-link"
+              href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img
+                class="play-badge"
+                src="assets/google-play/badge-fr.png"
+                width="646"
+                height="250"
+                alt="Disponible sur Google Play"
+                loading="lazy"
+                decoding="async"
+                data-skip-version="true"
+                data-play-badge
+                data-badge-frame="full"
+            /></a>
+          </div>
         </div>
       </section>
 
@@ -832,6 +858,31 @@
 
           <!-- Défi du jour : contenu généré par js/game.js (displayDailyChallenge) -->
           <div id="daily-challenge-container" class="daily-challenge"></div>
+
+          <!-- Appli Android, lien permanent (js/components/androidAppOffer.js) : masqué tant que
+               le jeu ne sait pas qu'elle s'installe ici, montré avant l'arrivée sur l'accueil -->
+          <div class="android-app-link" data-android-app-link hidden>
+            <p data-translate="android_app_link_text">
+              Joue aussi sur ton téléphone ou ta tablette Android.
+            </p>
+            <a
+              class="play-badge-link"
+              href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"
+              target="_blank"
+              rel="noopener noreferrer"
+              ><img
+                class="play-badge"
+                src="assets/google-play/badge-fr.png"
+                width="646"
+                height="250"
+                alt="Disponible sur Google Play"
+                loading="lazy"
+                decoding="async"
+                data-skip-version="true"
+                data-play-badge
+                data-badge-frame="full"
+            /></a>
+          </div>
 
           <p class="privacy-info">
             <strong data-translate="privacy_info_title">Info confidentialité&nbsp;:</strong>
@@ -1372,6 +1423,35 @@
                   anglais) ou voix de l'appareil
                 </li>
               </ul>
+            </div>
+
+            <!-- Appli Android, lien permanent (js/components/androidAppOffer.js) : masqué tant
+                 que le jeu ne sait pas qu'elle s'installe ici ; sur ordinateur, le code QR de la
+                 fiche s'ajoute, à scanner avec son téléphone -->
+            <div class="about-section android-app-about" data-android-app-link hidden>
+              <h2 class="section-title" data-translate="android_app_about_title">Appli Android</h2>
+              <p data-translate="android_app_about_text">
+                LeapMultix existe aussi en appli pour téléphone et tablette Android, gratuite et
+                sans publicité. Elle marche même sans Internet.
+              </p>
+              <a
+                class="play-badge-link"
+                href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"
+                target="_blank"
+                rel="noopener noreferrer"
+                ><img
+                  class="play-badge"
+                  src="assets/google-play/badge-fr.png"
+                  width="646"
+                  height="250"
+                  alt="Disponible sur Google Play"
+                  loading="lazy"
+                  decoding="async"
+                  data-skip-version="true"
+                  data-play-badge
+                  data-badge-frame="full"
+              /></a>
+              <div class="android-app-qr-slot" data-android-app-qr></div>
             </div>
 
             <!-- Liens et boutons sans émoji : un libellé suffit (DESIGN.md) ; toutes les

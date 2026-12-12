@@ -269,6 +269,15 @@ describe('Le dépôt', () => {
     expect([...list.core, ...list.images].filter(file => seasonal.test(file))).toEqual([]);
   });
 
+  test('aucun badge de Google Play : son lien demande Internet, quinze badges pour une langue affichée', () => {
+    // Le code les nomme (index.html, js/components/androidAppOffer.js) : sans la règle, les
+    // quinze partiraient à chaque installation
+    expect(read('index.html')).toContain('assets/google-play/badge-fr.png');
+    expect([...list.core, ...list.images].filter(file => file.includes('/google-play/'))).toEqual(
+      []
+    );
+  });
+
   // Les traductions des quinze langues pèsent près de 1 Mo sur le disque (bien moins une fois
   // compressées par le serveur) : elles sont toutes gardées, pour qu'un changement de langue
   // marche hors ligne

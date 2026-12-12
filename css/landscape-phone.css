@@ -408,6 +408,7 @@
       'joueurs nouveau' 1fr
       'sauvegarde sauvegarde' auto
       'presentation presentation' auto
+      'appli appli' auto
       / minmax(0, 1fr) minmax(0, 1fr);
     column-gap: var(--space-5);
     align-items: start;
@@ -485,6 +486,7 @@
       'nouveau' auto
       'sauvegarde' auto
       'presentation' auto
+      'appli' auto
       / minmax(0, 1fr);
   }
 
@@ -494,6 +496,50 @@
     padding-inline-start: 0;
     border-top: 1px solid var(--color-border);
     border-inline-start: 0;
+  }
+
+  /* Lien vers l'appli Android : la dernière rangée, montrée après coup sans rien déplacer */
+  #slide0 .android-app-link {
+    grid-area: appli;
+  }
+
+  /* Annonce de l'appli (js/components/androidAppOffer.js) : le texte à gauche, le badge et
+     « Plus tard » à droite, pour tenir dans la hauteur sans défiler */
+  .android-announce[data-platform='android'] {
+    display: grid;
+    grid-template:
+      'icon actions' auto
+      'title actions' auto
+      'text actions' auto
+      / minmax(0, 1fr) auto;
+    column-gap: var(--space-5);
+    align-items: center;
+    inline-size: min(100%, 44rem);
+    padding: var(--space-4) var(--space-5);
+    /* La croix (44 px, en haut à la fin) a sa bande : elle ne touche pas l'espace du badge */
+    padding-inline-end: calc(var(--space-2) + 44px + var(--space-3));
+  }
+
+  .android-announce[data-platform='android'] .android-announce-icon {
+    grid-area: icon;
+    inline-size: 48px;
+    block-size: 48px;
+    margin-bottom: var(--space-2);
+  }
+
+  .android-announce[data-platform='android'] h2 {
+    grid-area: title;
+    font-size: var(--text-lg);
+  }
+
+  .android-announce[data-platform='android'] p {
+    grid-area: text;
+  }
+
+  .android-announce[data-platform='android'] .android-announce-actions {
+    grid-area: actions;
+    align-self: end;
+    margin: 0;
   }
 
   /* La présentation : l'image à gauche, le texte à droite */

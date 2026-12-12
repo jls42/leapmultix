@@ -30,6 +30,7 @@ import { appVoice, chooseFirstLanguage } from './app-voice.js';
 import { offeredLanguage } from './languages.js';
 import { installScreenAwake, screenShown } from '../screen-awake.js';
 import { installBackNavigation, slideShown } from '../back-navigation.js';
+import { initAndroidAppOffer } from '../components/androidAppOffer.js';
 
 const logInitWarning = (message, error) => {
   console.warn(`[MainInit] ${message}`, error);
@@ -352,6 +353,12 @@ async function runInit() {
   attachVoiceDownloadSetting();
   // Appli Android : la voix de la langue du jeu peut manquer, le jeu propose de la télécharger
   initVoiceDownload().catch(error => logInitWarning('Voix à télécharger indisponible', error));
+  // Sur le site : le lien vers l'appli Android, et son annonce (une seule fois, au lancement)
+  try {
+    initAndroidAppOffer();
+  } catch (error) {
+    logInitWarning('Lien vers l’appli Android indisponible', error);
+  }
 }
 
 let initRequested = false;

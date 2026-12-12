@@ -915,5 +915,15 @@
   "a11y_back_to_players": "Wróć do „Kto gra?”",
   "a11y_sound_off": "Dźwięk wyłączony",
   "a11y_sound_on": "Dźwięk włączony",
-  "a11y_shortcuts_help": "Skróty klawiszowe LeapMultix:\n- Esc: przerwij bieżącą grę (po potwierdzeniu) albo wróć do „Kto gra?”\n- Tab i Shift+Tab: przechodź od jednego elementu do drugiego\n- Enter: naciśnij przycisk\n- Strzałki: poruszaj się w grupie\n- Ctrl+M: wyłącz lub włącz dźwięk\n- Ctrl+H: ta pomoc"
+  "a11y_shortcuts_help": "Skróty klawiszowe LeapMultix:\n- Esc: przerwij bieżącą grę (po potwierdzeniu) albo wróć do „Kto gra?”\n- Tab i Shift+Tab: przechodź od jednego elementu do drugiego\n- Enter: naciśnij przycisk\n- Strzałki: poruszaj się w grupie\n- Ctrl+M: wyłącz lub włącz dźwięk\n- Ctrl+H: ta pomoc",
+  "android_app_link_text": "Graj też na swoim telefonie lub tablecie z Androidem.",
+  "android_app_badge": "Pobierz z Google Play",
+  "android_app_about_title": "Aplikacja na Androida",
+  "android_app_about_text": "LeapMultix jest też dostępny jako aplikacja na telefony i tablety z Androidem, bezpłatna i bez reklam. Działa nawet bez internetu.",
+  "android_app_qr_label": "Kod QR LeapMultix w Google Play",
+  "android_app_qr_caption": "Zeskanuj ten kod telefonem z Androidem, aby zainstalować aplikację.",
+  "android_announce_title": "Nowość: LeapMultix jest na Androidzie!",
+  "android_announce_text": "Graj na telefonie lub tablecie, nawet bez internetu.",
+  "android_announce_later": "Później",
+  "android_announce_close": "Zamknij"
 }
