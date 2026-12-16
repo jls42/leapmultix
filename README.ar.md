@@ -22,7 +22,8 @@
 
 ![التكامل المستمر](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![الترخيص: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
-[![☕ قدّم لي كوب شوكولاتة ساخنة](https://img.shields.io/badge/%E2%98%95_%D9%82%D8%AF%D9%91%D9%85_%D9%84%D9%8A_%D9%83%D9%88%D8%A8_%D8%B4%D9%88%D9%83%D9%88%D9%84%D8%A7%D8%AA%D8%A9_%D8%B3%D8%A7%D8%AE%D9%86%D8%A9-7B3F00)](https://paypal.me/jls)
+
+**[☕ قدّم لي كوب شوكولاتة ساخنة](https://paypal.me/jls)**
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![شارة Codacy](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -787,7 +788,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 **هل يساعد LeapMultix طفلًا على تعلّم جدول الضرب؟** اللعبة مجانية وبلا إعلانات ومفتوحة المصدر، وأعمل عليها في وقت فراغي. إذا كانت مفيدة لكم، في البيت أو في الصف، يمكنكم أن تقدّموا لي كوب شوكولاتة ساخنة: فهذا يشجّعني على الاستمرار.
 
-[![☕ قدّم لي كوب شوكولاتة ساخنة](https://img.shields.io/badge/%E2%98%95_%D9%82%D8%AF%D9%91%D9%85_%D9%84%D9%8A_%D9%83%D9%88%D8%A8_%D8%B4%D9%88%D9%83%D9%88%D9%84%D8%A7%D8%AA%D8%A9_%D8%B3%D8%A7%D8%AE%D9%86%D8%A9-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+**[☕ قدّم لي كوب شوكولاتة ساخنة](https://paypal.me/jls)**
 
 أنتم تختارون المبلغ، مهما كان صغيرًا. والحديث عن اللعبة مع من حولكم يساعدني بالقدر نفسه. شكرًا!
 

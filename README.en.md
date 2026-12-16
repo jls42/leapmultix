@@ -22,7 +22,8 @@
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
-[![☕ Buy me a hot chocolate](https://img.shields.io/badge/%E2%98%95_Buy_me_a_hot_chocolate-7B3F00)](https://paypal.me/jls)
+
+**[☕ Buy me a hot chocolate](https://paypal.me/jls)**
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -792,7 +793,7 @@ Issues can be reported through GitHub issues. Please include:
 
 **Is LeapMultix helping a child learn their times tables?** The game is free, ad-free and open source, and I make it in my spare time. If it's useful to you, at home or in the classroom, you can buy me a hot chocolate: it encourages me to keep going.
 
-[![☕ Buy me a hot chocolate](https://img.shields.io/badge/%E2%98%95_Buy_me_a_hot_chocolate-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+**[☕ Buy me a hot chocolate](https://paypal.me/jls)**
 
 You choose the amount, however small. And telling people around you about the game helps me just as much. Thank you!
 

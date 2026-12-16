@@ -22,7 +22,8 @@
 
 ![持续集成](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![许可证：AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
-[![☕ 请我喝杯热巧克力](https://img.shields.io/badge/%E2%98%95_%E8%AF%B7%E6%88%91%E5%96%9D%E6%9D%AF%E7%83%AD%E5%B7%A7%E5%85%8B%E5%8A%9B-7B3F00)](https://paypal.me/jls)
+
+**[☕ 请我喝杯热巧克力](https://paypal.me/jls)**
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy 徽章](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -765,7 +766,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 **LeapMultix 帮助孩子学会了乘法表吗？** 这款游戏免费、无广告、开源，是我利用业余时间制作的。如果它在家里或课堂上对您有帮助，可以请我喝一杯热巧克力，这会鼓励我继续做下去。
 
-[![☕ 请我喝杯热巧克力](https://img.shields.io/badge/%E2%98%95_%E8%AF%B7%E6%88%91%E5%96%9D%E6%9D%AF%E7%83%AD%E5%B7%A7%E5%85%8B%E5%8A%9B-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+**[☕ 请我喝杯热巧克力](https://paypal.me/jls)**
 
 金额由您决定，再少也没关系。把这款游戏介绍给身边的人，同样是对我的帮助。谢谢！
 
