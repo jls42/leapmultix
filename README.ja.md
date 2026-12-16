@@ -23,6 +23,8 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![ライセンス：AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
 
+**[☕ ホットチョコレートをごちそうする](https://paypal.me/jls)**
+
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy バッジ](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![品質ゲートの状態](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
@@ -751,7 +753,11 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 💝 プロジェクトを支援する
 
-**[☕ PayPal で寄付する](https://paypal.me/jls)**
+**LeapMultix はお子さんの九九の練習に役立っていますか？** このゲームは無料・広告なし・オープンソースで、空いた時間に作っています。ご家庭や教室でお役に立っていたら、ホットチョコレートを一杯ごちそうしていただけると、続けていく励みになります。
+
+**[☕ ホットチョコレートをごちそうする](https://paypal.me/jls)**
+
+金額は自由に選べます。少額でもかまいません。まわりの方にこのゲームを紹介していただくことも、同じくらい助けになります。ありがとうございます！
 
 ## 📄 ライセンス
 

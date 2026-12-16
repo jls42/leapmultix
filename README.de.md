@@ -23,6 +23,8 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Lizenz: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
 
+**[☕ Eine heiße Schokolade spendieren](https://paypal.me/jls)**
+
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy-Abzeichen](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Status des Quality Gate](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
@@ -784,7 +786,11 @@ Probleme können über GitHub Issues gemeldet werden. Bitte Folgendes angeben:
 
 ## 💝 Das Projekt unterstützen
 
-**[☕ Über PayPal spenden](https://paypal.me/jls)**
+**Hilft LeapMultix einem Kind beim Lernen des Einmaleins?** Das Spiel ist kostenlos, werbefrei und quelloffen, und ich entwickle es in meiner Freizeit. Wenn es Ihnen zu Hause oder im Unterricht nützlich ist, können Sie mir eine heiße Schokolade spendieren: Das motiviert mich, weiterzumachen.
+
+**[☕ Eine heiße Schokolade spendieren](https://paypal.me/jls)**
+
+Den Betrag bestimmen Sie selbst, auch ein ganz kleiner zählt. Und wenn Sie anderen von dem Spiel erzählen, hilft mir das genauso. Danke!
 
 ## 📄 Lizenz
 

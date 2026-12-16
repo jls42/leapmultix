@@ -23,6 +23,8 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![लाइसेंस: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
 
+**[☕ एक हॉट चॉकलेट पिलाएँ](https://paypal.me/jls)**
+
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy बैज](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![गुणवत्ता गेट की स्थिति](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
@@ -760,7 +762,11 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 💝 परियोजना का समर्थन करें
 
-**[☕ PayPal के माध्यम से दान करें](https://paypal.me/jls)**
+**क्या LeapMultix किसी बच्चे को पहाड़े सीखने में मदद कर रहा है?** यह खेल मुफ़्त, बिना विज्ञापन और ओपन सोर्स है, और मैं इसे अपने खाली समय में बनाता हूँ। अगर यह घर पर या कक्षा में आपके काम आता है, तो आप मुझे एक हॉट चॉकलेट पिला सकते हैं: इससे मुझे आगे बढ़ने का हौसला मिलता है।
+
+**[☕ एक हॉट चॉकलेट पिलाएँ](https://paypal.me/jls)**
+
+राशि आप चुनते हैं, चाहे कितनी भी छोटी हो। और अपने आसपास के लोगों को इस खेल के बारे में बताना भी मेरी उतनी ही मदद करता है। धन्यवाद!
 
 ## 📄 License
 

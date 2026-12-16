@@ -23,6 +23,8 @@
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Licens: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
 
+**[☕ Bjud på en varm choklad](https://paypal.me/jls)**
+
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
 [![Quality Gate Status](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=alert_status)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
@@ -784,7 +786,11 @@ Problem kan rapporteras via GitHub issues. Inkludera gärna:
 
 ## 💝 Stöd projektet
 
-**[☕ Donera via PayPal](https://paypal.me/jls)**
+**Hjälper LeapMultix ett barn att lära sig multiplikationstabellerna?** Spelet är gratis, reklamfritt och öppen källkod, och jag gör det på min fritid. Om ni har nytta av det, hemma eller i klassrummet, kan ni bjuda mig på en varm choklad: det uppmuntrar mig att fortsätta.
+
+**[☕ Bjud på en varm choklad](https://paypal.me/jls)**
+
+Ni väljer beloppet, hur litet det än är. Och att berätta om spelet för andra hjälper mig precis lika mycket. Tack!
 
 ## 📄 Licens
 
