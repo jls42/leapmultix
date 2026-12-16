@@ -22,6 +22,7 @@
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Licença: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
+[![☕ Oferecer um chocolate quente](https://img.shields.io/badge/%E2%98%95_Oferecer_um_chocolate_quente-7B3F00)](https://paypal.me/jls)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Distintivo Codacy](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -784,7 +785,11 @@ Os problemas podem ser comunicados através das issues do GitHub. Inclua:
 
 ## 💝 Apoiar o projeto
 
-**[☕ Fazer uma doação através do PayPal](https://paypal.me/jls)**
+**O LeapMultix ajuda uma criança a aprender a tabuada?** O jogo é gratuito, sem publicidade e de código aberto, e faço-o no meu tempo livre. Se vos for útil, em casa ou na sala de aula, podem oferecer-me um chocolate quente: dá-me ânimo para continuar.
+
+[![☕ Oferecer um chocolate quente](https://img.shields.io/badge/%E2%98%95_Oferecer_um_chocolate_quente-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+
+O valor é à vossa escolha, por mais pequeno que seja. E falar do jogo à vossa volta ajuda-me igualmente. Obrigado!
 
 ## 📄 Licença
 

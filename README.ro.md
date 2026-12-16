@@ -22,6 +22,7 @@
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Licență: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
+[![☕ Oferă-mi o ciocolată caldă](https://img.shields.io/badge/%E2%98%95_Ofer%C4%83--mi_o_ciocolat%C4%83_cald%C4%83-7B3F00)](https://paypal.me/jls)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Insignă Codacy](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -784,7 +785,11 @@ Problemele pot fi raportate prin issues GitHub. Vă rugăm să includeți:
 
 ## 💝 Susținerea proiectului
 
-**[☕ Faceți o donație prin PayPal](https://paypal.me/jls)**
+**LeapMultix ajută un copil să învețe tabla înmulțirii?** Jocul este gratuit, fără reclame și open source, iar eu îl dezvolt în timpul liber. Dacă vă este de folos, acasă sau la clasă, îmi puteți oferi o ciocolată caldă: mă încurajează să continui.
+
+[![☕ Oferă-mi o ciocolată caldă](https://img.shields.io/badge/%E2%98%95_Ofer%C4%83--mi_o_ciocolat%C4%83_cald%C4%83-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+
+Voi alegeți suma, oricât de mică. Iar dacă vorbiți despre joc celor din jur, mă ajutați la fel de mult. Mulțumesc!
 
 ## 📄 Licență
 

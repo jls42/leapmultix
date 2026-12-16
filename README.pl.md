@@ -22,6 +22,7 @@
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Licencja: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
+[![☕ Postaw mi gorącą czekoladę](https://img.shields.io/badge/%E2%98%95_Postaw_mi_gor%C4%85c%C4%85_czekolad%C4%99-7B3F00)](https://paypal.me/jls)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -784,7 +785,11 @@ Problemy można zgłaszać za pomocą issues GitHub. Prosimy podać:
 
 ## 💝 Wsparcie projektu
 
-**[☕ Przekaż darowiznę przez PayPal](https://paypal.me/jls)**
+**Czy LeapMultix pomaga dziecku w nauce tabliczki mnożenia?** Gra jest darmowa, bez reklam i ma otwarty kod źródłowy, a tworzę ją w wolnym czasie. Jeśli przydaje się w domu lub w klasie, możecie postawić mi gorącą czekoladę: to zachęca mnie do dalszej pracy.
+
+[![☕ Postaw mi gorącą czekoladę](https://img.shields.io/badge/%E2%98%95_Postaw_mi_gor%C4%85c%C4%85_czekolad%C4%99-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+
+Kwotę wybieracie sami, nawet najmniejszą. A opowiadanie o grze innym pomaga mi tak samo. Dziękuję!
 
 ## 📄 Licencja
 

@@ -22,6 +22,7 @@
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
 ![Licentie: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
+[![☕ Trakteer op warme chocolademelk](https://img.shields.io/badge/%E2%98%95_Trakteer_op_warme_chocolademelk-7B3F00)](https://paypal.me/jls)
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy-badge](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -783,7 +784,11 @@ Problemen kunnen via GitHub Issues worden gemeld. Vermeld daarbij:
 
 ## 💝 Het project steunen
 
-**[☕ Doneren via PayPal](https://paypal.me/jls)**
+**Helpt LeapMultix een kind bij het leren van de tafels?** Het spel is gratis, reclamevrij en open source, en ik maak het in mijn vrije tijd. Als jullie er iets aan hebben, thuis of in de klas, kunnen jullie me trakteren op warme chocolademelk: dat moedigt me aan om door te gaan.
+
+[![☕ Trakteer op warme chocolademelk](https://img.shields.io/badge/%E2%98%95_Trakteer_op_warme_chocolademelk-7B3F00?style=for-the-badge)](https://paypal.me/jls)
+
+Jullie kiezen het bedrag, hoe klein ook. En anderen over het spel vertellen helpt me net zo goed. Bedankt!
 
 ## 📄 Licentie
 
