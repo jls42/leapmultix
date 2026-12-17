@@ -16,7 +16,7 @@ import { eventBus } from './core/eventBus.js';
 import { prepareArcadeStage, isTouchFirstDevice } from './arcade-common.js';
 import { showStartInstructions } from './arcade-start-instructions.js';
 import { InfoBar } from './components/infoBar.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw } from './core/player-operations.js';
 // Utilise les helpers ESM
 
 // Instance locale du jeu (remplace window.multimiamGame)
@@ -99,7 +99,7 @@ function pacmanDifficultyValue(difficulty) {
   return difficultyValue;
 }
 
-/** Réglages de la partie, lus dans cet ordre : niveau, table ou opération, opérateur, avatar */
+/** Réglages de la partie, lus dans cet ordre : niveau, table ou opération, avatar */
 function readPacmanSettings() {
   // Conversion du niveau de difficulté texte en valeur numérique pour PacmanGame (Cascade 2025)
   const difficultySettings = getDifficultySettings(gameState.difficulty || 'moyen');
@@ -108,19 +108,15 @@ function readPacmanSettings() {
   const tableNumber = gameState.tableNumber || null;
   const mode = tableNumber ? 'table' : 'operation';
 
-  // Récupérer l'opérateur sélectionné (support multi-opérations)
-  const userData = UserState.getCurrentUserData();
-  const operator = userData.preferredOperator || '×';
-
   // Récupérer l'avatar courant
   const playerAvatar = gameState?.avatar || 'fox';
-  return { difficultySettings, difficultyValue, tableNumber, mode, operator, playerAvatar };
+  return { difficultySettings, difficultyValue, tableNumber, mode, playerAvatar };
 }
 
 /** Crée la partie avec les réglages du joueur, la démarre et la relie au bouton Accueil */
 function launchPacmanGame() {
   console.log('Initialisation du jeu MultiMiam');
-  const { difficultySettings, difficultyValue, tableNumber, mode, operator, playerAvatar } =
+  const { difficultySettings, difficultyValue, tableNumber, mode, playerAvatar } =
     readPacmanSettings();
   console.log('Avatar du joueur:', playerAvatar);
   console.log(
@@ -128,12 +124,12 @@ function launchPacmanGame() {
     gameState.difficulty,
     '(valeur:',
     difficultyValue,
-    '), opérateur:',
-    operator
+    ')'
   );
 
-  // Passage des paramètres au constructeur PacmanGame (avec operator pour multi-ops)
-  _pacmanGame = new PacmanGame('multimiam-canvas', difficultyValue, mode, tableNumber, 0, operator);
+  _pacmanGame = new PacmanGame('multimiam-canvas', difficultyValue, mode, tableNumber);
+  // Opération de chaque calcul : celle de l'accueil, ou la suivante du mélange
+  _pacmanGame.drawOperator = playerOperatorDraw();
 
   // Ajout des paramètres de difficulté avancés
   _pacmanGame.difficultySettings = difficultySettings;

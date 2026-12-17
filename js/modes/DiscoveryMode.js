@@ -15,6 +15,7 @@ import { GameMode } from '../core/GameMode.js';
 import { goToSlide } from '../slides.js';
 import { getTranslation, speak } from '../utils-es6.js';
 import { UserState } from '../core/userState.js';
+import { mountOperationTabs } from '../components/operationTabs.js';
 import { getOperation } from '../core/operations/OperationRegistry.js';
 import { appendSanitizedHTML } from '../security-utils.js';
 import { randomInt } from '../core/random.js';
@@ -344,6 +345,12 @@ export class DiscoveryMode extends GameMode {
 
     if (this.phase === 'selection') {
       this.setupTableSelection(this._root);
+      // Plusieurs opérations mélangées à l'accueil : un laboratoire chacune
+      const lab = this._root.querySelector('.discovery-lab');
+      mountOperationTabs(lab, this.operator, () => {
+        this._loadOperation();
+        return this.initializeUI();
+      });
     } else {
       this.setupTableExploration(this._root);
     }

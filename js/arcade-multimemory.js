@@ -37,7 +37,7 @@ import {
 import { getDifficultySettings } from './difficulty.js';
 import { TablePreferences } from './core/tablePreferences.js';
 import { UserManager } from './userManager.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw, removedTables } from './core/player-operations.js';
 import { randomInt, shuffleInPlace } from './core/random.js';
 import { isArcadePaused, isNoTimeLimit } from './arcade-time.js';
 import { weakTablesFor } from './arcade-learning.js';
@@ -186,7 +186,7 @@ export function drawMemoryCalculation({ operator, level, tables, excludedTables 
     operator, // Support +, −, ×, ÷
     difficulty: getDifficultySettings(level).questionDifficulty,
     tables: isMultiplication ? tables : undefined,
-    excludeTables: isMultiplication ? excludedTables : [],
+    excludeTables: isMultiplication ? excludedTables : removedTables(operator),
     // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
     weakTables: weakTablesFor(operator),
     minNum: 1,
@@ -205,14 +205,20 @@ const DRAWS_PER_PAIR = 100;
  * Calculs d'un plateau : jamais deux fois le même résultat (5 + 1 et 3 + 3 poseraient deux
  * cartes « 6 », que rien ne distingue), donc jamais deux fois le même calcul non plus
  * @param {number} pairs - Nombre de paires voulu
- * @param {Object} settings - Voir drawMemoryCalculation
+ * @param {Object} settings - Voir drawMemoryCalculation ; drawOperator : opération de chaque
+ *   paire (mélange), sinon `operator` pour toutes
  * @returns {Array<{num1: number, num2: number, operator: string, result: number}>}
  */
 export function drawMemoryCalculations(pairs, settings) {
   const chosen = new Map();
+  const drawOperator = settings.drawOperator ?? (() => settings.operator);
+  let operator = drawOperator();
   for (let draw = 0; chosen.size < pairs && draw < pairs * DRAWS_PER_PAIR; draw++) {
-    const calculation = drawMemoryCalculation(settings);
-    if (!chosen.has(calculation.result)) chosen.set(calculation.result, calculation);
+    const calculation = drawMemoryCalculation({ ...settings, operator });
+    if (chosen.has(calculation.result)) continue;
+    chosen.set(calculation.result, calculation);
+    // Une paire posée : l'opération suivante (un résultat déjà pris ne change pas le partage)
+    operator = drawOperator();
   }
   return [...chosen.values()];
 }
@@ -343,12 +349,6 @@ export function startMemoryArcade() {
   void goToSlide(4);
   // arcadeActive basculé au démarrage du timer (startArcadeTimer)
 
-  // Récupérer l'opérateur sélectionné (support multi-opérations R4.3)
-  const userData = UserState.getCurrentUserData();
-  const operator = userData.preferredOperator || '×';
-
-  console.log('MultiMemory lancé avec opérateur:', operator);
-
   // S'assurer que la difficulté est définie et valide
   if (!['debutant', 'moyen', 'difficile'].includes(gameState.difficulty)) {
     console.warn(
@@ -433,7 +433,8 @@ export function startMemoryArcade() {
     tables: tablesForGame,
     excludedTables: globalExclusions,
     pairs: difficultySettings.pairs,
-    operator, // R4.3: Support multi-opérations (+, −, ×, ÷)
+    // Opération de chaque paire : celle de l'accueil, ou son mélange
+    drawOperator: playerOperatorDraw(),
   });
   _memoryGameInstance.start();
   showMemoryInstructions(memoryCanvas, _memoryGameInstance);
@@ -512,7 +513,8 @@ class MemoryGame {
 
     // Options et difficulté
     this.difficulty = options.difficulty || 'moyen';
-    this.operator = options.operator || '×'; // R4.3: Support multi-opérations
+    this.operator = options.operator || '×';
+    this.drawOperator = options.drawOperator ?? (() => this.operator);
     const sanitizedTables = sanitizeTableList(options.tables);
     this.tables = sanitizedTables.length > 0 ? [...new Set(sanitizedTables)] : FULL_TABLE_SET;
     this.excludedTables = sanitizeExclusions(options.excludedTables);
@@ -762,7 +764,7 @@ class MemoryGame {
 
     // Des résultats tous différents (R4.3 : +, −, ×, ÷)
     const calculations = drawMemoryCalculations(this.pairs, {
-      operator: this.operator,
+      drawOperator: this.drawOperator,
       level: this.difficulty,
       tables: this.tables,
       excludedTables: this.excludedTables,

@@ -139,7 +139,8 @@ function generateQuestionByType(chosenType, operation, operator, a, b, result) {
  * @param {string} options.type - Type de question ('classic', 'gap', 'mcq', 'true_false', 'problem', ou 'auto')
  * @param {string} options.difficulty - Difficulté ('easy', 'medium', 'hard') - défaut: 'medium'
  * @param {Array<number>} options.weakTables - Tables faibles (multiplication uniquement)
- * @param {Array<number>} options.excludeTables - Tables à exclure (multiplication uniquement)
+ * @param {Array<number>} options.excludeTables - Tables à exclure (multiplication ; en division,
+ *   les diviseurs)
  * @param {Array<number>} options.tables - Tables spécifiques (multiplication uniquement)
  * @param {number} options.minTable - Table min (multiplication)
  * @param {number} options.maxTable - Table max (multiplication)
@@ -225,8 +226,17 @@ function generateOperands(operation, settings) {
   if (isMultiplicationTableMode(operator, forceTable, tables, weakTables)) {
     return generateMultiplicationOperands(settings, weakTables);
   }
+  if (operator === '÷' && settings.excludeTables.length > 0) {
+    // Les tables gardées seulement : en Difficile, ni ÷ 11 ni ÷ 12, qui n'en sont pas
+    const kept = operation
+      .enumerateOperands(settings.difficulty)
+      .filter(({ b }) => b <= settings.maxTable && !settings.excludeTables.includes(b));
+    // Aucun diviseur gardé (seule la table de 1 reste) : toutes les divisions du niveau
+    if (kept.length > 0) return pickRandom(kept);
+  }
   return operation.generateOperands(settings.difficulty);
 }
+
 function getEligibleTables({ forceTable, tables, excludeTables, minTable, maxTable }) {
   if (forceTable !== null) return [forceTable];
 

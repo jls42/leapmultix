@@ -80,3 +80,106 @@ describe('OperationSelector : contrôle segmenté compact', () => {
     expect(document.querySelectorAll('.operation-btn')).toHaveLength(4);
   });
 });
+
+describe('« Mélanger » : plusieurs opérations à la fois', () => {
+  const key = operator => document.querySelector(`.operation-btn[data-operator="${operator}"]`);
+  const mix = () => document.querySelector('.operation-mix-switch');
+  const isMixing = () => mix().getAttribute('aria-checked') === 'true';
+  const title = () => document.querySelector('.operation-selector-label');
+  const pressed = () =>
+    [...document.querySelectorAll('.operation-btn[aria-pressed="true"]')].map(
+      button => button.dataset.operator
+    );
+  const profile = () => UserManager.getCurrentUserData();
+  // Un geste, puis la fin de sa tâche : la garde du double clic se lève au minuteur suivant
+  const press = button => {
+    button.click();
+    jest.advanceTimersByTime(1);
+  };
+  // Un joueur par test : « Mélanger » allumé se retient pour le joueur
+  const open = (name, player) => {
+    document.body.innerHTML = '<div id="operation-selector-container"></div>';
+    UserManager._players = { ...UserManager._players, [name]: { avatar: 'panda', ...player } };
+    UserManager._currentUser = name;
+    OperationSelector.inject('operation-selector-container');
+  };
+
+  beforeEach(() => jest.useFakeTimers());
+
+  afterEach(() => {
+    jest.useRealTimers();
+    document.body.innerHTML = '';
+    UserManager._players = {};
+    UserManager._currentUser = null;
+  });
+
+  test('éteint au départ : un interrupteur nommé, et un toucher remplace l’opération', () => {
+    open('Ana', { preferredOperator: '+' });
+    expect(mix().getAttribute('role')).toBe('switch');
+    expect(isMixing()).toBe(false);
+    expect(mix().textContent).not.toBe('');
+    press(key('÷'));
+    expect(pressed()).toEqual(['÷']);
+    // Un profil qui n'a jamais mélangé ne reçoit aucun champ de plus
+    expect(Object.hasOwn(profile(), 'preferredOperators')).toBe(false);
+  });
+
+  test('allumé : chaque toucher coche ou décoche, dans l’ordre de l’accueil', () => {
+    open('Bea', { preferredOperator: '÷' });
+    press(mix());
+    expect(pressed()).toEqual(['÷']);
+    press(key('×'));
+    press(key('+'));
+    expect(pressed()).toEqual(['×', '+', '÷']);
+    expect(profile().preferredOperators).toEqual(['×', '+', '÷']);
+    expect(profile().preferredOperator).toBe('÷');
+    press(key('÷'));
+    expect(pressed()).toEqual(['×', '+']);
+    expect(profile().preferredOperator).toBe('×');
+  });
+
+  test('Entrée déclenche deux clics : l’interrupteur et les touches ne s’annulent pas', () => {
+    open('Cleo', { preferredOperator: '×' });
+    const pressEnter = button => {
+      button.click();
+      press(button);
+    };
+    pressEnter(mix());
+    expect(isMixing()).toBe(true);
+    pressEnter(key('÷'));
+    expect(pressed()).toEqual(['×', '÷']);
+  });
+
+  test('la dernière opération ne se décoche pas : le titre dit pourquoi, puis revient', () => {
+    open('Dan', { preferredOperator: '×' });
+    press(mix());
+    const before = title().textContent;
+    press(key('×'));
+    expect(pressed()).toEqual(['×']);
+    expect(title().getAttribute('role')).toBe('status');
+    expect(title().classList.contains('is-notice')).toBe(true);
+    expect(title().textContent).not.toBe(before);
+    jest.advanceTimersByTime(10000);
+    expect(title().classList.contains('is-notice')).toBe(false);
+    expect(title().textContent).toBe(before);
+  });
+
+  test('éteindre revient à une seule opération', () => {
+    open('Eva', { preferredOperator: '÷', preferredOperators: ['×', '÷'] });
+    expect(isMixing()).toBe(true);
+    expect(pressed()).toEqual(['×', '÷']);
+    press(mix());
+    expect(isMixing()).toBe(false);
+    expect(pressed()).toEqual(['÷']);
+    expect(profile().preferredOperators).toEqual(['÷']);
+  });
+
+  test('changer de langue le garde allumé, changer de joueur non', () => {
+    open('Flo', { preferredOperator: '×' });
+    press(mix());
+    OperationSelector.refresh('operation-selector-container');
+    expect(isMixing()).toBe(true);
+    open('Gil', { preferredOperator: '×' });
+    expect(isMixing()).toBe(false);
+  });
+});

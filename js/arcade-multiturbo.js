@@ -20,7 +20,7 @@ import { eventBus } from './core/eventBus.js';
 import { AudioManager } from './core/audio.js';
 import { noteArcadePlay } from './arcade-session.js';
 import { recordArcadeAnswer, SOLVED_PAUSE_MS, showSolvedQuestion } from './arcade-learning.js';
-import { drawArcadeQuestion, arcadeAnswers } from './arcade-answers.js';
+import { arcadeAnswers } from './arcade-answers.js';
 import { spriteFor } from './arcade-sprites.js';
 import { headSpec, kartSpec, textureSpec } from './arcade-sprite-catalog.js';
 import { normalizeAvatarId } from './avatar-heads.js';
@@ -32,7 +32,7 @@ import {
 } from './arcade-common.js';
 import { showStartInstructions } from './arcade-start-instructions.js';
 import { getDifficultySettings } from './difficulty.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw } from './core/player-operations.js';
 import {
   ArcadeBoardGame,
   openBoardGameScreen,
@@ -75,13 +75,14 @@ let _turboInstance = null;
 export class TurboGame extends ArcadeBoardGame {
   /**
    * @param {string} canvasId
-   * @param {{difficulty: string, operator: string}} options
+   * @param {{difficulty: string, operator?: string, drawOperator?: () => string}} options
    */
-  constructor(canvasId, { difficulty, operator }) {
+  constructor(canvasId, { difficulty, operator, drawOperator }) {
     super(canvasId, {
       mode: 'multiturbo',
       difficulty,
       operator,
+      drawOperator,
       keyboardHelpKey: 'arcade.controls.multiturbo.keyboard',
     });
     this.race = new Race({
@@ -141,7 +142,7 @@ export class TurboGame extends ArcadeBoardGame {
 
   /** Calcul suivant : au bandeau, ses nombres sur les portes d'une nouvelle rangée */
   nextQuestion() {
-    const question = drawArcadeQuestion(this.operator, this.settings, this.excluded);
+    const question = this.drawQuestion();
     this.race.ask(question.answer, arcadeAnswers(question, this.operator, this.settings, LANES));
     this.showQuestion(question);
     this.publish();
@@ -359,17 +360,17 @@ function showTurboInstructions(canvas) {
 
 /**
  * Lance MultiTurbo : écran du jeu, minuteur du niveau, puis la partie, avec les réglages du
- * niveau et l'opération choisie à l'accueil ; l'arrêt de l'Arcade (Accueil) la rend sans
+ * niveau et l'opération de l'accueil ou son mélange ; l'arrêt de l'Arcade (Accueil) la rend sans
  * écran de fin
  */
 export function startTurboArcade() {
   openBoardGameScreen('multiturbo');
-  const operator = UserState.getCurrentUserData().preferredOperator || '×';
+  const drawOperator = playerOperatorDraw();
   cleanupTurboGame();
   renderBoardGameScreen('multiturbo');
   const difficulty = gameState.difficulty || 'moyen';
   startBoardGameRound('multiturbo', getDifficultySettings(difficulty), cleanupTurboGame);
-  _turboInstance = new TurboGame('multiturbo-canvas', { difficulty, operator });
+  _turboInstance = new TurboGame('multiturbo-canvas', { difficulty, drawOperator });
   _turboInstance.start();
   showTurboInstructions(_turboInstance.canvas);
   eventBus.on('arcade:stop', cleanupTurboGame, { once: true });

@@ -14,6 +14,8 @@
  * enregistrent eux-mêmes (aucune copie périmée n'écrase ainsi une autre écriture).
  */
 
+import { OPERATION_ORDER, isMixKey } from './operation-mix.js';
+
 export const MODE_STATS_VERSION = 1;
 /** Réponses gardées par table pour « À revoir » */
 export const REVIEW_WINDOW = 20;
@@ -43,7 +45,7 @@ export const CHALLENGE_DIFFICULTIES = Object.freeze(['easy', 'medium', 'hard']);
 /** Records du Défi par difficulté : ceux d'avant la v108, puis ceux de la règle actuelle */
 const CHALLENGE_RECORDS = Object.freeze(['best', 'best2']);
 
-const OPERATORS = new Set(['×', '+', '−', '÷']);
+const OPERATORS = new Set(OPERATION_ORDER);
 const OPERATOR_KEYS = new Set([...OPERATORS, UNKNOWN_OPERATOR]);
 const ARCADE_TOP = 5;
 // Niveaux de l'Arcade (difficulty.js) : chacun a ses meilleurs scores
@@ -97,6 +99,39 @@ function entryOf(stats, mode, operator) {
   const op = OPERATOR_KEYS.has(operator) ? operator : '×';
   const byOperator = ownValue(stats.modes, mode) ?? putOwn(stats.modes, mode, {});
   return ownValue(byOperator, op) ?? putOwn(byOperator, op, emptyEntry(mode));
+}
+
+/** Modes dont une partie peut mêler plusieurs opérations et garde un record */
+const MIX_MODES = Object.freeze(['challenge', ...ARCADE_GAMES]);
+
+/** Les mélanges connus d'un mode, nettoyés */
+function cleanMixes(mode, raw) {
+  const entries = Object.entries(isPlainObject(raw) ? raw : {})
+    .filter(([key, entry]) => isMixKey(key) && isPlainObject(entry))
+    .map(([key, entry]) => [key, cleanEntry(mode, entry)]);
+  return Object.fromEntries(entries);
+}
+
+/**
+ * Parties et records des mélanges d'opérations (`mixStats` du profil) : { challenge: { '×÷':
+ * { games, best2… } }, multipop: … }. Un champ de premier niveau à part, créé à la première
+ * partie mélangée : une version précédente du jeu le recopie sans y toucher, alors qu'elle
+ * effacerait de `modeStats` une opération qu'elle ne connaît pas. Les réponses, elles, comptent
+ * toujours dans leur opération.
+ * @param {unknown} raw
+ * @returns {Object}
+ */
+export function normalizeMixStats(raw) {
+  const modes = MIX_MODES.map(mode => [mode, cleanMixes(mode, ownValue(raw, mode))]);
+  return Object.fromEntries(modes.filter(([, mixes]) => Object.keys(mixes).length > 0));
+}
+
+/** Parties et records d'une opération, ou d'un mélange (« ×÷ »), créés au besoin */
+function gamesEntryOf(userData, stats, mode, key) {
+  if (!isMixKey(key) || !MIX_MODES.includes(mode)) return entryOf(stats, mode, key);
+  userData.mixStats = normalizeMixStats(userData.mixStats);
+  const mixes = ownValue(userData.mixStats, mode) ?? putOwn(userData.mixStats, mode, {});
+  return ownValue(mixes, key) ?? putOwn(mixes, key, emptyEntry(mode));
 }
 
 /** Les conteneurs des compteurs, vides */
@@ -480,19 +515,24 @@ function reviewTable(operator, table) {
 
 /**
  * Une réponse : comptée dans son mode et son opération ; une partie de plus si c'est la
- * première de la partie ; en multiplication, la fenêtre de sa table.
+ * première de la partie (rangée sous son mélange si elle en est un) ; en multiplication, la
+ * fenêtre de sa table.
  * @param {Object} userData - Profil que l'appelant enregistre ensuite
  * @param {{mode: string, operator: string, table?: number|null, isCorrect: boolean,
- *          startsGame?: boolean}} answer
+ *          startsGame?: boolean, gameOperator?: string|null}} answer - gameOperator :
+ *          opération de la partie, ou son mélange (« ×÷ ») ; celle de la réponse par défaut
  */
-export function recordModeAnswer(userData, { mode, operator, table, isCorrect, startsGame }) {
+export function recordModeAnswer(userData, answer) {
+  const { mode, operator, table, isCorrect, startsGame, gameOperator } = answer;
   if (!ANSWER_MODES.includes(mode)) return;
   const stats = statsOf(userData);
   if (!stats) return;
   const entry = entryOf(stats, mode, operator);
   entry.questions += 1;
   if (isCorrect) entry.correct += 1;
-  if (startsGame && 'games' in entry) entry.games += 1;
+  if (startsGame && 'games' in entry) {
+    gamesEntryOf(userData, stats, mode, gameOperator ?? operator).games += 1;
+  }
   const reviewed = reviewTable(operator, table);
   if (reviewed !== null) pushReview(stats.review, reviewed, isCorrect);
 }
@@ -524,7 +564,7 @@ export function countArcadeAnswer(userData, { operator, table, isCorrect }) {
 export function recordChallengeBest(userData, { operator, difficulty, score }) {
   const stats = statsOf(userData);
   if (!stats || !CHALLENGE_DIFFICULTIES.includes(difficulty)) return;
-  const entry = entryOf(stats, 'challenge', operator);
+  const entry = gamesEntryOf(userData, stats, 'challenge', operator);
   // Un profil d'avant la v108 n'a pas encore ce champ
   entry.best2 ??= {};
   mergeBest(entry.best2, { [difficulty]: count(score) });
@@ -541,7 +581,7 @@ export function recordArcadeGame(userData, { game, operator, score, level }) {
   const stats = statsOf(userData);
   if (!stats || !ARCADE_GAMES.includes(game)) return;
   const points = Math.max(0, Number(score) || 0);
-  const entry = entryOf(stats, game, operator);
+  const entry = gamesEntryOf(userData, stats, game, operator);
   entry.games += 1;
   entry.total += points;
   entry.best = Math.max(entry.best, points);
@@ -558,6 +598,7 @@ export function resetArcadeGame(userData, game) {
   const stats = statsOf(userData);
   if (!stats) return;
   Reflect.deleteProperty(stats.modes, game);
+  if (isPlainObject(userData.mixStats)) Reflect.deleteProperty(userData.mixStats, game);
   Reflect.deleteProperty(stats.arcadeTop5, game);
   Reflect.deleteProperty(stats.arcadeTop5ByLevel, game);
 }
@@ -584,10 +625,7 @@ export function arcadeTopScores(userData, game, level) {
  * @returns {number}
  */
 export function arcadeGamesPlayed(userData, game) {
-  return modeEntries(userData?.modeStats, game).reduce(
-    (total, entry) => total + count(entry.games),
-    0
-  );
+  return gamesEntries(userData, game).reduce((total, entry) => total + count(entry.games), 0);
 }
 
 /**
@@ -645,4 +683,18 @@ export function modeEntries(stats, mode) {
   return [...OPERATORS, UNKNOWN_OPERATOR]
     .filter(operator => isPlainObject(byOperator.get(operator)))
     .map(operator => ({ operator, ...byOperator.get(operator) }));
+}
+
+/**
+ * Parties d'un mode, par opération puis par mélange (« ×÷ »), pour le tableau de bord
+ * @param {Object} userData
+ * @param {string} mode
+ * @returns {Array<{operator: string, games: number}>}
+ */
+export function gamesEntries(userData, mode) {
+  const mixes = ownValue(normalizeMixStats(userData?.mixStats), mode) ?? {};
+  return [
+    ...modeEntries(userData?.modeStats, mode),
+    ...Object.entries(mixes).map(([operator, entry]) => ({ operator, ...entry })),
+  ];
 }

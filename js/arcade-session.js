@@ -6,7 +6,8 @@
  * Une partie sans aucun coup ne compte pas ; une partie jouée compte avec son score,
  * abandon compris.
  */
-import { UserState } from './core/userState.js';
+import { operatorsKey } from './core/operation-mix.js';
+import { playerOperators } from './core/player-operations.js';
 
 const GAMES = new Set([
   'multimiam',
@@ -28,14 +29,10 @@ export function arcadeGameOf(mode) {
   return GAMES.has(mode) ? mode : 'invasion';
 }
 
-/** Une partie commence : son jeu et l'opération choisie à l'accueil, lue au lancement */
+/** Une partie commence : son jeu et l'opération de l'accueil (ou son mélange), lue au lancement */
 export function openArcadeSession(mode) {
-  let operator = '×';
-  try {
-    operator = UserState.getCurrentUserData()?.preferredOperator || '×';
-  } catch {
-    // Sans profil lisible, l'opération par défaut du jeu
-  }
+  // Une partie mélangée garde ses scores sous « ×÷ », pas sous l'une de ses opérations
+  const operator = operatorsKey(playerOperators());
   session = { game: arcadeGameOf(mode), operator, played: false, closed: false, misses: [] };
 }
 

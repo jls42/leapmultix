@@ -13,7 +13,7 @@ import { InfoBar } from './components/infoBar.js';
 import { getDifficultySettings } from './difficulty.js';
 import { startArcadeTimer, showArcadeGameOver, stopArcadeMode } from './arcade.js';
 import { eventBus } from './core/eventBus.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw } from './core/player-operations.js';
 import { prepareArcadeStage } from './arcade-common.js';
 // Utilise les helpers arcades via window (arcade.js expose des ponts globaux)
 
@@ -110,12 +110,12 @@ function startSnakeRound(difficultySettings) {
 
 /**
  * Lance MultiSnake : écran du jeu, minuteur du niveau, puis la partie, avec les réglages du
- * niveau et l'opération choisie à l'accueil ; l'arrêt de l'Arcade (Accueil) la rend sans
+ * niveau et l'opération de l'accueil ou son mélange ; l'arrêt de l'Arcade (Accueil) la rend sans
  * écran de fin
  */
 export function startSnakeArcade() {
   enterSnakeScreen();
-  const operator = UserState.getCurrentUserData().preferredOperator || '×';
+  const drawOperator = playerOperatorDraw();
   disposePreviousSnake();
   renderSnakeScreen();
   const difficulty = gameState.difficulty || 'moyen';
@@ -126,7 +126,7 @@ export function startSnakeArcade() {
     penaltyPoints: difficultySettings.penalty,
     tables: difficultySettings.tables,
     distractorDistance: difficultySettings.distractorDistance,
-    operator,
+    drawOperator,
   });
   _snakeInstance.start();
   eventBus.on('arcade:stop', cleanupSnakeGame, { once: true });

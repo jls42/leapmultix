@@ -4,8 +4,7 @@
 import { generateQuestion } from './questionGenerator.js';
 import { fallbackCalculation } from './core/operations/OperationRegistry.js';
 import { safeShuffleArray } from './arcade-utils.js';
-import { TablePreferences } from './core/tablePreferences.js';
-import { UserManager } from './userManager.js';
+import { removedTables } from './core/player-operations.js';
 import { chance, randomInt } from './core/random.js';
 import { weakTablesFor } from './arcade-learning.js';
 
@@ -59,22 +58,15 @@ const isFreeLabyrinthCell = (labyrinth, x, y) => {
 export const PacmanQuestions = {
   generateOperation(game) {
     try {
-      // Récupérer l'opérateur depuis le jeu (multi-opérations support)
+      // Opération de l'accueil, ou la suivante du mélange
+      if (game?.drawOperator) game.operator = game.drawOperator();
       const operator = game?.operator || '×';
-
-      // Appliquer l'exclusion globale de tables (uniquement pour multiplication)
-      const currentUser = UserManager.getCurrentUser();
-      const excluded =
-        operator === '×' && TablePreferences.isGlobalEnabled(currentUser)
-          ? TablePreferences.getActiveExclusions(currentUser)
-          : [];
-
       // Utiliser generateQuestion pour cohérence avec le système centralisé
       const questionData = generateQuestion({
         type: 'classic',
         operator, // Support multi-opérations (+, −, ×, ÷)
         difficulty: getQuestionDifficulty(game),
-        excludeTables: operator === '×' ? excluded : [],
+        excludeTables: removedTables(operator),
         // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
         weakTables: weakTablesFor(operator),
         tables: getTablesForQuestion(game, operator),

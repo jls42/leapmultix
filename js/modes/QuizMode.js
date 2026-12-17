@@ -31,6 +31,7 @@ import { checkAndUnlockBadge } from '../badges.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { TablePreferences } from '../core/tablePreferences.js';
 import { UserManager } from '../userManager.js';
+import { removedTables } from '../core/player-operations.js';
 
 export class QuizMode extends GameMode {
   constructor() {
@@ -145,10 +146,9 @@ export class QuizMode extends GameMode {
   getQuestionOptions() {
     const weakTables = getWeakTables();
     const currentUser = UserManager.getCurrentUser();
-    const userData = UserState.getCurrentUserData();
 
-    // NOUVEAU: Récupérer l'opérateur sélectionné
-    const operator = userData.preferredOperator || '×';
+    // L'opération de l'accueil, ou la suivante du mélange
+    const operator = this.nextOperator();
 
     // Pour multiplication: filtrage tables
     if (operator === '×') {
@@ -183,11 +183,13 @@ export class QuizMode extends GameMode {
         maxNum: 10,
       };
     } else {
-      // Autres opérations: pas de filtrage tables, utiliser difficulty
+      // Autres opérations : les nombres de la difficulté ; les tables retirées ne valent que
+      // pour une division mêlée à la multiplication
       return {
         operator,
         type: 'auto',
         difficulty: 'medium',
+        excludeTables: removedTables(operator),
       };
     }
   }

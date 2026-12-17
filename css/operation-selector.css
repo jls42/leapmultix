@@ -1,8 +1,8 @@
 /* ===========================================
    Sélecteur d'opération (×, +, −, ÷) : contrôle segmenté compact
    Rendu : js/components/operationSelector.js. Jetons : themes.css.
-   Une seule option active : fond d'action, encre sur action et coche
-   (la sélection ne repose jamais sur la seule couleur).
+   Option active (plusieurs quand « Mélanger » est allumé) : fond d'action, encre sur
+   action et coche (la sélection ne repose jamais sur la seule couleur).
    =========================================== */
 
 .operation-selector {
@@ -116,4 +116,112 @@
     right: var(--space-2);
     transform: translateY(-50%);
   }
+}
+
+/* === « MÉLANGER » : interrupteur sous les opérations (role="switch") === */
+.operation-mix-switch {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  inline-size: fit-content;
+  min-block-size: 48px;
+  margin: var(--space-2) auto 0;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--color-ink);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .operation-mix-switch:hover {
+    background-color: var(--color-action-tint);
+  }
+}
+
+.operation-mix-track {
+  position: relative;
+  flex: none;
+  inline-size: 52px;
+  block-size: 32px;
+  background-color: var(--color-surface-sunken);
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 2px var(--color-border-strong);
+  transition: background-color var(--dur-base) var(--ease-out);
+}
+
+/* Position au début de la ligne, jamais à gauche : juste aussi en arabe */
+.operation-mix-thumb {
+  position: absolute;
+  inset-block-start: 4px;
+  inset-inline-start: 4px;
+  inline-size: 24px;
+  block-size: 24px;
+  background-color: var(--color-border-strong);
+  border-radius: 50%;
+  transition:
+    inset-inline-start var(--dur-base) var(--ease-out),
+    background-color var(--dur-base) var(--ease-out);
+}
+
+.operation-mix-switch[aria-checked='true'] .operation-mix-track {
+  background-color: var(--color-action);
+  box-shadow: inset 0 0 0 2px var(--color-action-edge);
+}
+
+.operation-mix-switch[aria-checked='true'] .operation-mix-thumb {
+  inset-inline-start: 24px;
+  background-color: var(--color-on-action);
+}
+
+/* === Une opération à la fois : Aventure, Découverte, Chrono d'un joueur qui mélange === */
+.operation-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-1);
+  inline-size: fit-content;
+  max-inline-size: 100%;
+  margin: 0 auto var(--space-4);
+  padding: var(--space-1);
+  background-color: var(--color-surface-sunken);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.operation-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-block-size: 44px;
+  margin: 0;
+  padding: var(--space-1) var(--space-3);
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-ink);
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+}
+
+.operation-tab-sign {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  line-height: 1;
+}
+
+@media (hover: hover) {
+  .operation-tab:not(.active):hover {
+    background-color: var(--color-action-tint);
+  }
+}
+
+.operation-tab.active {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
 }

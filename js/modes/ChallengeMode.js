@@ -36,6 +36,7 @@ import { checkAndUnlockBadge } from '../badges.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { TablePreferences } from '../core/tablePreferences.js';
 import { UserManager } from '../userManager.js';
+import { removedTables } from '../core/player-operations.js';
 
 /** Seuil (en secondes) à partir duquel le chrono passe en état « temps faible ». */
 const LOW_TIME_SECONDS = 10;
@@ -313,10 +314,9 @@ export class ChallengeMode extends GameMode {
    */
   getQuestionOptions() {
     const currentUser = UserManager.getCurrentUser();
-    const userData = UserState.getCurrentUserData();
 
-    // NOUVEAU: Récupérer l'opérateur sélectionné
-    const operator = userData.preferredOperator || '×';
+    // L'opération de l'accueil, ou la suivante du mélange
+    const operator = this.nextOperator();
 
     // Pour multiplication: filtrage tables
     if (operator === '×') {
@@ -337,11 +337,13 @@ export class ChallengeMode extends GameMode {
         maxNum: 10,
       };
     } else {
-      // Autres opérations: pas de filtrage tables
+      // Autres opérations : les tables retirées ne valent que pour une division mêlée à la
+      // multiplication
       return {
         operator,
         type: 'mcq', // Toujours QCM
         difficulty: 'medium',
+        excludeTables: removedTables(operator),
       };
     }
   }

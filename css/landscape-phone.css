@@ -315,13 +315,24 @@
     padding-block: var(--space-1);
   }
 
+  /* Les opérations, et « Mélanger » au bout de leur ligne : aucune hauteur de plus */
   #slide1 .operation-selector {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-2);
     margin: 0;
+  }
+
+  #slide1 .operation-mix-switch {
+    margin: 0;
+    padding-inline: var(--space-1) var(--space-2);
+    gap: var(--space-2);
   }
 
   /* « Choisis ton opération » et « Choisis ton mode de jeu » : dits aux lecteurs d'écran,
      la bulle de la mascotte pose déjà la question */
-  #slide1 .operation-selector-label,
+  #slide1 .operation-selector-label:not(.is-notice),
   #slide1 .game-modes h2 {
     position: absolute;
     inline-size: 1px;
@@ -331,10 +342,17 @@
     white-space: nowrap;
   }
 
+  /* « Garde au moins une opération » se voit : sur sa propre ligne */
+  #slide1 .operation-selector-label.is-notice {
+    flex-basis: 100%;
+    margin: 0;
+  }
+
   /* Une ligne de 44 px : l'icône à côté du nom, la coche au bout. Chaque touche prend la
      largeur de son nom (« Multiplication » est deux fois plus long que « Division »). */
   #slide1 .operation-selector-buttons {
     display: grid;
+    flex: 1;
     grid-template-columns: repeat(4, auto);
     justify-content: space-between;
   }
