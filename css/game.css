@@ -372,6 +372,9 @@ strong.feedback-count-step {
 /* « Continuer » après une erreur : attend l'enfant, aucun minuteur */
 .game-continue {
   margin-top: var(--space-4);
+
+  /* Amené à l'écran par GameMode.showContinueButton, jamais contre le bord du bas */
+  scroll-margin-block-end: var(--bottom-clear);
 }
 
 .game-continue[hidden] {

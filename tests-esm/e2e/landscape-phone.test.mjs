@@ -61,15 +61,20 @@ function measure(page, selectors) {
   }, selectors);
 }
 
-/** L'écran est en place : entrée animée finie, page en haut (sinon tout se mesure décalé) */
-function settled(page) {
+/**
+ * L'écran est en place : entrée animée finie, page en haut (sinon tout se mesure décalé).
+ * `atTop: false` quand le jeu a pu faire défiler la page (« Jouer » d'une tuile ouverte, amené
+ * au-dessus des boutons d'Android) : les mesures comparent alors les tuiles entre elles.
+ */
+function settled(page, { atTop = true } = {}) {
   return page.waitForFunction(
-    () =>
-      window.scrollY === 0 &&
+    top =>
+      (!top || window.scrollY === 0) &&
       document
         .getAnimations()
         .every(a => a.playState !== 'running' || a.effect?.getTiming().iterations === Infinity),
-    { timeout: 10000 }
+    { timeout: 10000 },
+    atTop
   );
 }
 
@@ -274,7 +279,7 @@ describe('Téléphone tourné (E2E)', () => {
     // Une tuile ouverte prend toute la largeur : les rangées se décalent, la dernière tuile
     // reprend une case, à droite de MultiGoal
     await pressButton(page, `${cards}[data-game="invasion"] .arcade-game-toggle`);
-    await settled(page);
+    await settled(page, { atTop: false });
     const opened = (await measure(page, { cards })).boxes.cards;
     expect(Math.round(opened[6].left)).toBe(Math.round(opened[2].left));
     expect(Math.round(opened[6].top)).toBe(Math.round(opened[5].top));
