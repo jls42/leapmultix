@@ -6,9 +6,8 @@
  * @jest-environment node
  */
 
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, test } from '@jest/globals';
-import puppeteer from 'puppeteer';
-import { startStaticServer } from '../../tests/utils/static-server.cjs';
+import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
+import { chromeSession } from '../helpers/chrome-session.mjs';
 import { createUserAndSkipIntro, pause, pressButton } from '../helpers/game-session.mjs';
 
 const ANDROID_BAR = 48;
@@ -16,24 +15,12 @@ const ANDROID_BAR = 48;
 const BREATHING = 16;
 
 describe('Boutons amenés à l’écran, au-dessus de ceux d’Android', () => {
-  let server;
-  let browser;
+  const chrome = chromeSession();
   let page;
   let pageErrors;
 
-  beforeAll(async () => {
-    server = await startStaticServer();
-    browser = await puppeteer.launch({ headless: true, args: ['--no-sandbox'] });
-  }, 30000);
-
-  afterAll(async () => {
-    await browser?.close();
-    await server?.stop();
-  });
-
   beforeEach(async () => {
-    const context = await browser.createBrowserContext();
-    page = await context.newPage();
+    page = await chrome.newPage();
     pageErrors = [];
     page.on('pageerror', error => pageErrors.push(error.message));
     // Le plus petit téléphone courant : la page défile dès que l'explication s'affiche
@@ -42,13 +29,12 @@ describe('Boutons amenés à l’écran, au-dessus de ceux d’Android', () => {
     await cdp.send('Emulation.setSafeAreaInsetsOverride', {
       insets: { bottom: ANDROID_BAR, bottomMax: ANDROID_BAR },
     });
-    await page.goto(`${server.url}?saison=aucune`, server.gotoOptions);
+    await page.goto(`${chrome.server.url}?saison=aucune`, chrome.server.gotoOptions);
     await createUserAndSkipIntro(page);
   }, 40000);
 
-  afterEach(async () => {
+  afterEach(() => {
     expect(pageErrors).toEqual([]);
-    await page.browserContext().close();
   });
 
   /** Espace entre le bas du bouton et le haut de la barre d'Android, une fois le défilement fini */
