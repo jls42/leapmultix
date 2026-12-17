@@ -40,12 +40,12 @@ const MAX_STARS = 3;
 const TABLE_COUNT = 10;
 const OPERATORS = ['×', '+', '−', '÷'];
 // Nom de chaque opération, lu par les lecteurs d'écran à côté de son signe
-const OPERATOR_NAME_KEYS = Object.freeze({
-  '×': ['operation_multiplication', 'Multiplication'],
-  '+': ['operation_addition', 'Addition'],
-  '−': ['operation_subtraction', 'Soustraction'],
-  '÷': ['operation_division', 'Division'],
-});
+const OPERATOR_NAME_KEYS = new Map([
+  ['×', ['operation_multiplication', 'Multiplication']],
+  ['+', ['operation_addition', 'Addition']],
+  ['−', ['operation_subtraction', 'Soustraction']],
+  ['÷', ['operation_division', 'Division']],
+]);
 // La Découverte compte des tables de 1 à 10 en multiplication, trois niveaux ailleurs
 const DISCOVERY_LEVELS = new Set(['easy', 'medium', 'hard']);
 
@@ -97,7 +97,7 @@ function operatorLabel(operator) {
   }
   // Un mélange (« ×÷ ») se lit par le nom de chacune de ses opérations
   const names = [...operator].map(sign => {
-    const [key, fallback] = OPERATOR_NAME_KEYS[sign] ?? [sign, sign];
+    const [key, fallback] = OPERATOR_NAME_KEYS.get(sign) ?? [sign, sign];
     return tr(key, fallback);
   });
   const label = createSafeElement('span', '', { class: 'score-op' });
