@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v129'; // bump to trigger client update
+const VERSION = 'v130'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -217,6 +217,7 @@ const PRECACHE_CORE = [
   '/js/components/loadErrorNotice.js',
   '/js/components/operationModeAvailability.js',
   '/js/components/operationSelector.js',
+  '/js/components/operationTabs.js',
   '/js/components/playerTools.js',
   '/js/components/tableSettingsModal.js',
   '/js/components/topBar.js',
@@ -241,6 +242,7 @@ const PRECACHE_CORE = [
   '/js/core/message-format.js',
   '/js/core/mode-stats.js',
   '/js/core/mult-stats.js',
+  '/js/core/operation-mix.js',
   '/js/core/operation-stats.js',
   '/js/core/operations/Addition.js',
   '/js/core/operations/Division.js',
@@ -248,6 +250,7 @@ const PRECACHE_CORE = [
   '/js/core/operations/Operation.js',
   '/js/core/operations/OperationRegistry.js',
   '/js/core/operations/Subtraction.js',
+  '/js/core/player-operations.js',
   '/js/core/players-backup.js',
   '/js/core/players-trash.js',
   '/js/core/profile-operation-stats.js',

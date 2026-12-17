@@ -48,6 +48,7 @@ import {
   scrollToScreenTop,
 } from '../ui-feedback.js';
 import { UserState } from '../core/userState.js';
+import { mountOperationTabs } from '../components/operationTabs.js';
 import { appendProgressHistory } from '../core/mode-stats.js';
 import { checkAndUnlockBadge } from '../badges.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
@@ -112,11 +113,7 @@ export class AdventureMode extends GameMode {
 
     // Récupérer l'opérateur actuel depuis UserState
     const userData = UserState.getCurrentUserData();
-    this.operator = userData?.preferredOperator || '×';
-
-    // Charger les niveaux appropriés selon l'opération
-    const levels = getAdventureLevelsByOperator(this.operator);
-    this.adventureLevels = levels.map(level => ({ ...level, completed: false }));
+    this.useOperator(userData?.preferredOperator || '×');
 
     // État spécifique à l'Adventure
     this.currentLevel = null;
@@ -124,6 +121,13 @@ export class AdventureMode extends GameMode {
     this.sessionBestStreak = 0;
     this.remainingOperands = []; // Plus générique que remainingMultiplicands
     this.phase = 'selection'; // selection, playing, ending, results
+  }
+
+  /** L'opération de l'histoire, et ses niveaux */
+  useOperator(operator) {
+    this.operator = operator;
+    const levels = getAdventureLevelsByOperator(operator);
+    this.adventureLevels = levels.map(level => ({ ...level, completed: false }));
   }
 
   /**
@@ -297,6 +301,11 @@ export class AdventureMode extends GameMode {
       this.gameScreen.appendChild(card);
 
       this.setupLevelSelection();
+      // Plusieurs opérations mélangées à l'accueil : une histoire chacune
+      mountOperationTabs(card, this.operator, operator => {
+        this.useOperator(operator);
+        return this.initializeUI();
+      });
     } else {
       await this.initializeLevelUI();
     }

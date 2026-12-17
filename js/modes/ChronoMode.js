@@ -34,6 +34,7 @@ import { createIcon } from '../components/icons.js';
 import { goToSlide } from '../slides.js';
 import { setGameMode } from '../mode-orchestrator.js';
 import { UserState } from '../core/userState.js';
+import { mountOperationTabs } from '../components/operationTabs.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { classifyTypedAnswer } from '../core/chrono-input.js';
 import {
@@ -384,6 +385,13 @@ export class ChronoMode extends GameMode {
     await super.initializeUI();
     if (this.phase === 'setup') {
       this.bindSetupPanel();
+      // Plusieurs opérations mélangées à l'accueil : une course et des temps chacune
+      const panel = this.gameScreen?.querySelector('.chrono-setup-panel');
+      mountOperationTabs(panel, this.operator, operator => {
+        this.operator = operator;
+        this.selectedTables = chronoTables(operator);
+        return this.initializeUI();
+      });
       return;
     }
     if (this.phase === 'stats-pick') {

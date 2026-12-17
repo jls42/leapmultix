@@ -22,7 +22,9 @@ import {
 import { adventureTotalsByOperator } from '../core/adventure-progress.js';
 import {
   normalizeModeStats,
+  gamesEntries,
   modeEntries,
+  normalizeMixStats,
   answerTotals,
   weakTablesFrom,
   UNKNOWN_OPERATOR,
@@ -93,10 +95,14 @@ function operatorLabel(operator) {
       class: 'score-op is-legacy',
     });
   }
-  const [key, fallback] = OPERATOR_NAME_KEYS[operator] ?? [operator, operator];
+  // Un mélange (« ×÷ ») se lit par le nom de chacune de ses opérations
+  const names = [...operator].map(sign => {
+    const [key, fallback] = OPERATOR_NAME_KEYS[sign] ?? [sign, sign];
+    return tr(key, fallback);
+  });
   const label = createSafeElement('span', '', { class: 'score-op' });
   label.appendChild(createSafeElement('span', operator, { 'aria-hidden': 'true' }));
-  label.appendChild(createSafeElement('span', tr(key, fallback), { class: 'sr-only' }));
+  label.appendChild(createSafeElement('span', names.join(', '), { class: 'sr-only' }));
   return label;
 }
 
@@ -227,8 +233,8 @@ function challengeBestText(entry) {
 }
 
 /** Faits du Défi : parties (commencées, abandons compris), meilleur score d'une partie finie */
-function challengeFacts(stats) {
-  const entries = modeEntries(stats, 'challenge').filter(
+function challengeFacts(userData) {
+  const entries = gamesEntries(userData, 'challenge').filter(
     entry => entry.games > 0 || challengeBestText(entry) !== null
   );
   if (entries.length === 0) return null;
@@ -367,8 +373,8 @@ function dailyFacts(userData) {
 }
 
 /** Faits d'un jeu d'Arcade : parties (abandons compris), record et moyenne, par opération */
-function arcadeFacts(stats, game) {
-  const entries = modeEntries(stats, game).filter(entry => entry.games > 0);
+function arcadeFacts(userData, game) {
+  const entries = gamesEntries(userData, game).filter(entry => entry.games > 0);
   if (entries.length === 0) return null;
   return [
     {
@@ -386,7 +392,8 @@ function arcadeFacts(stats, game) {
 /** Rien de joué : ni réponse, ni partie, ni étoile, ni exploration, ni défi du jour */
 function isNewPlayer(userData, stats) {
   if (answerTotals(stats).questions > 0) return false;
-  const anyGames = Object.values(stats.modes).some(byOperator =>
+  const played = [stats.modes, normalizeMixStats(userData.mixStats)].flatMap(Object.values);
+  const anyGames = played.some(byOperator =>
     Object.values(byOperator).some(entry => (entry.games ?? 0) > 0)
   );
   if (anyGames || Number(userData.dailyChallengesCompleted) > 0) return false;
@@ -449,7 +456,7 @@ const CLASSIC_ROWS = [
     logo: 'logo_mode_defi.png',
     key: 'challenge_mode_title',
     name: 'Défi',
-    facts: (_userData, stats) => challengeFacts(stats),
+    facts: userData => challengeFacts(userData),
   },
   {
     logo: 'logo_mode_aventure.png',
@@ -860,7 +867,6 @@ export const Dashboard = {
   },
 
   _buildArcadeRows(userData) {
-    const stats = statsOf(userData);
     const games = [
       ['invasion', 'logo_multiinvaders.png', 'arcade_invasion_title', 'MultiInvaders'],
       ['multimiam', 'logo_multimiam.png', 'arcade_pacman_title', 'MultiMiam'],
@@ -875,7 +881,7 @@ export const Dashboard = {
         className: 'arcade-game-stats',
         logo,
         name: tr(nameKey, fallback),
-        facts: arcadeFacts(stats, game),
+        facts: arcadeFacts(userData, game),
       })
     );
   },

@@ -28,8 +28,7 @@ import { noteArcadePlay } from './arcade-session.js';
 import { showArcadeGameOver } from './arcade.js';
 import { cleanupGameResources } from './game-cleanup.js';
 import { InfoBar } from './components/infoBar.js';
-import { TablePreferences } from './core/tablePreferences.js';
-import { UserManager } from './userManager.js';
+import { removedTables } from './core/player-operations.js';
 import { gameState } from './game.js';
 import { randomInt, shuffleInPlace } from './core/random.js';
 import { getDifficultySettings } from './difficulty.js';
@@ -167,17 +166,6 @@ export function chooseMobileSnakeGrid(box) {
 }
 
 /**
- * Tables retirées par le joueur (réglage global des tables), multiplication seulement
- * @returns {number[]}
- */
-function excludedTablesOfCurrentUser() {
-  const currentUser = UserManager.getCurrentUser();
-  return TablePreferences.isGlobalEnabled(currentUser)
-    ? TablePreferences.getActiveExclusions(currentUser)
-    : [];
-}
-
-/**
  * Questions d'une partie : les tables du niveau en ×, ses nombres (facile, moyen, difficile)
  * en +, − et ÷
  * @param {{tables?: number[], difficulty?: string}} options - difficulty : niveau de l'Arcade
@@ -196,7 +184,9 @@ class SnakeGame {
     this.canvasId = canvasId;
     this.mode = mode;
     this.tableNumber = options.tableNumber || null;
-    this.operator = options.operator || '×'; // R4.4: Support multi-opérations (+, −, ×, ÷)
+    // Opération du calcul en cours ; drawOperator donne celle du suivant (mélange)
+    this.operator = options.operator || '×';
+    this.drawOperator = options.drawOperator ?? (() => this.operator);
     this.isDefi = mode === 'defi';
     this.isMobile = isTouchFirstDevice();
 
@@ -597,6 +587,7 @@ class SnakeGame {
 
   // Générer une opération mathématique
   generateOperation() {
+    this.operator = this.drawOperator();
     try {
       // Utiliser generateQuestion pour cohérence avec le système centralisé (R4.4: multi-ops)
       const questionData = generateQuestion(this.questionOptions());
@@ -627,7 +618,7 @@ class SnakeGame {
       type: 'classic',
       operator: this.operator, // Support +, −, ×, ÷
       difficulty: this.questionDifficulty,
-      excludeTables: isMultiplication ? excludedTablesOfCurrentUser() : [],
+      excludeTables: removedTables(this.operator),
       // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
       weakTables: weakTablesFor(this.operator),
       tables: isMultiplication && this.tables.length > 0 ? this.tables : undefined,

@@ -18,8 +18,8 @@ import { monsterSpec, MONSTER_COUNT } from './arcade-sprite-catalog.js';
 import { shuffleInPlace } from './core/random.js';
 import { prepareArcadeStage, watchArcadeViewport } from './arcade-common.js';
 import { getDifficultySettings } from './difficulty.js';
-import { TablePreferences } from './core/tablePreferences.js';
-import { UserManager } from './userManager.js';
+import { removedTables } from './core/player-operations.js';
+import { drawArcadeQuestion } from './arcade-answers.js';
 
 // Image la plus longue prise en compte entre deux images (onglet ralenti) : le jeu ne saute
 // pas plusieurs secondes d'un coup
@@ -31,13 +31,6 @@ function hiddenText(parent, tag, text) {
   element.textContent = text;
   parent?.appendChild(element);
   return element;
-}
-
-/** Tables retirées par le joueur (multiplication seulement) */
-function excludedTables(operator) {
-  if (operator !== '×') return [];
-  const user = UserManager.getCurrentUser();
-  return TablePreferences.isGlobalEnabled(user) ? TablePreferences.getActiveExclusions(user) : [];
 }
 
 /**
@@ -54,18 +47,20 @@ export function monsterCast(size) {
 export class ArcadeBoardGame {
   /**
    * @param {string} canvasId
-   * @param {{mode: string, difficulty: string, operator: string, keyboardHelpKey: string}}
-   *   options - mode : nom du jeu (bandeau, classe de l'annonce) ; keyboardHelpKey : texte
-   *   de l'aide du clavier
+   * @param {{mode: string, difficulty: string, operator?: string, drawOperator?: () => string,
+   *   keyboardHelpKey: string}} options - mode : nom du jeu (bandeau, classe de l'annonce) ;
+   *   drawOperator : opération de chaque question (mélange) ; keyboardHelpKey : texte de
+   *   l'aide du clavier
    */
-  constructor(canvasId, { mode, difficulty, operator, keyboardHelpKey }) {
+  constructor(canvasId, { mode, difficulty, operator, drawOperator, keyboardHelpKey }) {
     this.mode = mode;
     this.keyboardHelpKey = keyboardHelpKey;
     this.canvas = document.getElementById(canvasId);
     this.ctx = this.canvas.getContext('2d');
+    // Opération de la question en cours
     this.operator = operator || '×';
+    this.drawOperator = drawOperator ?? (() => this.operator);
     this.settings = getDifficultySettings(difficulty);
-    this.excluded = excludedTables(this.operator);
     this.score = 0;
     this.question = null;
     this.keyboardCursor = false;
@@ -119,6 +114,15 @@ export class ArcadeBoardGame {
     if (!isArcadePaused()) this.step(dt);
     this.draw();
     this.run();
+  }
+
+  /**
+   * Calcul suivant, dans l'opération de l'accueil ou la suivante du mélange
+   * @returns {Object} Question de generateQuestion
+   */
+  drawQuestion() {
+    this.operator = this.drawOperator();
+    return drawArcadeQuestion(this.operator, this.settings, removedTables(this.operator));
   }
 
   /**

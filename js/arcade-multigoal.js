@@ -18,7 +18,7 @@ import { AudioManager } from './core/audio.js';
 import { eventBus } from './core/eventBus.js';
 import { noteArcadePlay } from './arcade-session.js';
 import { recordArcadeAnswer, SOLVED_PAUSE_MS, showSolvedQuestion } from './arcade-learning.js';
-import { drawArcadeQuestion, arcadeAnswers } from './arcade-answers.js';
+import { arcadeAnswers } from './arcade-answers.js';
 import { spriteFor, prefetchArcadeSprite } from './arcade-sprites.js';
 import { avatarSpec, heroPoseSpecs } from './arcade-sprite-catalog.js';
 import { normalizeAvatarId } from './avatar-heads.js';
@@ -30,7 +30,7 @@ import {
 } from './arcade-common.js';
 import { showStartInstructions } from './arcade-start-instructions.js';
 import { getDifficultySettings } from './difficulty.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw } from './core/player-operations.js';
 import {
   ArcadeBoardGame,
   monsterCast,
@@ -70,13 +70,14 @@ let _goalInstance = null;
 export class GoalGame extends ArcadeBoardGame {
   /**
    * @param {string} canvasId
-   * @param {{difficulty: string, operator: string}} options
+   * @param {{difficulty: string, operator?: string, drawOperator?: () => string}} options
    */
-  constructor(canvasId, { difficulty, operator }) {
+  constructor(canvasId, { difficulty, operator, drawOperator }) {
     super(canvasId, {
       mode: 'multigoal',
       difficulty,
       operator,
+      drawOperator,
       keyboardHelpKey: 'arcade.controls.multigoal.keyboard',
     });
     this.shootout = new Shootout({
@@ -125,7 +126,7 @@ export class GoalGame extends ArcadeBoardGame {
 
   /** Calcul suivant : au bandeau, ses nombres sur les cibles, un nouveau gardien dans la cage */
   nextQuestion() {
-    const question = drawArcadeQuestion(this.operator, this.settings, this.excluded);
+    const question = this.drawQuestion();
     const { count } = this.shootout;
     this.shootout.ask(
       question.answer,
@@ -293,17 +294,17 @@ function showGoalInstructions(canvas) {
 
 /**
  * Lance MultiGoal : écran du jeu, minuteur du niveau, puis la partie, avec les réglages du
- * niveau et l'opération choisie à l'accueil ; l'arrêt de l'Arcade (Accueil) la rend sans
+ * niveau et l'opération de l'accueil ou son mélange ; l'arrêt de l'Arcade (Accueil) la rend sans
  * écran de fin
  */
 export function startGoalArcade() {
   openBoardGameScreen('multigoal');
-  const operator = UserState.getCurrentUserData().preferredOperator || '×';
+  const drawOperator = playerOperatorDraw();
   cleanupGoalGame();
   renderBoardGameScreen('multigoal');
   const difficulty = gameState.difficulty || 'moyen';
   startBoardGameRound('multigoal', getDifficultySettings(difficulty), cleanupGoalGame);
-  _goalInstance = new GoalGame('multigoal-canvas', { difficulty, operator });
+  _goalInstance = new GoalGame('multigoal-canvas', { difficulty, drawOperator });
   _goalInstance.start();
   showGoalInstructions(_goalInstance.canvas);
   eventBus.on('arcade:stop', cleanupGoalGame, { once: true });

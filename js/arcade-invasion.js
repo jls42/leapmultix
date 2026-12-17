@@ -24,8 +24,7 @@ import { avatarSpec, monsterSpec, spaceshipSpec } from './arcade-sprite-catalog.
 import { normalizeAvatarId } from './avatar-heads.js';
 import { getDifficultySettings } from './difficulty.js';
 import { gameState as globalGameState } from './game.js';
-import { TablePreferences } from './core/tablePreferences.js';
-import { UserManager } from './userManager.js';
+import { playerOperatorDraw, removedTables } from './core/player-operations.js';
 import {
   startArcadeTimer,
   showArcadeGameOver,
@@ -52,7 +51,6 @@ import {
   canvasPixelScale,
   isTouchFirstDevice,
 } from './arcade-common.js';
-import { UserState } from './core/userState.js';
 import { pickRandom, shuffleInPlace } from './core/random.js';
 // Utilise les helpers arcades via window (arcade.js expose des ponts globaux)
 
@@ -536,8 +534,9 @@ export function startMultiplicationInvasion() {
   const gameVars = initializeInvadersGame();
   const difficultySettings = setupGameUI();
 
-  // Récupérer l'opérateur sélectionné (support multi-opérations R4)
-  const operator = UserState.getCurrentUserData().preferredOperator || '×';
+  // Opération de la vague en cours : celle de l'accueil, ou la suivante du mélange
+  const drawOperator = playerOperatorDraw();
+  let operator = '×';
 
   // Variables that are reassigned
   let {
@@ -719,14 +718,8 @@ export function startMultiplicationInvasion() {
     // Génération des questions selon le niveau de difficulté (Cascade 2025)
     // Récupération des paramètres de difficulté
 
-    // Appliquer l'exclusion globale de tables (uniquement pour multiplication)
-    const currentUser = UserManager.getCurrentUser();
-    const excluded =
-      operator === '×' && TablePreferences.isGlobalEnabled(currentUser)
-        ? TablePreferences.getActiveExclusions(currentUser)
-        : [];
-
-    const q = drawInvasionQuestion(operator, difficultySettings, excluded);
+    operator = drawOperator();
+    const q = drawInvasionQuestion(operator, difficultySettings, removedTables(operator));
     currentProblem.a = q.a;
     currentProblem.b = q.b;
     waveCounted = false;

@@ -43,6 +43,7 @@ import {
   isSentenceQuestion,
 } from '../ui-feedback.js';
 import { chance } from './random.js';
+import { createOperatorDraw, operatorsKey, playedOperators } from './operation-mix.js';
 import { AVATAR_IDS } from './avatars.js';
 import { coinsToNextAvatar } from './avatar-shop.js';
 import {
@@ -548,6 +549,9 @@ export class GameMode {
     // Tableau de bord : la partie compte dès sa première réponse ; son bilan s'enregistre une fois
     this._statsGameCounted = false;
     this._statsOperator = null;
+    // Opérations de la partie, relues au profil à sa première question
+    this._operators = null;
+    this._drawOperator = null;
     this._resultsSaved = false;
     this._countedQuestion = null;
     // Pièces et badges au départ : l'écran de fin dit ce que la partie y a ajouté, et d'ici
@@ -1426,6 +1430,19 @@ export class GameMode {
   }
 
   /**
+   * Opération de la question suivante : celle choisie à l'accueil, ou, quand le joueur en
+   * mélange plusieurs, la suivante du tirage équilibré (core/operation-mix.js)
+   * @returns {string}
+   */
+  nextOperator() {
+    if (!this._drawOperator) {
+      this._operators = playedOperators(UserState.getCurrentUserData());
+      this._drawOperator = createOperatorDraw(this._operators);
+    }
+    return this._drawOperator();
+  }
+
+  /**
    * Options pour la génération de questions (à surcharger)
    */
   getQuestionOptions() {
@@ -1497,7 +1514,8 @@ export class GameMode {
     const startsGame = this.countsGames() && !this._statsGameCounted;
     if (startsGame) {
       this._statsGameCounted = true;
-      this._statsOperator = operator;
+      // Une partie mélangée a ses propres records : « ×÷ », jamais ceux de × ou de ÷
+      this._statsOperator = this._operators ? operatorsKey(this._operators) : operator;
     }
     try {
       const userData = UserState.getCurrentUserData();
@@ -1507,6 +1525,7 @@ export class GameMode {
         table: reviewTableOf(question, operator),
         isCorrect,
         startsGame,
+        gameOperator: this._statsOperator,
       });
       UserState.updateUserData(userData);
     } catch {

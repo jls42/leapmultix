@@ -14,7 +14,7 @@ import { shuffleInPlace } from './core/random.js';
  * du niveau (facile, moyen, difficile) en +, − et ÷
  * @param {string} operator
  * @param {{tables: number[], questionDifficulty: string, distractorDistance: string}} settings
- * @param {number[]} [excludeTables] - Tables retirées (multiplication seulement)
+ * @param {number[]} [excludeTables] - Tables retirées (core/player-operations.js)
  * @returns {Object} Question de generateQuestion
  */
 export function drawArcadeQuestion(operator, settings, excludeTables = []) {
@@ -24,7 +24,7 @@ export function drawArcadeQuestion(operator, settings, excludeTables = []) {
     operator, // Support multi-opérations (+, −, ×, ÷)
     difficulty: settings.questionDifficulty,
     tables: isMultiplication ? settings.tables : undefined,
-    excludeTables: isMultiplication ? excludeTables : [],
+    excludeTables,
     // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
     weakTables: weakTablesFor(operator),
   });

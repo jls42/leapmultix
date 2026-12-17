@@ -263,3 +263,33 @@ describe('Tableau de bord : ce qui est enregistré, rien de moins', () => {
     ]);
   });
 });
+
+describe('Tableau de bord : parties mélangées', () => {
+  const arcade = (best, games = 1) => ({ games, total: best * games, best });
+  const profile = {
+    modeStats: { v: 1, modes: { multipop: { '×': arcade(300, 2) } } },
+    mixStats: {
+      multipop: { '×÷': arcade(700) },
+      challenge: { '×÷': { games: 1, best2: { easy: 120 } } },
+    },
+  };
+
+  test('leur ligne est à part, les records d’une opération seule ne bougent pas', () => {
+    show(profile);
+    const [games, best] = rowFacts('MultiPop');
+    expect(games).toEqual([
+      'Nombre de parties',
+      '3 (×Multiplication 2 · ×÷Multiplication, Division 1)',
+    ]);
+    expect(best).toEqual([
+      'Meilleur score',
+      '×Multiplication 300 · ×÷Multiplication, Division 700',
+    ]);
+  });
+
+  test('qui n’a joué qu’en mélange n’est pas un nouveau joueur', () => {
+    show({ mixStats: { multimemory: { '×÷': arcade(60) } } });
+    expect(txt(document.body)).not.toContain('Joue une partie : tes progrès');
+    expect(rowFacts('MultiMemory')[0]).toEqual(['Nombre de parties', '1']);
+  });
+});

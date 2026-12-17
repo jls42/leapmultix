@@ -19,6 +19,7 @@ import Storage, { STORAGE_KEYS } from '../core/storage.js';
 import { eventBus } from '../core/eventBus.js';
 import UserManager from '../userManager.js';
 import { UserState } from '../core/userState.js';
+import { playedOperators } from '../core/operation-mix.js';
 import { singleActivation } from '../ui-feedback.js';
 import { createIcon, setIcon } from './icons.js';
 import { offeredLanguage } from '../core/languages.js';
@@ -908,14 +909,14 @@ export const TopBar = {
 
   /**
    * Met à jour la visibilité du bouton de paramètres de tables
-   * Masque le bouton si l'opération n'est pas la multiplication
+   * Masque le bouton si la multiplication n'est pas jouée (seule ou mélangée)
    */
   updateTableSettingsButtonVisibility() {
-    const operator = UserState.getCurrentUserData().preferredOperator || '×';
+    const playsTables = playedOperators(UserState.getCurrentUserData()).includes('×');
     const buttons = document.querySelectorAll('.table-settings-btn');
 
     buttons.forEach(btn => {
-      if (operator === '×') {
+      if (playsTables) {
         // Multiplication : afficher le bouton
         btn.style.display = '';
         btn.disabled = false;

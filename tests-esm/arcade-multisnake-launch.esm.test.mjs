@@ -91,13 +91,15 @@ describe('MultiSnake : lancement depuis le menu de l’Arcade', () => {
     expect(snakes).toHaveLength(1);
     expect(snakes[0].canvasId).toBe('multisnake-canvas');
     expect(snakes[0].mode).toBe('operation');
-    expect(snakes[0].options).toEqual({
+    const { drawOperator, ...options } = snakes[0].options;
+    expect(options).toEqual({
       difficulty: 'difficile',
       penaltyPoints: 100,
       tables: [2, 3, 4, 5, 6, 7, 8, 9, 10],
       distractorDistance: 'close',
-      operator: '+',
     });
+    // Une seule opération à l'accueil : elle, à chaque calcul
+    expect([drawOperator(), drawOperator(), drawOperator()]).toEqual(['+', '+', '+']);
     expect(snakes[0].start).toHaveBeenCalledTimes(1);
     // Le mode « en cours de lancement » se retire juste après
     expect(setStartingMode).not.toHaveBeenCalledWith(null);

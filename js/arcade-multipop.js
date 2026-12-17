@@ -19,7 +19,7 @@ import { AudioManager } from './core/audio.js';
 import { eventBus } from './core/eventBus.js';
 import { noteArcadePlay } from './arcade-session.js';
 import { recordArcadeAnswer, SOLVED_PAUSE_MS, showSolvedQuestion } from './arcade-learning.js';
-import { drawArcadeQuestion, arcadeAnswers } from './arcade-answers.js';
+import { arcadeAnswers } from './arcade-answers.js';
 import { spriteFor, prefetchArcadeSprite } from './arcade-sprites.js';
 import { avatarSpec, textureSpec } from './arcade-sprite-catalog.js';
 import { normalizeAvatarId } from './avatar-heads.js';
@@ -34,7 +34,7 @@ import {
   isTouchFirstDevice,
 } from './arcade-common.js';
 import { getDifficultySettings } from './difficulty.js';
-import { UserState } from './core/userState.js';
+import { playerOperatorDraw } from './core/player-operations.js';
 import {
   ArcadeBoardGame,
   monsterCast,
@@ -120,19 +120,20 @@ function friendSprites() {
 export class PopGame extends ArcadeBoardGame {
   /**
    * @param {string} canvasId
-   * @param {{difficulty: string, operator: string, introMs?: number, coveredMs?: number,
+   * @param {{difficulty: string, operator?: string, drawOperator?: () => string, introMs?: number, coveredMs?: number,
    *   friendChance?: number}} options - introMs : attente avant la première sortie de
    *   monstres ; coveredMs : temps où la consigne du début couvre la rangée du bas, laissée
    *   vide jusque-là ; friendChance : chance qu'un ami sorte avec eux
    */
   constructor(
     canvasId,
-    { difficulty, operator, introMs = 0, coveredMs = 0, friendChance = FRIEND_CHANCE }
+    { difficulty, operator, drawOperator, introMs = 0, coveredMs = 0, friendChance = FRIEND_CHANCE }
   ) {
     super(canvasId, {
       mode: 'multipop',
       difficulty,
       operator,
+      drawOperator,
       keyboardHelpKey: 'arcade.controls.multipop.keyboard',
     });
     this.field = new MonsterField({
@@ -203,7 +204,7 @@ export class PopGame extends ArcadeBoardGame {
    * @param {number} [waitMs] - attente avant la première sortie
    */
   nextQuestion(waitMs = GAP_MS) {
-    const question = drawArcadeQuestion(this.operator, this.settings, this.excluded);
+    const question = this.drawQuestion();
     this.field.ask(
       question.answer,
       () => arcadeAnswers(question, this.operator, this.settings, this.field.count),
@@ -500,12 +501,12 @@ function showPopInstructions(canvas) {
 
 /**
  * Lance MultiPop : écran du jeu, minuteur du niveau, puis la partie, avec les réglages du
- * niveau et l'opération choisie à l'accueil ; l'arrêt de l'Arcade (Accueil) la rend sans
+ * niveau et l'opération de l'accueil ou son mélange ; l'arrêt de l'Arcade (Accueil) la rend sans
  * écran de fin
  */
 export function startPopArcade() {
   openBoardGameScreen('multipop');
-  const operator = UserState.getCurrentUserData().preferredOperator || '×';
+  const drawOperator = playerOperatorDraw();
   cleanupPopGame();
   renderBoardGameScreen('multipop');
   const difficulty = gameState.difficulty || 'moyen';
@@ -513,7 +514,7 @@ export function startPopArcade() {
   // Les premiers monstres sortent vite, hors de la rangée du bas tant que la consigne y est
   _popInstance = new PopGame('multipop-canvas', {
     difficulty,
-    operator,
+    drawOperator,
     introMs: FIRST_RAISE_MS,
     coveredMs: INSTRUCTIONS_COVER_MS,
   });

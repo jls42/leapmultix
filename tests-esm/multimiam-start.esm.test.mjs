@@ -34,12 +34,17 @@ jest.unstable_mockModule('../js/multimiam.js', () => ({
       this.score = 7;
     }
     start() {
+      // L'opération de chaque calcul vient du tirage remis par le lanceur
+      note('drawOperator')(this.drawOperator());
       note('start')(this.difficultySettings, this.tables, this.distractorDistance, this.avatar);
     }
     pause() {
       note('pause')();
     }
   },
+}));
+jest.unstable_mockModule('../js/core/player-operations.js', () => ({
+  playerOperatorDraw: () => () => userData.preferredOperator || '×',
 }));
 jest.unstable_mockModule('../js/game.js', () => ({ gameState }));
 jest.unstable_mockModule('../js/slides.js', () => ({ goToSlide: note('goToSlide') }));
@@ -133,8 +138,8 @@ describe('MultiMiam : lancement', () => {
       'getDifficultySettings("difficile")',
       'startArcadeTimer("difficile-s")',
       'getDifficultySettings("difficile")',
-      'getCurrentUserData()',
-      'new PacmanGame("multimiam-canvas", 3, "table", 7, 0, "+")',
+      'new PacmanGame("multimiam-canvas", 3, "table", 7)',
+      'drawOperator("+")',
       'start({"timeSeconds":"difficile-s","tables":["difficile-t"],"distractorDistance":"difficile-d"}, ["difficile-t"], "difficile-d", {"sprite":"panda"})',
       'eventBus.on("arcade:stop", fn, {"once":true})',
     ]);
@@ -145,7 +150,8 @@ describe('MultiMiam : lancement', () => {
   test('sans réglages : niveau moyen (2), opération, multiplication, renard', () => {
     startPacmanArcade();
     expect(log).toContain('getDifficultySettings("moyen")');
-    expect(log).toContain('new PacmanGame("multimiam-canvas", 2, "operation", null, 0, "×")');
+    expect(log).toContain('new PacmanGame("multimiam-canvas", 2, "operation", null)');
+    expect(log).toContain('drawOperator("×")');
     expect(log.find(entry => entry.startsWith('start('))).toContain('{"sprite":"fox"}');
   });
 
@@ -153,7 +159,7 @@ describe('MultiMiam : lancement', () => {
     stopThrows = true;
     Object.assign(gameState, { difficulty: 'debutant', avatar: '' });
     startPacmanArcade();
-    expect(log).toContain('new PacmanGame("multimiam-canvas", 1, "operation", null, 0, "×")');
+    expect(log).toContain('new PacmanGame("multimiam-canvas", 1, "operation", null)');
     expect(log).toContain('getDifficultySettings("debutant")');
   });
 
