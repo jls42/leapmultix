@@ -143,7 +143,8 @@ function generateQuestionByType(chosenType, operation, operator, a, b, result) {
  *   les diviseurs)
  * @param {Array<number>} options.tables - Tables spécifiques (multiplication uniquement)
  * @param {number} options.minTable - Table min (multiplication)
- * @param {number} options.maxTable - Table max (multiplication)
+ * @param {number} options.maxTable - Table max (multiplication) ; en division, limite des
+ *   tables du joueur, 10 ou 12
  * @param {number} options.minNum - Num min (multiplication)
  * @param {number} options.maxNum - Num max (multiplication)
  * @param {number|null} options.forceTable - Forcer une table (multiplication)
@@ -220,6 +221,20 @@ function readQuestionOptions(options = {}) {
   };
 }
 
+/**
+ * Divisions par les tables gardées seulement : en Difficile et jusqu'à 10, ni ÷ 11 ni ÷ 12. Un
+ * niveau dont toutes les tables sont retirées (il n'en reste que 9 et 10, en facile) joue
+ * celles qui restent, comme la multiplication (levelTables, core/player-operations.js).
+ */
+function keptDivisions(operation, { difficulty, maxTable, excludeTables }) {
+  const keptAt = level =>
+    operation
+      .enumerateOperands(level, maxTable)
+      .filter(({ b }) => b <= maxTable && !excludeTables.includes(b));
+  const kept = keptAt(difficulty);
+  return kept.length > 0 ? kept : keptAt('medium');
+}
+
 /** Opérandes : tables de multiplication choisies, ou tirage selon la difficulté */
 function generateOperands(operation, settings) {
   const { operator, forceTable, tables, weakTables } = settings;
@@ -227,14 +242,11 @@ function generateOperands(operation, settings) {
     return generateMultiplicationOperands(settings, weakTables);
   }
   if (operator === '÷' && settings.excludeTables.length > 0) {
-    // Les tables gardées seulement : en Difficile, ni ÷ 11 ni ÷ 12, qui n'en sont pas
-    const kept = operation
-      .enumerateOperands(settings.difficulty)
-      .filter(({ b }) => b <= settings.maxTable && !settings.excludeTables.includes(b));
+    const kept = keptDivisions(operation, settings);
     // Aucun diviseur gardé (seule la table de 1 reste) : toutes les divisions du niveau
     if (kept.length > 0) return pickRandom(kept);
   }
-  return operation.generateOperands(settings.difficulty);
+  return operation.generateOperands(settings.difficulty, settings.maxTable);
 }
 
 function getEligibleTables({ forceTable, tables, excludeTables, minTable, maxTable }) {

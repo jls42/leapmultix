@@ -294,7 +294,7 @@ describe('mode-stats : amorçage et relecture', () => {
       },
       imported: { questions: 'x' },
       arcadeTop5: { invasion: [5, 'a', 90, 30, 10, 70, 60] },
-      review: { 7: '01x10', 11: '0000' },
+      review: { 7: '01x10', 13: '0000' },
       arcadeAnswers: { questions: '4', correct: 9 },
     };
     const clean = normalizeModeStats({ modeStats: raw });
@@ -383,11 +383,13 @@ describe('mode-stats : réponses de l’Arcade', () => {
     expect(user.modeStats.review).toEqual({ 4: '1' });
   });
 
-  test('hors ×, ou hors des tables 1 à 10 : pas de fenêtre « À revoir »', () => {
+  test('hors ×, ou hors des tables 1 à 12 : pas de fenêtre « À revoir »', () => {
     const user = profile();
     countArcadeAnswer(user, { operator: '+', table: 7, isCorrect: false });
-    countArcadeAnswer(user, { operator: '×', table: 12, isCorrect: false });
+    countArcadeAnswer(user, { operator: '×', table: 13, isCorrect: false });
     expect(user.modeStats.review).toEqual({});
+    countArcadeAnswer(user, { operator: '×', table: 12, isCorrect: false });
+    expect(user.modeStats.review).toEqual({ 12: '0' });
   });
 
   test('trois erreurs de l’Arcade font de la table une table à revoir', () => {

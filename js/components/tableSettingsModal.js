@@ -1,6 +1,7 @@
 /**
- * Modale de paramétrage des tables à exclure
- * Une fenêtre de dialogue : titre, interrupteur, touches à bascule par table.
+ * Modale de paramétrage des tables : jusqu'où elles vont, et celles à exclure
+ * Une fenêtre de dialogue : titre, « Tables de 1 à 10 » ou « de 1 à 12 », puis interrupteur et
+ * touches à bascule par table.
  * Échap ou le fond la ferment ; le focus y entre à l'ouverture et revient
  * au bouton d'origine à la fermeture.
  *
@@ -8,6 +9,9 @@
  * réellement retirée des jeux (interrupteur allumé). Toucher une table quand
  * l'interrupteur est coupé l'allume et retire cette table. La dernière table jouée ne
  * se retire pas : une phrase sous les tables dit pourquoi.
+ *
+ * Division jouée sans la multiplication : la limite seulement. Les tables retirées ne valent
+ * pas pour elle (core/player-operations.js).
  */
 
 import { TablePreferences } from '../core/tablePreferences.js';
@@ -15,24 +19,32 @@ import { UserManager } from '../userManager.js';
 import { getTranslation } from '../utils-es6.js';
 import { createSafeElement } from '../security-utils.js';
 import { singleActivation } from '../ui-feedback.js';
-import { createPathIcon } from './icons.js';
+import { createIcon, createPathIcon } from './icons.js';
+import { playerOperators } from '../core/player-operations.js';
+import {
+  EXTENDED_MAX_TABLE,
+  STANDARD_MAX_TABLE,
+  TABLE_LIMITS,
+  tablesUpTo,
+} from '../core/table-limits.js';
 import { returnFocus } from './confirm-dialog.js';
 import eventBus from '../core/eventBus.js';
 
 const TITLE_ID = 'table-settings-title';
 const MESSAGE_ID = 'table-settings-message';
 const FOCUSABLE_SELECTOR = 'button:not([disabled]), input:not([disabled])';
-const TABLE_COUNT = 10;
+const REMOVAL_ID = 'table-settings-removal';
 
 /**
  * Cette table est-elle la dernière encore jouée ? Les jeux ont besoin d'au moins une
  * table : sans elle, le premier jeu ouvert remettait le réglage à zéro sans rien dire.
  * @param {Set<number>} exclusions - Tables retirées
  * @param {number} table - Table touchée
+ * @param {number} maxTable - Limite des tables du joueur
  * @returns {boolean}
  */
-function isLastPlayedTable(exclusions, table) {
-  return !exclusions.has(table) && exclusions.size >= TABLE_COUNT - 1;
+function isLastPlayedTable(exclusions, table, maxTable) {
+  return !exclusions.has(table) && exclusions.size >= maxTable - 1;
 }
 
 /**
@@ -77,11 +89,16 @@ export const TableSettingsModal = {
 
     const { modal, content } = this.buildModalShell();
     content.appendChild(this.buildHeaderSection());
-    content.appendChild(this.buildDescriptionSection());
-    content.appendChild(this.buildToggleSection());
-    content.appendChild(this.buildTablesGrid());
-    content.appendChild(this.buildMessageSection());
-    content.appendChild(this.buildStatusSection());
+    content.appendChild(this.buildLimitSection());
+    const removal = createSafeElement('div', '', { id: REMOVAL_ID });
+    removal.append(
+      this.buildDescriptionSection(),
+      this.buildToggleSection(),
+      this.buildTablesGrid(),
+      this.buildMessageSection(),
+      this.buildStatusSection()
+    );
+    content.appendChild(removal);
     document.body.appendChild(modal);
 
     this.modalElement = modal;
@@ -147,6 +164,66 @@ export const TableSettingsModal = {
   },
 
   /**
+   * Jusqu'où vont les tables : deux touches, une seule enfoncée, comme les opérations de
+   * l'accueil. L'Aventure garde ses dix tables : une phrase le dit quand c'est 12.
+   * @returns {HTMLElement}
+   */
+  buildLimitSection() {
+    const section = createSafeElement('div', '', { class: 'table-limit' });
+    const options = createSafeElement('div', '', { class: 'table-limit-options' });
+    for (const max of TABLE_LIMITS) {
+      const btn = createSafeElement('button', '', { type: 'button', class: 'table-limit-btn' });
+      btn.dataset.tableLimit = String(max);
+      // Le texte se pose à l'ouverture (renderLimit), dans la langue du moment
+      btn.append(
+        createSafeElement('span', ''),
+        createIcon('check', { className: 'table-limit-check' })
+      );
+      btn.addEventListener(
+        'click',
+        singleActivation(() => this.selectLimit(max))
+      );
+      options.appendChild(btn);
+    }
+    // Toujours là, vide à 10 : un lecteur d'écran n'annonce que ce qui change dans une zone
+    // qu'il connaît déjà
+    const hint = createSafeElement('p', '', { class: 'table-limit-hint', 'aria-live': 'polite' });
+    section.append(options, hint);
+    return section;
+  },
+
+  /**
+   * Choisir jusqu'où vont les tables
+   * @param {number} max - 10 ou 12
+   */
+  selectLimit(max) {
+    const currentUser = UserManager.getCurrentUser();
+    if (!currentUser || TablePreferences.getMaxTable(currentUser) === max) return;
+    TablePreferences.setMaxTable(currentUser, max);
+    this.loadCurrentState();
+  },
+
+  /** Touche enfoncée, phrase sur l'Aventure, tables affichées : selon la limite du joueur */
+  renderLimit() {
+    const maxTable = TablePreferences.getMaxTable(UserManager.getCurrentUser());
+    const extended = maxTable > STANDARD_MAX_TABLE;
+    const operators = playerOperators();
+    this.modalElement.querySelectorAll('.table-limit-btn').forEach(btn => {
+      const max = Number(btn.dataset.tableLimit);
+      btn.querySelector('span').textContent = getTranslation('table_limit_option', { max });
+      btn.setAttribute('aria-pressed', String(max === maxTable));
+    });
+    // L'Aventure n'a de tables qu'en multiplication
+    this.modalElement.querySelector('.table-limit-hint').textContent =
+      extended && operators.includes('×') ? getTranslation('table_limit_adventure') : '';
+    this.modalElement.querySelector('.tables-grid').classList.toggle('is-extended', extended);
+    this.modalElement.querySelectorAll('.table-btn').forEach(btn => {
+      btn.hidden = Number(btn.dataset.table) > maxTable;
+    });
+    document.getElementById(REMOVAL_ID).hidden = !operators.includes('×');
+  },
+
+  /**
    * Construit la description introductive de la modale
    * @returns {HTMLElement}
    */
@@ -205,7 +282,7 @@ export const TableSettingsModal = {
       'aria-labelledby': TITLE_ID,
     });
 
-    for (let i = 1; i <= 10; i++) {
+    for (const i of tablesUpTo(EXTENDED_MAX_TABLE)) {
       const btn = createSafeElement('button', '', {
         type: 'button',
         class: 'table-btn',
@@ -296,7 +373,8 @@ export const TableSettingsModal = {
    */
   getFocusableElements() {
     const content = this.modalElement?.querySelector('.modal-content');
-    return content ? Array.from(content.querySelectorAll(FOCUSABLE_SELECTOR)) : [];
+    if (!content) return [];
+    return [...content.querySelectorAll(FOCUSABLE_SELECTOR)].filter(el => !el.closest('[hidden]'));
   },
 
   /**
@@ -385,7 +463,8 @@ export const TableSettingsModal = {
       toggleInput.checked = TablePreferences.isGlobalEnabled(currentUser);
     }
 
-    // Mettre à jour les boutons de tables et l'indicateur
+    // Mettre à jour la limite, les boutons de tables et l'indicateur
+    this.renderLimit();
     this.clearKeepOneTable();
     this.renderTables();
     this.updateStatusDisplay();
@@ -435,7 +514,7 @@ export const TableSettingsModal = {
     const wasEnabled = TablePreferences.isGlobalEnabled(currentUser);
     const exclusions = new Set(wasEnabled ? TablePreferences.getGlobalExclusions(currentUser) : []);
 
-    if (isLastPlayedTable(exclusions, table)) {
+    if (isLastPlayedTable(exclusions, table, TablePreferences.getMaxTable(currentUser))) {
       this.showKeepOneTable(table);
       return;
     }

@@ -15,6 +15,7 @@
  */
 
 import { OPERATION_ORDER, isMixKey } from './operation-mix.js';
+import { EXTENDED_MAX_TABLE } from './table-limits.js';
 
 export const MODE_STATS_VERSION = 1;
 /** Réponses gardées par table pour « À revoir » */
@@ -51,7 +52,7 @@ const ARCADE_TOP = 5;
 // Niveaux de l'Arcade (difficulty.js) : chacun a ses meilleurs scores
 const ARCADE_LEVELS = Object.freeze(['debutant', 'moyen', 'difficile']);
 const TABLE_MIN = 1;
-const TABLE_MAX = 10;
+const TABLE_MAX = EXTENDED_MAX_TABLE;
 // Énoncé d'un calcul : « 7 × 8 = ? ». Les gardes autour du premier nombre l'épinglent sur une
 // suite de chiffres entière (même motif que stats-utils.js)
 const STATEMENT = /(?<!\d)(\d+)(?!\d)\s*([×x+−\-÷])\s*(\d+)/;
@@ -506,7 +507,7 @@ function withContainers(stats) {
   return Object.assign(stats, Object.fromEntries(missing));
 }
 
-/** Table de la fenêtre « À revoir » : une multiplication, table de 1 à 10 ; sinon null */
+/** Table de la fenêtre « À revoir » : une multiplication, table de 1 à 12 ; sinon null */
 function reviewTable(operator, table) {
   const number = Number(table);
   const inRange = Number.isInteger(number) && number >= TABLE_MIN && number <= TABLE_MAX;

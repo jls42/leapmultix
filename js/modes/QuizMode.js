@@ -31,7 +31,8 @@ import { checkAndUnlockBadge } from '../badges.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { TablePreferences } from '../core/tablePreferences.js';
 import { UserManager } from '../userManager.js';
-import { removedTables } from '../core/player-operations.js';
+import { removedTables, tableBounds } from '../core/player-operations.js';
+import { tablesUpTo } from '../core/table-limits.js';
 
 export class QuizMode extends GameMode {
   constructor() {
@@ -156,20 +157,19 @@ export class QuizMode extends GameMode {
         ? TablePreferences.getActiveExclusions(currentUser)
         : [];
 
-      const allowedTables = Array.from({ length: 10 }, (_, i) => i + 1).filter(
-        t => !globalExclusions.includes(t)
-      );
+      const { maxTable, maxNum } = tableBounds();
+      const allowedTables = tablesUpTo(maxTable).filter(t => !globalExclusions.includes(t));
 
       if (allowedTables.length === 0) {
         console.warn('⚠️ Aucune table disponible pour le quiz, utilisation du jeu complet.');
         return {
           operator,
           weakTables,
-          tables: Array.from({ length: 10 }, (_, i) => i + 1),
+          tables: tablesUpTo(maxTable),
           excludeTables: [],
           type: 'auto',
           minNum: 1,
-          maxNum: 10,
+          maxNum,
         };
       }
 
@@ -180,7 +180,7 @@ export class QuizMode extends GameMode {
         excludeTables: globalExclusions,
         type: 'auto',
         minNum: 1,
-        maxNum: 10,
+        maxNum,
       };
     } else {
       // Autres opérations : les nombres de la difficulté ; les tables retirées ne valent que
@@ -190,6 +190,7 @@ export class QuizMode extends GameMode {
         type: 'auto',
         difficulty: 'medium',
         excludeTables: removedTables(operator),
+        ...tableBounds(),
       };
     }
   }

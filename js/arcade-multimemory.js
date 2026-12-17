@@ -37,13 +37,15 @@ import {
 import { getDifficultySettings } from './difficulty.js';
 import { TablePreferences } from './core/tablePreferences.js';
 import { UserManager } from './userManager.js';
-import { playerOperatorDraw, removedTables } from './core/player-operations.js';
+import { playerLevel, playerOperatorDraw, removedTables } from './core/player-operations.js';
+import { EXTENDED_MAX_TABLE, STANDARD_MAX_TABLE, tablesUpTo } from './core/table-limits.js';
 import { randomInt, shuffleInPlace } from './core/random.js';
 import { isArcadePaused, isNoTimeLimit } from './arcade-time.js';
 import { weakTablesFor } from './arcade-learning.js';
 // Dépend des helpers ESM (plus d'assignations window.*)
 
-const FULL_TABLE_SET = Array.from({ length: 10 }, (_, i) => i + 1);
+const FULL_TABLE_SET = tablesUpTo();
+const ALL_TABLES = new Set(tablesUpTo(EXTENDED_MAX_TABLE));
 // Largeur de l'image arrivée d'une image d'Arcade (0 tant qu'elle n'est pas là)
 const imageWidth = sprite => sprite?.image?.naturalWidth ?? 0;
 
@@ -96,20 +98,9 @@ export function describeCard(card, index, cols) {
 }
 
 const sanitizeTableList = list =>
-  Array.isArray(list)
-    ? list.map(Number).filter(table => Number.isInteger(table) && table >= 1 && table <= 10)
-    : [];
+  Array.isArray(list) ? list.map(Number).filter(table => ALL_TABLES.has(table)) : [];
 
-const sanitizeExclusions = exclusions =>
-  Array.isArray(exclusions)
-    ? Array.from(
-        new Set(
-          exclusions
-            .map(Number)
-            .filter(table => Number.isInteger(table) && table >= 1 && table <= 10)
-        )
-      )
-    : [];
+const sanitizeExclusions = exclusions => [...new Set(sanitizeTableList(exclusions))];
 
 export function resolveMultimemoryTables(baseTables, exclusions) {
   const normalizedBase = sanitizeTableList(baseTables);
@@ -175,11 +166,19 @@ export function chooseMemoryGrid(count, box, margin, columns) {
 /**
  * Un calcul pour une paire : les tables du niveau en ×, ses nombres (facile, moyen,
  * difficile) en +, − et ÷
- * @param {{operator: string, level: string, tables: number[], excludedTables: number[]}} settings
- *   level : niveau de l'Arcade (debutant, moyen, difficile)
+ * @param {{operator: string, level: string, tables: number[], excludedTables: number[],
+ *   maxTable?: number}} settings
+ *   level : niveau de l'Arcade (debutant, moyen, difficile) ; maxTable : limite des tables du
+ *   joueur, 10 ou 12
  * @returns {{num1: number, num2: number, operator: string, result: number}}
  */
-export function drawMemoryCalculation({ operator, level, tables, excludedTables }) {
+export function drawMemoryCalculation({
+  operator,
+  level,
+  tables,
+  excludedTables,
+  maxTable = STANDARD_MAX_TABLE,
+}) {
   const isMultiplication = operator === '×';
   const question = generateQuestion({
     type: 'classic',
@@ -189,8 +188,9 @@ export function drawMemoryCalculation({ operator, level, tables, excludedTables 
     excludeTables: isMultiplication ? excludedTables : removedTables(operator),
     // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
     weakTables: weakTablesFor(operator),
+    maxTable,
     minNum: 1,
-    maxNum: 10,
+    maxNum: maxTable,
   });
   return { num1: question.a, num2: question.b, operator, result: question.answer };
 }
@@ -403,7 +403,7 @@ export function startMemoryArcade() {
   prepareArcadeStage(memoryCanvas);
 
   // Utilisation des paramètres de difficulté (Cascade 2025)
-  const difficultySettings = getDifficultySettings(gameState.difficulty || 'moyen');
+  const difficultySettings = playerLevel(gameState.difficulty || 'moyen');
 
   const currentUser =
     typeof UserManager.getCurrentUser === 'function' ? UserManager.getCurrentUser() : null;
@@ -432,6 +432,7 @@ export function startMemoryArcade() {
     difficulty: gameState.difficulty || 'moyen',
     tables: tablesForGame,
     excludedTables: globalExclusions,
+    maxTable: difficultySettings.maxTable,
     pairs: difficultySettings.pairs,
     // Opération de chaque paire : celle de l'accueil, ou son mélange
     drawOperator: playerOperatorDraw(),
@@ -518,6 +519,7 @@ class MemoryGame {
     const sanitizedTables = sanitizeTableList(options.tables);
     this.tables = sanitizedTables.length > 0 ? [...new Set(sanitizedTables)] : FULL_TABLE_SET;
     this.excludedTables = sanitizeExclusions(options.excludedTables);
+    this.maxTable = options.maxTable;
 
     // S'assurer que les options.pairs sont correctement appliquées
     if (typeof options.pairs === 'number') {
@@ -768,6 +770,7 @@ class MemoryGame {
       level: this.difficulty,
       tables: this.tables,
       excludedTables: this.excludedTables,
+      maxTable: this.maxTable,
     });
     // La partie se gagne en trouvant toutes les paires posées
     this.pairs = calculations.length;

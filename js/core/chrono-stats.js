@@ -12,15 +12,18 @@
  * vont dans `chronoStatsByOperator`, un champ à part que le code d’avant recopie sans y
  * toucher (retour arrière sûr). Les fonctions prennent l’opération en dernier paramètre,
  * multiplication par défaut.
+ *
+ * Tables du joueur jusqu’à 12 : une réserve de plus, rangée à part (chrono-stores.js). Elle
+ * porte sa limite (`max`) ; une réserve sans limite va jusqu’à 10.
  */
 
-import { otherFactDirection, uniqueTables } from './chrono-questions.js';
+import { chronoLimit, chronoTables, otherFactDirection, uniqueTables } from './chrono-questions.js';
+import { STANDARD_MAX_TABLE } from './table-limits.js';
 
 export const CHRONO_GOAL = 10;
 const BEST_LIMIT = 10;
 const RECENT_LIMIT = 20;
 const MIN_FACTOR = 1;
-const MAX_FACTOR = 10;
 const DEFAULT_LANG = 'fr';
 const NBSP = ' ';
 
@@ -28,40 +31,44 @@ const NBSP = ' ';
 export const CHRONO_EXTRA_OPERATORS = Object.freeze(['+', '−', '÷']);
 const MIN_DIVISOR = 2;
 
+/** Limite des tables d’une réserve : 10, sauf celle qui porte la sienne */
+const limitOf = store => store?.max ?? STANDARD_MAX_TABLE;
+
 /**
- * Nombre de 1 à 10 : facteur d’une multiplication, terme d’une addition, table et réponse
- * d’une soustraction ou d’une division. La voix enregistrée n’a de clip que pour ces
+ * Nombre de 1 à la limite : facteur d’une multiplication, terme d’une addition, table et
+ * réponse d’une soustraction ou d’une division. La voix enregistrée n’a de clip que pour ces
  * questions (tests-esm/voice/modes-in-corpus).
  */
-function isFactor(n) {
-  return Number.isInteger(n) && n >= MIN_FACTOR && n <= MAX_FACTOR;
+function isFactor(n, limit) {
+  return Number.isInteger(n) && n >= MIN_FACTOR && n <= limit;
 }
 
-/** Table d’une opération : 1 à 10, sauf la division (2 à 10, pas de ÷ 1) */
-function isTable(n, operator) {
-  return isFactor(n) && (operator !== '÷' || n >= MIN_DIVISOR);
-}
-
-/** × et + : deux nombres de 1 à 10 */
-const isTermsFact = (a, b) => isFactor(a) && isFactor(b);
-/** (n + k) − n et (n × k) ÷ n : le second nombre et le résultat de 1 à 10 (diviseur de 2 à 10) */
+/** × et + : deux nombres de 1 à la limite */
+const isTermsFact = (a, b, limit) => isFactor(a, limit) && isFactor(b, limit);
+/** (n + k) − n et (n × k) ÷ n : le second nombre et le résultat de 1 à la limite (diviseur dès 2) */
 const CHRONO_FACT_CHECKS = new Map([
-  ['−', (a, b) => isFactor(b) && isFactor(a - b)],
-  ['÷', (a, b) => isTable(b, '÷') && a % b === 0 && isFactor(a / b)],
+  ['−', (a, b, limit) => isFactor(b, limit) && isFactor(a - b, limit)],
+  [
+    '÷',
+    (a, b, limit) =>
+      isFactor(b, limit) && b >= MIN_DIVISOR && a % b === 0 && isFactor(a / b, limit),
+  ],
 ]);
 
 /**
  * Un calcul que Chrono pose dans cette opération : 1–10 × 1–10, 1–10 + 1–10,
- * (n + k) − n et (n × k) ÷ n avec n et k de 1 à 10 (diviseur de 2 à 10).
+ * (n + k) − n et (n × k) ÷ n avec n et k de 1 à 10 (diviseur de 2 à 10) ; en × et en ÷, jusqu’à
+ * la limite des tables.
  * @param {string} operator
  * @param {number} a
  * @param {number} b
+ * @param {number} [max] - Limite des tables, 10 ou 12
  * @returns {boolean}
  */
-export function isChronoFact(operator, a, b) {
+export function isChronoFact(operator, a, b, max = STANDARD_MAX_TABLE) {
   if (!Number.isInteger(a) || !Number.isInteger(b)) return false;
   const check = CHRONO_FACT_CHECKS.get(operator) ?? isTermsFact;
-  return check(a, b);
+  return check(a, b, chronoLimit(operator, max));
 }
 
 function factKey(a, b, operator = '×') {
@@ -85,37 +92,39 @@ function sameFactKey(a, b, operator = '×') {
   return factKey(x, Math.min(y, other.b), operator);
 }
 
-export function tablesKey(tables, operator = '×') {
-  return uniqueTables(tables, operator).join(',');
+export function tablesKey(tables, operator = '×', max = STANDARD_MAX_TABLE) {
+  return uniqueTables(tables, operator, max).join(',');
 }
 
-export function bucketKey(tables, inputMode, operator = '×') {
+export function bucketKey(tables, inputMode, operator = '×', max = STANDARD_MAX_TABLE) {
   const mode = inputMode === 'keypad' ? 'keypad' : 'mcq';
-  return `${tablesKey(tables, operator)}|${mode}`;
+  return `${tablesKey(tables, operator, max)}|${mode}`;
 }
 
 /**
  * @param {string} key
  * @param {string} [operator]
+ * @param {number} [max]
  * @returns {{ tables: number[], inputMode: 'mcq' | 'keypad' } | null}
  */
-export function parseBucketKey(key, operator = '×') {
+export function parseBucketKey(key, operator = '×', max = STANDARD_MAX_TABLE) {
   const text = String(key || '');
   const sep = text.lastIndexOf('|');
   if (sep <= 0) return null;
   const modePart = text.slice(sep + 1);
   if (modePart !== 'keypad' && modePart !== 'mcq') return null;
+  const known = new Set(chronoTables(operator, max));
   const tables = text
     .slice(0, sep)
     .split(',')
     .map(part => Number(part.trim()))
-    .filter(n => isTable(n, operator));
+    .filter(n => known.has(n));
   if (tables.length === 0) return null;
   return { tables, inputMode: modePart };
 }
 
-export function tablesListLabel(tables, operator = '×') {
-  return tablesKey(tables, operator).replaceAll(',', ', ');
+export function tablesListLabel(tables, operator = '×', max = STANDARD_MAX_TABLE) {
+  return tablesKey(tables, operator, max).replaceAll(',', ', ');
 }
 
 function byTimeThenDate(left, right) {
@@ -143,14 +152,14 @@ function nonNegative(value) {
   return Number.isFinite(number) && number > 0 ? number : 0;
 }
 
-function normalizeBucket(raw, operator) {
-  const parsed = parseBucketKey(raw?.key, operator);
+function normalizeBucket(raw, operator, max) {
+  const parsed = parseBucketKey(raw?.key, operator, max);
   if (!parsed) return null;
   const best = sessionList(raw.best).sort(byTimeThenDate).slice(0, BEST_LIMIT);
   const recent = sessionList(raw.recent).sort(byDate).slice(-RECENT_LIMIT);
   const count = Math.max(Math.floor(nonNegative(raw.count)), best.length, recent.length);
   return {
-    key: bucketKey(parsed.tables, parsed.inputMode, operator),
+    key: bucketKey(parsed.tables, parsed.inputMode, operator, max),
     count,
     totalMs: nonNegative(raw.totalMs),
     best,
@@ -177,10 +186,10 @@ function normalizeUnique(raw, normalize, keyOf) {
   return items;
 }
 
-function normalizeBuckets(raw, operator) {
+function normalizeBuckets(raw, operator, max) {
   return normalizeUnique(
     raw,
-    item => normalizeBucket(item, operator),
+    item => normalizeBucket(item, operator, max),
     bucket => bucket.key
   );
 }
@@ -195,19 +204,19 @@ function normalizeDue(item) {
   return Number.isFinite(due) && due > 0 ? due : 1;
 }
 
-function normalizeBasketItem(item, operator) {
+function normalizeBasketItem(item, operator, max) {
   if (!item || typeof item !== 'object') return null;
   const a = Number(item.a);
   const b = Number(item.b);
-  if (!isChronoFact(operator, a, b)) return null;
+  if (!isChronoFact(operator, a, b, max)) return null;
   return { a, b, due: normalizeDue(item) };
 }
 
 /** Une ligne par sens au plus : un ajout à la main peut garder 6 × 7 et 7 × 6 */
-function normalizeBasket(raw, operator) {
+function normalizeBasket(raw, operator, max) {
   return normalizeUnique(
     raw,
-    item => normalizeBasketItem(item, operator),
+    item => normalizeBasketItem(item, operator, max),
     entry => factKey(entry.a, entry.b, operator)
   );
 }
@@ -242,14 +251,15 @@ export function normalizeChronoStats(raw) {
  * Réserve d’une opération hors multiplication : classements et liste à revoir. La façon de
  * répondre retenue reste commune, dans `chronoStats`.
  * @param {unknown} raw
- * @param {string} operator - '+', '−' ou '÷'
+ * @param {string} operator - '+', '−' ou '÷' ; × aussi pour les tables jusqu’à 12
+ * @param {number} [max]
  * @returns {{buckets: Array, basket: Array}}
  */
-export function normalizeChronoOperatorStats(raw, operator) {
+export function normalizeChronoOperatorStats(raw, operator, max = STANDARD_MAX_TABLE) {
   const src = raw && typeof raw === 'object' ? raw : {};
   return {
-    buckets: normalizeBuckets(src.buckets, operator),
-    basket: normalizeBasket(src.basket, operator),
+    buckets: normalizeBuckets(src.buckets, operator, max),
+    basket: normalizeBasket(src.basket, operator, max),
   };
 }
 
@@ -270,14 +280,14 @@ export function normalizeChronoStatsByOperator(raw) {
 
 /** Classement déjà joué, ou null : la lecture ne crée rien */
 export function findBucket(store, tables, inputMode, operator = '×') {
-  const key = bucketKey(tables, inputMode, operator);
+  const key = bucketKey(tables, inputMode, operator, limitOf(store));
   return (store?.buckets || []).find(bucket => bucket.key === key) ?? null;
 }
 
 function ensureBucket(store, tables, inputMode, operator) {
   const existing = findBucket(store, tables, inputMode, operator);
   if (existing) return existing;
-  const key = bucketKey(tables, inputMode, operator);
+  const key = bucketKey(tables, inputMode, operator, limitOf(store));
   const bucket = { key, count: 0, totalMs: 0, best: [], recent: [] };
   store.buckets.push(bucket);
   return bucket;
@@ -294,7 +304,7 @@ export function sessionAverageMs(bucket) {
 export function listPlayedChronoBuckets(store, operator = '×') {
   const rows = [];
   for (const bucket of store?.buckets || []) {
-    const parsed = parseBucketKey(bucket.key, operator);
+    const parsed = parseBucketKey(bucket.key, operator, limitOf(store));
     if (!parsed || bucket.count <= 0) continue;
     rows.push({
       key: bucket.key,
@@ -319,11 +329,11 @@ export function chronoShouldContinue({ isRevision, correctAnswers, questionCount
   return Number(correctAnswers) < CHRONO_GOAL;
 }
 
-function isMissedFact(fact, operator) {
+function isMissedFact(fact, operator, max) {
   return (
     Boolean(fact) &&
     fact.correct === false &&
-    isChronoFact(operator, Number(fact.a), Number(fact.b))
+    isChronoFact(operator, Number(fact.a), Number(fact.b), max)
   );
 }
 
@@ -350,7 +360,9 @@ export function saveChronoSession(
   bucket.best = [...bucket.best, session].sort(byTimeThenDate).slice(0, BEST_LIMIT);
   bucket.recent = [...bucket.recent, session].sort(byDate).slice(-RECENT_LIMIT);
   const index = bucket.best.indexOf(session);
-  const added = (Array.isArray(facts) ? facts : []).filter(fact => isMissedFact(fact, operator));
+  const added = (Array.isArray(facts) ? facts : []).filter(fact =>
+    isMissedFact(fact, operator, limitOf(store))
+  );
   added.forEach(fact => addToBasket(store, fact, operator));
   return {
     first,
@@ -366,7 +378,7 @@ export function saveChronoSession(
 export function addToBasket(store, fact, operator = '×') {
   const a = Number(fact?.a);
   const b = Number(fact?.b);
-  if (!isChronoFact(operator, a, b)) return store.basket;
+  if (!isChronoFact(operator, a, b, limitOf(store))) return store.basket;
   // La ligne de ce sens, sinon celle de l’autre sens : 6 × 7 et 7 × 6 sont le même calcul,
   // comme 15 − 7 et 15 − 8
   const key = sameFactKey(a, b, operator);
@@ -379,8 +391,8 @@ export function addToBasket(store, fact, operator = '×') {
 }
 
 /**
- * Ajout à la main d’un calcul 1–10 × 1–10 : à revoir une fois de plus à chaque ajout,
- * comme une erreur (6 × 6 ajouté trois fois : « 3 fois »). L’autre sens a sa propre
+ * Ajout à la main d’un calcul de la grille (1–10 × 1–10) : à revoir une fois de plus à chaque
+ * ajout, comme une erreur (6 × 6 ajouté trois fois : « 3 fois »). L’autre sens a sa propre
  * ligne : une ligne pose déjà les deux sens en révision, la seconde les fait revenir
  * plus souvent.
  * @returns {boolean} Le calcul est valide
@@ -388,7 +400,7 @@ export function addToBasket(store, fact, operator = '×') {
 export function addManualBasketFact(store, a, b, operator = '×') {
   const left = Number(a);
   const right = Number(b);
-  if (!isChronoFact(operator, left, right)) return false;
+  if (!isChronoFact(operator, left, right, limitOf(store))) return false;
   const existing = store.basket.find(entry => entry.a === left && entry.b === right);
   if (existing) existing.due += 1;
   else store.basket.push({ a: left, b: right, due: 1 });

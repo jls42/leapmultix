@@ -22,9 +22,8 @@ import { InfoBar } from './components/infoBar.js';
 import { spriteFor, drawArcadeSprite, prefetchArcadeSprite } from './arcade-sprites.js';
 import { avatarSpec, monsterSpec, spaceshipSpec } from './arcade-sprite-catalog.js';
 import { normalizeAvatarId } from './avatar-heads.js';
-import { getDifficultySettings } from './difficulty.js';
 import { gameState as globalGameState } from './game.js';
-import { playerOperatorDraw, removedTables } from './core/player-operations.js';
+import { playerLevel, playerOperatorDraw, removedTables } from './core/player-operations.js';
 import {
   startArcadeTimer,
   showArcadeGameOver,
@@ -136,7 +135,7 @@ function setupGameUI() {
   });
   gameScreen.appendChild(_frag);
 
-  const difficultySettings = getDifficultySettings(globalGameState?.difficulty ?? 'debutant');
+  const difficultySettings = playerLevel(globalGameState?.difficulty ?? 'debutant');
   startArcadeTimer(difficultySettings.timeSeconds);
 
   return difficultySettings;

@@ -18,7 +18,7 @@
 // - Recorded voice: clips cache-first in their own cache (kept across versions),
 //   index network-first (kill switch) with an offline copy
 
-const VERSION = 'v131'; // bump to trigger client update
+const VERSION = 'v132'; // bump to trigger client update
 const OFFLINE_CACHE = `leapmultix-offline-${VERSION}`;
 const RUNTIME_CACHE = `leapmultix-runtime-${VERSION}`;
 const OFFLINE_URL = '/offline.html';
@@ -233,6 +233,7 @@ const PRECACHE_CORE = [
   '/js/core/chrono-input.js',
   '/js/core/chrono-questions.js',
   '/js/core/chrono-stats.js',
+  '/js/core/chrono-stores.js',
   '/js/core/daily-challenge.js',
   '/js/core/divisibility.js',
   '/js/core/eventBus.js',
@@ -260,6 +261,7 @@ const PRECACHE_CORE = [
   '/js/core/spoken-text.js',
   '/js/core/stats-migration.js',
   '/js/core/storage.js',
+  '/js/core/table-limits.js',
   '/js/core/tablePreferences.js',
   '/js/core/theme.js',
   '/js/core/userState.js',

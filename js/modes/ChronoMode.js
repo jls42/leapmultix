@@ -34,12 +34,15 @@ import { createIcon } from '../components/icons.js';
 import { goToSlide } from '../slides.js';
 import { setGameMode } from '../mode-orchestrator.js';
 import { UserState } from '../core/userState.js';
+import eventBus from '../core/eventBus.js';
 import { mountOperationTabs } from '../components/operationTabs.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { classifyTypedAnswer } from '../core/chrono-input.js';
 import {
   CHRONO_OPERATORS,
   chronoAnswer,
+  chronoLimit,
+  chronoNumbers,
   chronoTables,
   factKeys,
   pickChronoFact,
@@ -50,11 +53,12 @@ import {
 } from '../core/chrono-questions.js';
 import { getOperation } from '../core/operations/OperationRegistry.js';
 import { TablePreferences } from '../core/tablePreferences.js';
+import { STANDARD_MAX_TABLE, TABLE_LIMITS } from '../core/table-limits.js';
+import { playerMaxTable } from '../core/player-operations.js';
+import { readChronoStore, writeChronoStore } from '../core/chrono-stores.js';
 import { UserManager } from '../userManager.js';
 import { getCurrentLanguage } from '../i18n-store.js';
 import {
-  normalizeChronoStats,
-  normalizeChronoStatsByOperator,
   findBucket,
   sessionAverageMs,
   saveChronoSession,
@@ -82,9 +86,9 @@ import {
 } from '../core/chrono-stats.js';
 
 const FEEDBACK_MS = 800;
-const ALL_TABLES = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 // Ajout à la main d’un calcul : en multiplication et en addition seulement (deux nombres de
-// 1 à 10) ; en soustraction et en division, seules les erreurs remplissent la liste
+// 1 à 10, ou à 12 selon les tables du joueur) ; en soustraction et en division, seules les
+// erreurs remplissent la liste
 const MANUAL_ADD_OPERATORS = new Set(['×', '+']);
 // Phrase de la course hors multiplication : l’opération, sur toutes les tables
 const RACE_HINT_KEYS = Object.freeze({
@@ -104,18 +108,14 @@ function clockNow() {
 }
 
 /**
- * Profil et réserve de l’opération : `chronoStats` pour la multiplication, au format publié,
- * `chronoStatsByOperator[op]` pour les autres. La façon de répondre retenue reste dans
- * `chronoStats`, commune aux quatre opérations.
+ * Profil et réserve de l’opération, à la limite de ses tables (core/chrono-stores.js). La façon
+ * de répondre retenue reste dans `chronoStats`, commune aux quatre opérations.
  * @param {string} [operator]
+ * @param {number} [max] - Limite des tables, 10 ou 12
  */
-function loadChronoStore(operator = '×') {
+function loadChronoStore(operator = '×', max = STANDARD_MAX_TABLE) {
   const userData = UserState.getCurrentUserData();
-  userData.chronoStats = normalizeChronoStats(userData.chronoStats);
-  if (operator === '×') return { userData, store: userData.chronoStats };
-  userData.chronoStatsByOperator = normalizeChronoStatsByOperator(userData.chronoStatsByOperator);
-  const stores = new Map(Object.entries(userData.chronoStatsByOperator));
-  return { userData, store: stores.get(operator) };
+  return { userData, store: readChronoStore(userData, operator, max) };
 }
 
 /** Opération choisie à l’accueil, multiplication par défaut */
@@ -129,7 +129,13 @@ function factText(operator, a, b) {
   return `${a} ${operator} ${b}`;
 }
 
-function persistChronoStore(userData) {
+/**
+ * Enregistre le profil, après y avoir rangé la réserve modifiée
+ * @param {Object} userData
+ * @param {{operator: string, store: Object}} [changed]
+ */
+function persistChronoStore(userData, changed) {
+  if (changed) writeChronoStore(userData, changed.operator, changed.store);
   UserState.updateUserData(userData);
 }
 
@@ -320,7 +326,8 @@ export class ChronoMode extends GameMode {
     this.phase = 'setup';
     // L’opération est lue une fois, au lancement, comme l’Aventure
     this.operator = currentOperator();
-    this.selectedTables = chronoTables(this.operator);
+    this.maxTable = this.tableLimit();
+    this.selectedTables = chronoTables(this.operator, this.maxTable);
     this.inputMode = lastChronoInputMode(loadChronoStore().store);
     this.isRevision = false;
     this.revisionQueue = [];
@@ -339,6 +346,16 @@ export class ChronoMode extends GameMode {
     // Classement ouvert dans « Mes temps » : ses tables, sa façon de répondre et sa clé
     this.openBucket = null;
     this._onKeyDown = event => this.onPhysicalKey(event);
+  }
+
+  /** Jusqu’où vont les tables de l’opération : le réglage du joueur en × et en ÷, sinon 10 */
+  tableLimit() {
+    return chronoLimit(this.operator, playerMaxTable());
+  }
+
+  /** Enregistre la réserve de l’opération, à la limite de cette partie */
+  persistStore(userData, store) {
+    persistChronoStore(userData, { operator: this.operator, store });
   }
 
   resetState() {
@@ -389,7 +406,7 @@ export class ChronoMode extends GameMode {
       const panel = this.gameScreen?.querySelector('.chrono-setup-panel');
       mountOperationTabs(panel, this.operator, operator => {
         this.operator = operator;
-        this.selectedTables = chronoTables(operator);
+        this.selectedTables = chronoTables(operator, this.tableLimit());
         return this.initializeUI();
       });
       return;
@@ -452,7 +469,9 @@ export class ChronoMode extends GameMode {
    * vaut pour les deux.
    */
   buildSetupPanel() {
-    const { store } = loadChronoStore(this.operator);
+    // Relue à chaque affichage : la fenêtre des tables a pu la changer
+    this.maxTable = this.tableLimit();
+    const { store } = loadChronoStore(this.operator, this.maxTable);
     const panel = document.createElement('div');
     panel.className = 'chrono-setup-panel';
     panel.appendChild(this.buildInputPicker());
@@ -630,7 +649,7 @@ export class ChronoMode extends GameMode {
     blank.value = '';
     blank.textContent = '?';
     select.appendChild(blank);
-    ALL_TABLES.forEach(n => {
+    chronoNumbers(this.operator, this.maxTable).forEach(n => {
       const option = document.createElement('option');
       option.value = String(n);
       option.textContent = String(n);
@@ -649,9 +668,9 @@ export class ChronoMode extends GameMode {
       return;
     }
     const [a, b] = selects.map(select => select?.value);
-    const { userData, store } = loadChronoStore(this.operator);
+    const { userData, store } = loadChronoStore(this.operator, this.maxTable);
     if (!addManualBasketFact(store, a, b, this.operator)) return;
-    persistChronoStore(userData);
+    this.persistStore(userData, store);
     this.screenTask(this.rebuildSetup(addRowFocusTarget));
   }
 
@@ -679,9 +698,9 @@ export class ChronoMode extends GameMode {
   }
 
   removeBasketFact(btn, index) {
-    const { userData, store } = loadChronoStore(this.operator);
+    const { userData, store } = loadChronoStore(this.operator, this.maxTable);
     removeFromBasket(store, { a: Number(btn.dataset.removeA), b: Number(btn.dataset.removeB) });
-    persistChronoStore(userData);
+    this.persistStore(userData, store);
     // Le focus va au calcul qui prend la place du retiré (au précédent si c’était le
     // dernier) ; s’il n’en reste aucun, à la ligne d’ajout
     this.screenTask(
@@ -750,31 +769,33 @@ export class ChronoMode extends GameMode {
       returnFocusTo: origin,
     });
     if (!confirmed) return;
-    const { userData, store } = loadChronoStore(this.operator);
+    const { userData, store } = loadChronoStore(this.operator, this.maxTable);
     emptyBasket(store);
-    persistChronoStore(userData);
+    this.persistStore(userData, store);
     await this.rebuildSetup(addRowFocusTarget);
   }
 
   /**
    * Liste des temps. Au retour d’un classement, le focus revient sur sa ligne : le clavier
    * n’a pas à retraverser la liste. Sinon, il va sur le titre du panneau.
-   * @param {string|null} [returnKey] - Clé du classement qu’on quitte
+   * @param {{key: string, max: number}|null} [left] - Classement qu’on quitte
    */
-  async openStatsPick(returnKey = null) {
+  async openStatsPick(left = null) {
     this.phase = 'stats-pick';
     this.openBucket = null;
     await this.initializeUI();
     const rows = this.gameScreen?.querySelectorAll('[data-bucket-key]') ?? [];
-    const row = [...rows].find(btn => btn.dataset.bucketKey === returnKey);
+    const row = [...rows].find(
+      btn => btn.dataset.bucketKey === left?.key && Number(btn.dataset.tableLimit) === left?.max
+    );
     if (row) row.focus();
     else this.focusPanelTitle();
   }
 
-  async openStatsDetail(key) {
-    const parsed = parseBucketKey(key, this.operator);
+  async openStatsDetail(key, max = STANDARD_MAX_TABLE) {
+    const parsed = parseBucketKey(key, this.operator, max);
     if (!parsed) return;
-    this.openBucket = { ...parsed, key };
+    this.openBucket = { ...parsed, key, max };
     this.phase = 'stats-detail';
     await this.initializeUI();
     this.focusPanelTitle();
@@ -801,12 +822,30 @@ export class ChronoMode extends GameMode {
     title.focus({ preventScroll: true });
   }
 
-  bucketTablesText(tables) {
-    if (isFullTableSet(tables, this.operator)) return getTranslation('chrono_stats_tables_all');
+  /**
+   * Les tables d’un classement : « Toutes les tables », « Tables 3, 7 », et « (jusqu’à × 12) »
+   * pour une course jusqu’à 12
+   * @param {number[]} tables
+   * @param {number} [max]
+   */
+  bucketTablesText(tables, max = STANDARD_MAX_TABLE) {
+    const text = this.tablesText(tables, max);
+    if (max === STANDARD_MAX_TABLE) return text;
+    return getTranslation('chrono_stats_up_to', {
+      tables: text,
+      // Espace insécable : le signe et son nombre restent ensemble
+      limit: `${this.operator}\u00a0${max}`,
+    });
+  }
+
+  tablesText(tables, max) {
+    if (isFullTableSet(tables, this.operator, max)) {
+      return getTranslation('chrono_stats_tables_all');
+    }
     // « Table 7 », « Tables 3, 7 » : l'accord suit le nombre de tables
     return getTranslation('chrono_stats_tables', {
-      count: uniqueTables(tables, this.operator).length,
-      list: tablesListLabel(tables, this.operator),
+      count: uniqueTables(tables, this.operator, max).length,
+      list: tablesListLabel(tables, this.operator, max),
     });
   }
 
@@ -818,13 +857,13 @@ export class ChronoMode extends GameMode {
    * Sous le titre de « Mes temps », depuis le menu comme depuis l’écran de fin : le
    * classement (tables, façon de répondre), puis le temps moyen
    * @param {HTMLElement} panel
-   * @param {{tables: number[], inputMode: string, averageMs: number|null}} bucket
+   * @param {{tables: number[], max: number, inputMode: string, averageMs: number|null}} bucket
    */
-  appendBucketSummary(panel, { tables, inputMode, averageMs }) {
+  appendBucketSummary(panel, { tables, max, inputMode, averageMs }) {
     const subtitle = document.createElement('p');
     subtitle.className = 'chrono-tables-hint';
     subtitle.textContent = getTranslation('chrono_stats_row', {
-      tables: this.bucketTablesText(tables),
+      tables: this.bucketTablesText(tables, max),
       mode: this.bucketModeText(inputMode),
     });
     panel.appendChild(subtitle);
@@ -838,9 +877,22 @@ export class ChronoMode extends GameMode {
     panel.appendChild(average);
   }
 
+  /**
+   * Classements joués dans l’opération, du plus fréquent au plus rare, jusqu’à 10 comme jusqu’à
+   * 12 : changer de limite ne fait disparaître aucun temps
+   */
+  playedBuckets() {
+    const limits = new Set(TABLE_LIMITS.map(max => chronoLimit(this.operator, max)));
+    const rows = [...limits].flatMap(max =>
+      listPlayedChronoBuckets(loadChronoStore(this.operator, max).store, this.operator).map(
+        row => ({ ...row, max })
+      )
+    );
+    return rows.sort((left, right) => right.games - left.games);
+  }
+
   buildStatsPickPanel() {
-    const { store } = loadChronoStore(this.operator);
-    const rows = listPlayedChronoBuckets(store, this.operator);
+    const rows = this.playedBuckets();
     const panel = createStatsPanel('chrono_stats_pick_title');
     if (rows.length === 0) {
       panel.appendChild(translatedElement('p', 'chrono_stats_empty', 'chrono-tables-hint'));
@@ -865,12 +917,13 @@ export class ChronoMode extends GameMode {
     btn.type = 'button';
     btn.className = 'chrono-stats-row';
     btn.dataset.bucketKey = row.key;
+    btn.dataset.tableLimit = String(row.max);
     const copy = document.createElement('span');
     copy.className = 'chrono-stats-copy';
     const label = document.createElement('span');
     label.className = 'chrono-stats-label';
     label.textContent = getTranslation('chrono_stats_row', {
-      tables: this.bucketTablesText(row.tables),
+      tables: this.bucketTablesText(row.tables, row.max),
       mode: this.bucketModeText(row.inputMode),
     });
     const count = document.createElement('span');
@@ -894,7 +947,7 @@ export class ChronoMode extends GameMode {
   bindStatsPickPanel() {
     this.gameScreen?.querySelectorAll('[data-bucket-key]').forEach(btn => {
       btn.addEventListener('click', () =>
-        this.screenTask(this.openStatsDetail(btn.dataset.bucketKey))
+        this.screenTask(this.openStatsDetail(btn.dataset.bucketKey, Number(btn.dataset.tableLimit)))
       );
     });
     document.getElementById('chrono-stats-back-setup')?.addEventListener('click', () => {
@@ -904,12 +957,12 @@ export class ChronoMode extends GameMode {
 
   /** Détail du classement ouvert (openStatsDetail le choisit avant de passer à cet écran) */
   buildStatsDetailPanel() {
-    const { tables, inputMode } = this.openBucket;
-    const { store } = loadChronoStore(this.operator);
+    const { tables, inputMode, max } = this.openBucket;
+    const { store } = loadChronoStore(this.operator, max);
     const bucket = findBucket(store, tables, inputMode, this.operator);
     const panel = createStatsPanel('chrono_stats_title');
     const averageMs = sessionAverageMs(bucket);
-    this.appendBucketSummary(panel, { tables, inputMode, averageMs });
+    this.appendBucketSummary(panel, { tables, max, inputMode, averageMs });
     panel.appendChild(this.buildRanking(rankedSessions(bucket)));
     panel.appendChild(this.buildCurve(recentSessions(bucket), averageMs));
     panel.appendChild(
@@ -920,7 +973,7 @@ export class ChronoMode extends GameMode {
 
   bindStatsDetailPanel() {
     document.getElementById('chrono-stats-back-pick')?.addEventListener('click', () => {
-      this.screenTask(this.openStatsPick(this.openBucket?.key));
+      this.screenTask(this.openStatsPick(this.openBucket));
     });
   }
 
@@ -947,11 +1000,11 @@ export class ChronoMode extends GameMode {
 
   /** Tables de la course : celles des Paramètres en multiplication, toutes ailleurs */
   tablesFromPreferences() {
-    if (this.operator !== '×') return chronoTables(this.operator);
+    if (this.operator !== '×') return chronoTables(this.operator, this.maxTable);
     const user = UserManager.getCurrentUser();
     const enabled = TablePreferences.isGlobalEnabled(user);
     const exclusions = enabled ? TablePreferences.getActiveExclusions(user) : [];
-    return includedTablesFromExclusions(exclusions, enabled);
+    return includedTablesFromExclusions(exclusions, enabled, this.maxTable);
   }
 
   /**
@@ -961,7 +1014,8 @@ export class ChronoMode extends GameMode {
    */
   async beginSession(revision) {
     if (this.phase !== 'setup') return;
-    const { store } = loadChronoStore(this.operator);
+    this.maxTable = this.tableLimit();
+    const { store } = loadChronoStore(this.operator, this.maxTable);
     if (revision) {
       if (store.basket.length === 0) return;
       this.isRevision = true;
@@ -1003,7 +1057,7 @@ export class ChronoMode extends GameMode {
     const avoid = this.sessionFacts.flatMap(keysOf);
     const last = this.sessionFacts.at(-1);
     const recent = last ? keysOf(last) : [];
-    return pickChronoFact(this.operator, this.selectedTables, avoid, recent);
+    return pickChronoFact(this.operator, this.selectedTables, avoid, recent, this.maxTable);
   }
 
   /**
@@ -1328,7 +1382,7 @@ export class ChronoMode extends GameMode {
       return;
     }
     if (this.sessionFacts.length === 0) return;
-    const { userData, store } = loadChronoStore(this.operator);
+    const { userData, store } = loadChronoStore(this.operator, this.maxTable);
     this.sessionOutcome = saveChronoSession(store, {
       tables: this.selectedTables,
       inputMode: this.inputMode,
@@ -1337,15 +1391,15 @@ export class ChronoMode extends GameMode {
       facts: this.sessionFacts,
       operator: this.operator,
     });
-    persistChronoStore(userData);
+    this.persistStore(userData, store);
   }
 
   /** Fin d’une révision terminée : la liste évolue, une pièce par calcul qui en sort */
   saveRevision() {
-    const { userData, store } = loadChronoStore(this.operator);
+    const { userData, store } = loadChronoStore(this.operator, this.maxTable);
     this.revisionOutcome = applyRevisionTally(store, this.revisionTally, this.operator);
     grantChronoCoins(userData, this.revisionOutcome.mastered.length);
-    persistChronoStore(userData);
+    this.persistStore(userData, store);
     if (this.revisionOutcome.mastered.length > 0) updateCoinDisplay();
   }
 
@@ -1353,7 +1407,7 @@ export class ChronoMode extends GameMode {
     const shown = goToSlide(5);
     const resultsScreen = document.getElementById('results');
     if (!resultsScreen) return;
-    const { store } = loadChronoStore(this.operator);
+    const { store } = loadChronoStore(this.operator, this.maxTable);
     const bucket = this.isRevision
       ? null
       : findBucket(store, this.selectedTables, this.inputMode, this.operator);
@@ -1368,6 +1422,7 @@ export class ChronoMode extends GameMode {
       ranking: rankedSessions(bucket),
       curve: recentSessions(bucket),
       tables: [...this.selectedTables],
+      max: this.maxTable,
       inputMode: this.inputMode,
       avatar: gameState?.avatar,
       // Pièces (révision réussie, défi du jour) et badges gagnés pendant la séance
@@ -1660,6 +1715,12 @@ export function stopChronoMode() {
     _chronoModeInstance = null;
   }
 }
+
+// La fenêtre des tables a changé leur limite : l’écran de départ la suit, une partie en cours
+// garde la sienne
+eventBus.on('tablePreferences:limit', () => {
+  if (_chronoModeInstance?.phase === 'setup') void refreshChronoTexts();
+});
 
 export function refreshChronoTexts() {
   return _chronoModeInstance?.refreshTexts?.();

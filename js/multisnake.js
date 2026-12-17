@@ -29,6 +29,7 @@ import { showArcadeGameOver } from './arcade.js';
 import { cleanupGameResources } from './game-cleanup.js';
 import { InfoBar } from './components/infoBar.js';
 import { removedTables } from './core/player-operations.js';
+import { STANDARD_MAX_TABLE } from './core/table-limits.js';
 import { gameState } from './game.js';
 import { randomInt, shuffleInPlace } from './core/random.js';
 import { getDifficultySettings } from './difficulty.js';
@@ -168,12 +169,14 @@ export function chooseMobileSnakeGrid(box) {
 /**
  * Questions d'une partie : les tables du niveau en ×, ses nombres (facile, moyen, difficile)
  * en +, − et ÷
- * @param {{tables?: number[], difficulty?: string}} options - difficulty : niveau de l'Arcade
- * @returns {{tables: number[], questionDifficulty: string}}
+ * @param {{tables?: number[], maxTable?: number, difficulty?: string}} options - maxTable :
+ *   limite des tables du joueur ; difficulty : niveau de l'Arcade
+ * @returns {{tables: number[], maxTable: number, questionDifficulty: string}}
  */
 function questionSettingsOf(options) {
   return {
     tables: Array.isArray(options.tables) ? options.tables : [],
+    maxTable: options.maxTable ?? STANDARD_MAX_TABLE,
     questionDifficulty: getDifficultySettings(options.difficulty).questionDifficulty,
   };
 }
@@ -625,9 +628,9 @@ class SnakeGame {
       forceTable:
         isMultiplication && this.mode === 'table' && this.tableNumber ? this.tableNumber : null,
       minTable: 1,
-      maxTable: 10,
+      maxTable: this.maxTable,
       minNum: 1,
-      maxNum: 10,
+      maxNum: this.maxTable,
     };
   }
 

@@ -94,7 +94,29 @@
       "trailSeconds": 0.08
     },
     "saidOverrides": {
-      "1011 is divisible by 3": "One thousand and eleven is divisible by three"
+      "1011 is divisible by 3": "One thousand and eleven is divisible by three",
+      "10 times 11 equals 112": "Ten times eleven equals one hundred and twelve",
+      "10 times 12 equals 119": "Ten times twelve equals one hundred and nineteen",
+      "10 times 12 equals 121": "Ten times twelve equals one hundred and twenty-one",
+      "11 times 10 equals 112": "Eleven times ten equals one hundred and twelve",
+      "11 times 11 equals 119": "Eleven times eleven equals one hundred and nineteen",
+      "11 times 11 equals 121": "Eleven times eleven equals one hundred and twenty-one",
+      "11 times 12 equals 130": "Eleven times twelve equals one hundred and thirty",
+      "11 times 12 equals 131": "Eleven times twelve equals one hundred and thirty-one",
+      "11 times 9 equals 101": "Eleven times nine equals one hundred and one",
+      "12 times 10 equals 119": "Twelve times ten equals one hundred and nineteen",
+      "12 times 10 equals 121": "Twelve times ten equals one hundred and twenty-one",
+      "12 times 11 equals 130": "Twelve times eleven equals one hundred and thirty",
+      "12 times 11 equals 131": "Twelve times eleven equals one hundred and thirty-one",
+      "12 times 9 equals 106": "Twelve times nine equals one hundred and six",
+      "9 times 11 equals 101": "Nine times eleven equals one hundred and one",
+      "9 times 12 equals 106": "Nine times twelve equals one hundred and six",
+      "Missed! The right answer is 108.": "Missed! The right answer is one hundred and eight.",
+      "Missed! The right answer is 110.": "Missed! The right answer is one hundred and ten.",
+      "Missed! The right answer is 120.": "Missed! The right answer is one hundred and twenty.",
+      "Missed! The right answer is 121.": "Missed! The right answer is one hundred and twenty-one.",
+      "Missed! The right answer is 132.": "Missed! The right answer is one hundred and thirty-two.",
+      "Missed! The right answer is 144.": "Missed! The right answer is one hundred and forty-four."
     }
   },
   "es": {

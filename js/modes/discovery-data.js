@@ -4,6 +4,8 @@
  * les énumère toutes (scripts/voice/corpus.mjs).
  */
 
+import { STANDARD_MAX_TABLE, tablesUpTo } from '../core/table-limits.js';
+
 /**
  * Entiers de min à max, bornes incluses
  * @param {number} min
@@ -14,9 +16,13 @@ function range(min, max) {
   return Array.from({ length: Math.max(0, max - min + 1) }, (_, i) => min + i);
 }
 
-/** Tables proposées au labo (×) et multiplicandes de chaque table */
-export const DISCOVERY_TABLES = range(1, 10);
-export const DISCOVERY_FACTORS = range(1, 10);
+/**
+ * Tables proposées au labo (×), et multiplicandes de chaque table : jusqu'à la limite des
+ * tables du joueur, 10 ou 12. La division garde ses trois niveaux, qui vont déjà jusqu'à 12.
+ * @param {number} [max]
+ * @returns {number[]}
+ */
+export const discoveryTables = (max = STANDARD_MAX_TABLE) => tablesUpTo(max);
 
 /**
  * Égalités du carrousel (+, −) : chaque niveau commence où finit le précédent,

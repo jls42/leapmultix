@@ -14,11 +14,14 @@ import { VideoManager } from '../VideoManager.js';
 import { getTranslation } from '../utils-es6.js';
 import { createSafeElement } from '../security-utils.js';
 import { ADVENTURE_LEVELS } from '../core/adventure-data.js';
+import { formatDuration, isChronoFact } from '../core/chrono-stats.js';
+import { wholeChronoStore } from '../core/chrono-stores.js';
 import {
-  normalizeChronoStats,
-  normalizeChronoStatsByOperator,
-  formatDuration,
-} from '../core/chrono-stats.js';
+  EXTENDED_MAX_TABLE,
+  STANDARD_MAX_TABLE,
+  maxTableOf,
+  tablesUpTo,
+} from '../core/table-limits.js';
 import { adventureTotalsByOperator } from '../core/adventure-progress.js';
 import {
   normalizeModeStats,
@@ -37,7 +40,6 @@ import { logoSource } from '../logos.js';
 import { HEAD_SIZES, normalizeAvatarId, setAvatarHead } from '../avatar-heads.js';
 
 const MAX_STARS = 3;
-const TABLE_COUNT = 10;
 const OPERATORS = ['×', '+', '−', '÷'];
 // Nom de chaque opération, lu par les lecteurs d'écran à côté de son signe
 const OPERATOR_NAME_KEYS = new Map([
@@ -46,7 +48,7 @@ const OPERATOR_NAME_KEYS = new Map([
   ['−', ['operation_subtraction', 'Soustraction']],
   ['÷', ['operation_division', 'Division']],
 ]);
-// La Découverte compte des tables de 1 à 10 en multiplication, trois niveaux ailleurs
+// La Découverte compte les tables du joueur en multiplication, trois niveaux ailleurs
 const DISCOVERY_LEVELS = new Set(['easy', 'medium', 'hard']);
 
 /**
@@ -264,12 +266,9 @@ function adventureFacts(userData) {
   ];
 }
 
-/** Réserves de Chrono : × dans chronoStats, + − ÷ dans chronoStatsByOperator */
+/** Réserves de Chrono, par opération, jusqu'à 10 et jusqu'à 12 ensemble (chrono-stores.js) */
 function chronoStores(userData) {
-  return {
-    '×': normalizeChronoStats(userData.chronoStats),
-    ...normalizeChronoStatsByOperator(userData.chronoStatsByOperator),
-  };
+  return Object.fromEntries(OPERATORS.map(op => [op, wholeChronoStore(userData, op)]));
 }
 
 /** Plus petit meilleur temps d'une réserve (tous ses classements, comme avant), ou null */
@@ -291,7 +290,11 @@ function chronoFacts(userData, stats) {
   const stores = chronoStores(userData);
   const entries = modeEntries(stats, 'chrono');
   const sessions = entries.reduce((sum, entry) => sum + entry.games, 0);
-  const toReview = OPERATORS.reduce((sum, op) => sum + (stores[op]?.basket.length ?? 0), 0);
+  // La liste que montre le Chrono : à 10, ni 7 × 12 ni 132 ÷ 11 n'y sont
+  const maxTable = maxTableOf(userData.tablePreferences);
+  const reviewCount = op =>
+    (stores[op]?.basket ?? []).filter(({ a, b }) => isChronoFact(op, a, b, maxTable)).length;
+  const toReview = OPERATORS.reduce((sum, op) => sum + reviewCount(op), 0);
   if (!sessions && !toReview) return null;
   const lang = getCurrentLanguage();
   const times = OPERATORS.map(op => {
@@ -303,7 +306,7 @@ function chronoFacts(userData, stats) {
     .map(op => ({
       operator: op,
       games: entries.find(entry => entry.operator === op)?.games ?? 0,
-      toReview: stores[op]?.basket.length ?? 0,
+      toReview: reviewCount(op),
     }))
     .filter(
       count =>
@@ -326,34 +329,40 @@ function chronoFacts(userData, stats) {
 
 /**
  * Ce qu'une clé de la Découverte a exploré : « 7 », une table de × ; « +:easy », un niveau.
- * Null pour une clé que la Découverte ignore.
+ * Null pour une clé que la Découverte ignore, ou une table au-delà de la limite du joueur.
+ * @param {string|number} key
+ * @param {number} maxTable
  * @returns {{operator: string, item: (string|number)}|null}
  */
-function discoveryItem(key) {
+function discoveryItem(key, maxTable) {
   const [operator, level] = String(key).split(':');
   if (level !== undefined) return DISCOVERY_LEVELS.has(level) ? { operator, item: level } : null;
   const table = /^\d+$/.test(operator) ? Number(operator) : 0;
-  return table >= 1 && table <= TABLE_COUNT ? { operator: '×', item: table } : null;
+  return table >= 1 && table <= maxTable ? { operator: '×', item: table } : null;
 }
 
 /** Explorations de la Découverte, par opération : tables (×) ou niveaux (+ − ÷) */
-function discoveryExplored(userData) {
+function discoveryExplored(userData, maxTable) {
   const explored = new Map(OPERATORS.map(op => [op, new Set()]));
   for (const key of userData.discoveryProgress?.exploredTables ?? []) {
-    const found = discoveryItem(key);
+    const found = discoveryItem(key, maxTable);
     if (found) explored.get(found.operator)?.add(found.item);
   }
   return explored;
 }
 
-/** Faits de la Découverte : « 2 tables sur 10 », « 1 niveau sur 3 », par opération */
+/** Faits de la Découverte : « 2 tables sur 10 » (ou sur 12), « 1 niveau sur 3 », par opération */
 function discoveryFacts(userData) {
-  const explored = discoveryExplored(userData);
+  const total = maxTableOf(userData.tablePreferences);
+  const explored = discoveryExplored(userData, total);
   const parts = OPERATORS.filter(op => explored.get(op).size > 0).map(op => ({
     operator: op,
     value:
       op === '×'
-        ? tr('discovery_tables_explored', '{n} tables sur 10', { n: explored.get(op).size })
+        ? tr('discovery_tables_explored', '{n} tables sur {total}', {
+            n: explored.get(op).size,
+            total,
+          })
         : tr('discovery_levels_explored', '{n} niveaux sur 3', { n: explored.get(op).size }),
   }));
   if (parts.length === 0) return null;
@@ -401,7 +410,7 @@ function isNewPlayer(userData, stats) {
     return false;
   }
   if ([...starsMapFrom(userData.starsByTable).values()].some(Boolean)) return false;
-  const explored = discoveryExplored(userData);
+  const explored = discoveryExplored(userData, EXTENDED_MAX_TABLE);
   if (OPERATORS.some(op => explored.get(op).size > 0)) return false;
   const stores = chronoStores(userData);
   return OPERATORS.every(op => (stores[op]?.basket.length ?? 0) === 0);
@@ -626,7 +635,9 @@ export const Dashboard = {
   },
 
   /**
-   * Générer la grille d'étoiles du tableau de bord (tables ×1 à ×10)
+   * Générer la grille d'étoiles du tableau de bord (tables ×1 à ×10, celles de l'Aventure).
+   * Les tables de 11 et de 12 n'ont pas d'étoiles à gagner : elles s'ajoutent seulement quand
+   * elles sont à revoir.
    */
   generateStarsGrid() {
     const dashboardStars = document.getElementById('dashboard-stars');
@@ -639,10 +650,31 @@ export const Dashboard = {
 
     dashboardStars.setAttribute('role', 'list');
     const cells = [];
-    for (let table = 1; table <= TABLE_COUNT; table++) {
+    for (const table of tablesUpTo()) {
       cells.push(this._buildStarCell(table, starsByTable[table], weakTables.includes(table)));
     }
+    const maxTable = maxTableOf(userData.tablePreferences);
+    weakTables
+      .filter(table => table > STANDARD_MAX_TABLE && table <= maxTable)
+      .forEach(table => cells.push(this._buildReviewCell(table)));
     dashboardStars.replaceChildren(...cells);
+  },
+
+  /**
+   * Une table sans étoiles, à revoir : son numéro et « À revoir »
+   * @param {number} table
+   * @returns {HTMLDivElement}
+   */
+  _buildReviewCell(table) {
+    const cell = createSafeElement('div', '', { class: 'star-cell weak-table', role: 'listitem' });
+    cell.append(
+      createSafeElement('span', `×${table}`, { class: 'table-number', 'aria-hidden': 'true' }),
+      createSafeElement('span', tr('table_of_n', 'Table de {table}', { table }), {
+        class: 'sr-only',
+      }),
+      createSafeElement('span', tr('table_to_review', 'À revoir'), { class: 'table-hint' })
+    );
+    return cell;
   },
 
   /**
@@ -981,18 +1013,23 @@ export const Dashboard = {
   },
 };
 
-// Rafraîchir automatiquement sur changement de langue si visible (EventBus)
-try {
-  eventBus.on('languageChanged', () => {
-    try {
-      const slide7 = document.getElementById('slide7');
-      if (slide7?.classList.contains('active-slide')) {
-        Dashboard.show();
-      }
-    } catch {
-      /* no-op: dashboard refresh best-effort */
+/** Refait le tableau de bord s'il est à l'écran */
+function refreshIfShown() {
+  try {
+    const slide7 = document.getElementById('slide7');
+    if (slide7?.classList.contains('active-slide')) {
+      Dashboard.show();
     }
-  });
+  } catch {
+    /* no-op: dashboard refresh best-effort */
+  }
+}
+
+// Rafraîchir automatiquement, si visible, quand la langue ou la limite des tables change
+// (fenêtre des tables ouverte par-dessus)
+try {
+  eventBus.on('languageChanged', refreshIfShown);
+  eventBus.on('tablePreferences:limit', refreshIfShown);
 } catch {
   /* no-op: eventBus optional */
 }

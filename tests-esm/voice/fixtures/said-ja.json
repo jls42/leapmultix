@@ -23,7 +23,7 @@
     ["divisibilité", "345は2でわりきれる", "345は2でわりきれる"],
     ["divisibilité", "1632は3でわりきれる", "1632は3でわりきれる"],
     "Découverte : égalité, nom d'une table (lecture du calcul : よん, なな, きゅう), niveau",
-    ["découverte", "108 わる 12 は 9", "108 わる 12 は 9"],
+    ["vrai ou faux", "108 わる 12 は 9", "108 わる 12 は 9"],
     ["découverte", "48 ひく 47 は 1", "48 ひく 47 は 1"],
     ["découverte", "7のだん", "7のだん"],
     ["découverte", "4のだん", "4のだん"],

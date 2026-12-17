@@ -1007,6 +1007,16 @@
     grid-template-columns: repeat(5, minmax(0, 1fr));
   }
 
+  /* Tables jusqu'à 12 : douze touches, deux rangées pleines de six */
+  .lab-selector--tables:has(> :nth-child(12)),
+  .multiplication-carousel:has(> :nth-child(12)) {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+  }
+
+  .visual-grid:has(> :nth-child(12)) {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
   .equation-display {
     font-size: var(--text-md);
   }
@@ -1021,5 +1031,18 @@
   /* Un calcul sur deux monte d'un cran pour ne pas chevaucher son voisin */
   .number-point:nth-child(even) .point-equation {
     bottom: 1.875rem;
+  }
+
+  /* Tables jusqu'à 12, treize points : les nombres se décalent aussi, un sur deux. La ligne de
+     l'addition et de la soustraction a plus de points encore, mais des nombres courts */
+  .number-line-container:not(.number-line-interactive) > .number-line:has(> :nth-child(13)) {
+    margin-bottom: 3.25rem;
+  }
+
+  .number-line-container:not(.number-line-interactive)
+    > .number-line:has(> :nth-child(13))
+    .number-point:nth-child(even)
+    .point-label {
+    top: 1.875rem;
   }
 }

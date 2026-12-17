@@ -5,13 +5,15 @@
  * enregistrée (scripts/voice/corpus.mjs), dans les trois langues : une phrase absente n'aurait
  * pas de clip et retomberait sur la voix de l'appareil sans que personne ne le voie.
  * Rien n'est tiré au hasard : les calculs sont énumérés, comme le fait le générateur
- * (questionGenerator.js : tables × 1 à 10 en multiplication, enumerateOperands du niveau sinon).
+ * (questionGenerator.js : tables en multiplication, enumerateOperands du niveau sinon), à la
+ * plus grande limite qu'un joueur peut choisir (core/table-limits.js).
  */
 import { describe, test, expect } from '@jest/globals';
 
 const { buildCorpus, readTranslations, LANGS } = await import('../../scripts/voice/corpus.mjs');
 const { spokenShortQuestion, normalizeSpokenText } = await import('../../js/core/spoken-text.js');
 const { formatMessage } = await import('../../js/core/message-format.js');
+const { EXTENDED_MAX_TABLE, tablesUpTo } = await import('../../js/core/table-limits.js');
 const { DIFFICULTY_SETTINGS } = await import('../../js/difficulty.js');
 const { getOperation, fallbackCalculation } = await import(
   '../../js/core/operations/OperationRegistry.js'
@@ -20,7 +22,7 @@ const { getOperation, fallbackCalculation } = await import(
 const OPERATORS = ['×', '+', '−', '÷'];
 const LEVELS = Object.entries(DIFFICULTY_SETTINGS);
 /** Tables et nombres de la multiplication : une table à revoir peut sortir à tout niveau */
-const TABLES = Array.from({ length: 10 }, (_, index) => index + 1);
+const TABLES = tablesUpTo(EXTENDED_MAX_TABLE);
 
 /** Calculs qu'un jeu d'Arcade peut poser, pour une opération et un niveau */
 function arcadeCalculations(operator, settings) {
@@ -28,7 +30,9 @@ function arcadeCalculations(operator, settings) {
   const pairs =
     operator === '×'
       ? TABLES.flatMap(a => TABLES.map(b => ({ a, b })))
-      : getOperation(operator).enumerateOperands(settings.questionDifficulty);
+      : [10, 12].flatMap(max =>
+          getOperation(operator).enumerateOperands(settings.questionDifficulty, max)
+        );
   return [{ a: num1, b: num2 }, ...pairs].map(({ a, b }) => `${a} ${operator} ${b} = ?`);
 }
 
@@ -44,9 +48,9 @@ function translatorOf(dict, lang) {
   };
 }
 
-// En multiplication, les jeux tirent une table du niveau fois un nombre de 1 à 10. Un niveau sans
-// table ferait tirer parmi les nombres du niveau, jusqu'à 12 en difficile : « 11 fois 12 ? » n'a
-// pas de clip. Ce test échoue alors, avant qu'un enfant n'entende la voix de l'appareil
+// En multiplication, les jeux tirent une table du niveau fois un nombre jusqu'à la limite du
+// joueur. Un niveau sans table ferait tirer parmi les nombres du niveau, sans suivre cette
+// limite : ce test échoue alors
 test('chaque niveau a ses tables, toutes parmi celles énumérées ici', () => {
   for (const [, settings] of LEVELS) {
     expect(settings.tables.length).toBeGreaterThan(0);

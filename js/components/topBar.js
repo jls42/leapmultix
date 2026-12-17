@@ -909,15 +909,17 @@ export const TopBar = {
 
   /**
    * Met à jour la visibilité du bouton de paramètres de tables
-   * Masque le bouton si la multiplication n'est pas jouée (seule ou mélangée)
+   * Masque le bouton si ni la multiplication ni la division ne sont jouées (seules ou
+   * mélangées) : la fenêtre règle jusqu'où vont leurs tables
    */
   updateTableSettingsButtonVisibility() {
-    const playsTables = playedOperators(UserState.getCurrentUserData()).includes('×');
+    const operators = playedOperators(UserState.getCurrentUserData());
+    const playsTables = operators.includes('×') || operators.includes('÷');
     const buttons = document.querySelectorAll('.table-settings-btn');
 
     buttons.forEach(btn => {
       if (playsTables) {
-        // Multiplication : afficher le bouton
+        // Multiplication ou division : afficher le bouton
         btn.style.display = '';
         btn.disabled = false;
       } else {

@@ -15,15 +15,15 @@ import { GameMode } from '../core/GameMode.js';
 import { goToSlide } from '../slides.js';
 import { getTranslation, speak } from '../utils-es6.js';
 import { UserState } from '../core/userState.js';
+import eventBus from '../core/eventBus.js';
 import { mountOperationTabs } from '../components/operationTabs.js';
 import { getOperation } from '../core/operations/OperationRegistry.js';
 import { appendSanitizedHTML } from '../security-utils.js';
 import { randomInt } from '../core/random.js';
+import { EXTENDED_MAX_TABLE, maxTableOf } from '../core/table-limits.js';
 import { HEAD_SIZES, avatarHeadAttributes } from '../avatar-heads.js';
 import { attachImageFallbacks } from '../webp-images.js';
 import {
-  DISCOVERY_FACTORS,
-  DISCOVERY_TABLES,
   DIVISIBILITY_RULES,
   DIVISION_LEVELS,
   DROP_PLANS,
@@ -31,6 +31,7 @@ import {
   EXAMPLE_COUNT,
   VISUAL_BANDS,
   bandExamples,
+  discoveryTables,
   divisionTableExamples,
   divisionVisualExamples,
   rangeOf,
@@ -212,7 +213,7 @@ function nombreTransfere(dataTransfer) {
 
 // Quand une opération se montre : au-delà, les jetons deviennent illisibles
 const VISUALISABLE = {
-  '×': (a, b) => a <= 10 && b <= 10,
+  '×': (a, b) => a <= EXTENDED_MAX_TABLE && b <= EXTENDED_MAX_TABLE,
   '+': (a, b) => a <= 10 && b <= 10,
   '−': (a, b) => a <= 20 && b <= a,
   '÷': (a, b, operation) => a <= 20 && Number.isInteger(operation.compute(a, b)),
@@ -388,7 +389,9 @@ export class DiscoveryMode extends GameMode {
             <div class="discovery-lab">
                 <p class="discovery-intro">${getTranslation('discovery_lab_intro')}</p>
                 <div class="lab-selector lab-selector--tables" id="table-selector">
-                    ${DISCOVERY_TABLES.map(num => this._renderTableTile(num)).join('')}
+                    ${discoveryTables(this._maxTable())
+                      .map(num => this._renderTableTile(num))
+                      .join('')}
                 </div>
             </div>
         `;
@@ -691,6 +694,15 @@ export class DiscoveryMode extends GameMode {
     return this._plan;
   }
 
+  /**
+   * Jusqu'où vont les tables du joueur : 10, ou 12 s'il l'a choisi
+   * @returns {number}
+   * @private
+   */
+  _maxTable() {
+    return maxTableOf(UserState.getCurrentUserData()?.tablePreferences);
+  }
+
   /** @private */
   _currentLevelOrEasy() {
     return LEVELS.includes(this.currentLevel) ? this.currentLevel : 'easy';
@@ -703,11 +715,12 @@ export class DiscoveryMode extends GameMode {
   _buildPlan() {
     if (this.operator === '×') {
       const table = this.currentTable;
-      const examples = DISCOVERY_FACTORS.map(b => this._example(table, b));
+      const factors = discoveryTables(this._maxTable());
+      const examples = factors.map(b => this._example(table, b));
       return {
         examples,
         visual: examples,
-        drop: { fixed: 'a', value: table, items: [...DISCOVERY_FACTORS] },
+        drop: { fixed: 'a', value: table, items: factors },
       };
     }
 
@@ -816,14 +829,15 @@ export class DiscoveryMode extends GameMode {
    */
   _generateMultiplicationNumberLine() {
     const table = this.currentTable;
-    const maxValue = table * 10;
+    const lastFactor = this._maxTable();
+    const maxValue = table * lastFactor;
 
     return `
       <div class="number-line-section">
         <h2 class="section-title">${getTranslation('number_line_title')}</h2>
         <div class="number-line-container">
           <div class="number-line">
-            ${range(0, 10)
+            ${range(0, lastFactor)
               .map(i => {
                 const value = this.operation.compute(table, i);
                 return `
@@ -1023,7 +1037,8 @@ export class DiscoveryMode extends GameMode {
    * @private
    */
   _dotsPerRow(a, b) {
-    if (this.operator === '×' || this.operator === '−') return Math.max(1, Math.min(a, 10));
+    if (this.operator === '×') return Math.max(1, Math.min(a, EXTENDED_MAX_TABLE));
+    if (this.operator === '−') return Math.max(1, Math.min(a, 10));
     if (this.operator === '+') return Math.max(1, Math.min(Math.max(a, b), 10));
     return 10; // Division : parts côte à côte, on garde des points compacts
   }
@@ -1057,7 +1072,7 @@ export class DiscoveryMode extends GameMode {
    * @private
    */
   _generateMultiplicationVisual(a, b) {
-    if (a > 10 || b > 10) {
+    if (!this._canVisualize(a, b)) {
       return this._generateSimpleMessage(a, b);
     }
     const rows = `<span class="visual-group">${dotsHTML(a)}</span>`.repeat(b);
@@ -1988,6 +2003,21 @@ export class DiscoveryMode extends GameMode {
   }
 
   /**
+   * La fenêtre des tables a changé leur limite : la liste des tables, ou la table explorée, la
+   * suit. Une table au-delà de la limite rend la main à la liste.
+   * @returns {Promise<void>}
+   */
+  async refreshTableLimit() {
+    if (this.operator !== '×') return;
+    this._plan = null;
+    if (this.currentTable > this._maxTable()) {
+      this.phase = 'selection';
+      this.currentTable = null;
+    }
+    await this.refreshTexts();
+  }
+
+  /**
    * Rafraîchir les textes après un changement de langue : l'écran est reconstruit
    * (une fois par demande, jamais en parallèle) avec les mêmes tirages.
    * @returns {Promise<void>}
@@ -2020,6 +2050,8 @@ export function stopDiscoveryMode() {
     _discoveryModeInstance = null;
   }
 }
+eventBus.on('tablePreferences:limit', () => void _discoveryModeInstance?.refreshTableLimit());
+
 export function refreshDiscoveryTexts() {
   try {
     return _discoveryModeInstance?.refreshTexts?.();

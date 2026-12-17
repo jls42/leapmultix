@@ -36,7 +36,8 @@ import { checkAndUnlockBadge } from '../badges.js';
 import { gameState, updateDailyChallengeProgress } from '../game.js';
 import { TablePreferences } from '../core/tablePreferences.js';
 import { UserManager } from '../userManager.js';
-import { removedTables } from '../core/player-operations.js';
+import { removedTables, tableBounds } from '../core/player-operations.js';
+import { tablesUpTo } from '../core/table-limits.js';
 
 /** Seuil (en secondes) à partir duquel le chrono passe en état « temps faible ». */
 const LOW_TIME_SECONDS = 10;
@@ -324,7 +325,8 @@ export class ChallengeMode extends GameMode {
         ? TablePreferences.getActiveExclusions(currentUser)
         : [];
 
-      const allowed = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].filter(t => !excluded.includes(t));
+      const bounds = tableBounds();
+      const allowed = tablesUpTo(bounds.maxTable).filter(t => !excluded.includes(t));
 
       return {
         operator,
@@ -332,9 +334,8 @@ export class ChallengeMode extends GameMode {
         tables: allowed,
         excludeTables: excluded,
         minTable: 1,
-        maxTable: 10,
         minNum: 1,
-        maxNum: 10,
+        ...bounds,
       };
     } else {
       // Autres opérations : les tables retirées ne valent que pour une division mêlée à la
@@ -344,6 +345,7 @@ export class ChallengeMode extends GameMode {
         type: 'mcq', // Toujours QCM
         difficulty: 'medium',
         excludeTables: removedTables(operator),
+        ...tableBounds(),
       };
     }
   }

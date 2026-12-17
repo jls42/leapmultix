@@ -2,44 +2,44 @@
   "schema": "cyrb53-nfc-1",
   "languages": {
     "fr": {
-      "phrases": 9485,
-      "sha256": "7d71afba5a172d69a76cbf472dffca9fa11e494f716422381b49e325840a025c"
+      "phrases": 10227,
+      "sha256": "36b3cd60bb51e71255f646bf61b87b0739e47607884f95d31bd07baf62c33eef"
     },
     "en": {
-      "phrases": 9485,
-      "sha256": "9ceb9570d3b13d96c0af30f0e4cc0f25253f900224db5e76d175f1dd2780e8c6"
+      "phrases": 10227,
+      "sha256": "695fa69896a5c9c394f49671487dbd831840f84e2aea6738b6e2a2e3c0167a32"
     },
     "es": {
-      "phrases": 9485,
-      "sha256": "2530a37f2d87769ab14b9babb09038d32a75b95daf047f3e020bbce0fba7389a"
+      "phrases": 10227,
+      "sha256": "df7e4a2d8f2c8e861b0cd4ec008c331a303b9926da9b63914e8978c92d6a4f97"
     },
     "pt": {
-      "phrases": 9485,
-      "sha256": "aff0a686427285359acc1315defff401fda1c2edade719785db2540ba9235576"
+      "phrases": 10227,
+      "sha256": "80ea7afe28bdb308106dfc3f6f8caa2c0bee9733adcd9af57a315e960859428f"
     },
     "ar": {
-      "phrases": 9485,
-      "sha256": "e04537e496ce02ac30abe3ab3f397f3fab19b51afea1498d08d81df4ffc90f6d"
+      "phrases": 10227,
+      "sha256": "bcda8776cf0a16e22d029acbc49cfabc6530809684fce829a0e1a10a70cc870a"
     },
     "hi": {
-      "phrases": 9485,
-      "sha256": "d1fc9f185bb5e66b0585f952c742890367fea5c56521d4067be446fe46cef74c"
+      "phrases": 10227,
+      "sha256": "3da97e00f25613bbb82be74625cdc7b251c046d10a3bfba89752ffc7c8a7917b"
     },
     "ko": {
-      "phrases": 9485,
-      "sha256": "a4fcc81d6ed0f93c44c3858b4785a4ddc2ef4fe12aff6cb712bdd68b71ff1ce7"
+      "phrases": 10227,
+      "sha256": "283c831ba832fa6cfa9c6595b8f90547443fd8e22bc4b8d05a2ef493137fca55"
     },
     "ja": {
-      "phrases": 9485,
-      "sha256": "7b561559c85a2dfcd2588dce7f15342f820deff88d242442f950596e913bb5fb"
+      "phrases": 10227,
+      "sha256": "e79af641a0fe7cf4e90b3802364c7f6baf1e086e63d5cf52639b0e983f3916b3"
     },
     "de": {
-      "phrases": 9942,
-      "sha256": "243294c9fd499f0aa7b5053af1eebb6c17719156cb7ab56324f4902c549d083c"
+      "phrases": 10748,
+      "sha256": "4ff4257b395fc9ea466dbfdd4f91cbd63b50b1956c92f07bdbe90eba2c450a2b"
     },
     "it": {
-      "phrases": 9485,
-      "sha256": "638b549bd65cff2a7f1cf10fc9c256a994570729d782ea7786a307c2a71b85a6"
+      "phrases": 10227,
+      "sha256": "226c2871e2cfd17c36125e73289aaaa445c04e9820fba7202324e91c13aef074"
     }
   }
 }

@@ -1,7 +1,7 @@
 /**
  * Tests E2E - « Mélanger » : allumé à l'accueil avec l'addition et la division, il ne laisse
- * sortir que ces deux opérations dans chaque jeu d'Arcade, et le bouton des tables reste
- * caché ; l'Aventure, qui joue une opération à la fois, propose les deux.
+ * sortir que ces deux opérations dans chaque jeu d'Arcade, et le bouton des tables n'est là
+ * que pour la division ; l'Aventure, qui joue une opération à la fois, propose les deux.
  * Sans ×, un jeu qui garderait son opération par défaut se voit aussitôt.
  * @jest-environment node
  */
@@ -80,16 +80,19 @@ describe('« Mélanger » : addition et division', () => {
     });
   }, 90000);
 
-  test('les deux touches sont cochées, et les tables ne se règlent pas sans ×', async () => {
-    const state = await page.evaluate(() => ({
-      pressed: [...document.querySelectorAll('.operation-btn[aria-pressed="true"]')].map(
-        button => button.dataset.operator
-      ),
-      tables: [...document.querySelectorAll('.table-settings-btn')].some(
-        button => button.style.display !== 'none'
-      ),
-    }));
-    expect(state).toEqual({ pressed: ['+', '÷'], tables: false });
+  test('les deux touches sont cochées, et les tables ne se règlent pas sans × ni ÷', async () => {
+    const readState = () =>
+      page.evaluate(() => ({
+        pressed: [...document.querySelectorAll('.operation-btn[aria-pressed="true"]')].map(
+          button => button.dataset.operator
+        ),
+        tables: [...document.querySelectorAll('.table-settings-btn')].some(
+          button => button.style.display !== 'none'
+        ),
+      }));
+    expect(await readState()).toEqual({ pressed: ['+', '÷'], tables: true });
+    await pressButton(page, '.operation-btn[data-operator="÷"]');
+    expect(await readState()).toEqual({ pressed: ['+'], tables: false });
   });
 
   test('l’Aventure propose ses deux histoires et passe de l’une à l’autre', async () => {

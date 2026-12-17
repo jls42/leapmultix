@@ -13,7 +13,8 @@ import { shuffleInPlace } from './core/random.js';
  * Calcul d'un jeu d'Arcade (ou résultat d'une mauvaise réponse éloignée) : les tables du niveau en ×, les nombres
  * du niveau (facile, moyen, difficile) en +, − et ÷
  * @param {string} operator
- * @param {{tables: number[], questionDifficulty: string, distractorDistance: string}} settings
+ * @param {{tables: number[], questionDifficulty: string, distractorDistance: string,
+ *   maxTable?: number, maxNum?: number}} settings - Niveau du joueur (playerLevel)
  * @param {number[]} [excludeTables] - Tables retirées (core/player-operations.js)
  * @returns {Object} Question de generateQuestion
  */
@@ -25,6 +26,8 @@ export function drawArcadeQuestion(operator, settings, excludeTables = []) {
     difficulty: settings.questionDifficulty,
     tables: isMultiplication ? settings.tables : undefined,
     excludeTables,
+    maxTable: settings.maxTable,
+    maxNum: settings.maxNum,
     // Tables à revoir du joueur : tirées plus souvent (jamais une table retirée)
     weakTables: weakTablesFor(operator),
   });
