@@ -71,8 +71,9 @@ html {
 
 /* Téléphone et tablette : les boutons d'Android reviennent en bas de l'écran (48 px de haut),
    et un doigt qui visait « Continuer » ouvrait la liste des applis. Au moins leur place, même
-   quand ils sont masqués, plus un peu d'air. */
-@media (pointer: coarse) {
+   quand ils sont masqués, plus un peu d'air. La largeur compte aussi : un téléphone qui accepte
+   un stylet annonce un pointeur fin (pointer: fine), et ses boutons d'Android sont les mêmes. */
+@media (pointer: coarse), (any-pointer: coarse), (max-width: 1024px) {
   html {
     --bottom-clear: calc(max(var(--safe-bottom), 3rem) + var(--space-5));
   }
