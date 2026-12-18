@@ -268,7 +268,7 @@ function adventureFacts(userData) {
 
 /** Réserves de Chrono, par opération, jusqu'à 10 et jusqu'à 12 ensemble (chrono-stores.js) */
 function chronoStores(userData) {
-  return Object.fromEntries(OPERATORS.map(op => [op, wholeChronoStore(userData, op)]));
+  return new Map(OPERATORS.map(op => [op, wholeChronoStore(userData, op)]));
 }
 
 /** Plus petit meilleur temps d'une réserve (tous ses classements, comme avant), ou null */
@@ -293,12 +293,13 @@ function chronoFacts(userData, stats) {
   // La liste que montre le Chrono : à 10, ni 7 × 12 ni 132 ÷ 11 n'y sont
   const maxTable = maxTableOf(userData.tablePreferences);
   const reviewCount = op =>
-    (stores[op]?.basket ?? []).filter(({ a, b }) => isChronoFact(op, a, b, maxTable)).length;
+    (stores.get(op)?.basket ?? []).filter(({ a, b }) => isChronoFact(op, a, b, maxTable)).length;
   const toReview = OPERATORS.reduce((sum, op) => sum + reviewCount(op), 0);
   if (!sessions && !toReview) return null;
   const lang = getCurrentLanguage();
   const times = OPERATORS.map(op => {
-    const ms = stores[op] ? storeBestMs(stores[op]) : null;
+    const store = stores.get(op);
+    const ms = store ? storeBestMs(store) : null;
     return { operator: op, value: ms === null ? null : formatDuration(ms, lang) };
   });
   // Opérations jouées : une partie comptée, un temps ou un calcul à revoir
@@ -413,7 +414,7 @@ function isNewPlayer(userData, stats) {
   const explored = discoveryExplored(userData, EXTENDED_MAX_TABLE);
   if (OPERATORS.some(op => explored.get(op).size > 0)) return false;
   const stores = chronoStores(userData);
-  return OPERATORS.every(op => (stores[op]?.basket.length ?? 0) === 0);
+  return OPERATORS.every(op => (stores.get(op)?.basket.length ?? 0) === 0);
 }
 
 /** Étoiles enregistrées par table, en table de correspondance. */
