@@ -61,9 +61,21 @@ html {
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
+  /* Bas de l'écran où un bouton amené par le jeu ne se pose pas (écrans tactiles, plus bas) */
+  --bottom-clear: 0px;
+
   /* Place réservée à la barre de défilement : l'écran ne glisse pas latéralement
      quand une page devient défilante (explication d'une réponse, par exemple) */
   scrollbar-gutter: stable;
+}
+
+/* Téléphone et tablette : les boutons d'Android reviennent en bas de l'écran (48 px de haut),
+   et un doigt qui visait « Continuer » ouvrait la liste des applis. Au moins leur place, même
+   quand ils sont masqués, plus un peu d'air. */
+@media (pointer: coarse) {
+  html {
+    --bottom-clear: calc(max(var(--safe-bottom), 3rem) + var(--space-5));
+  }
 }
 
 body {

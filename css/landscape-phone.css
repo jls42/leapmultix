@@ -8,6 +8,11 @@
    =========================================== */
 
 @media (orientation: landscape) and (max-height: 540px) {
+  /* Les boutons d'Android sont alors sur le côté : en bas, la barre de geste seulement */
+  html {
+    --bottom-clear: calc(var(--safe-bottom) + var(--space-3));
+  }
+
   /* --- Cadre commun : marges fines, barre du haut à la hauteur de ses boutons --- */
   .slide {
     --slide-gutter: var(--space-3);

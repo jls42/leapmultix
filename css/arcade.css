@@ -378,6 +378,10 @@
 /* « Jouer » : la touche primaire commune (.btn), un peu plus grande */
 .arcade-game-card .play-arcade-btn {
   display: block;
+
+  /* Amené à l'écran quand sa tuile s'ouvre (ArcadeMode.revealPlayButton), jamais contre le
+     bord du bas */
+  scroll-margin-block-end: var(--bottom-clear);
   min-width: 12rem;
   margin: var(--space-1) auto var(--space-2);
   padding: 0.75em 1.75em;
