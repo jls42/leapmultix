@@ -28,15 +28,20 @@ import {
 import { getAdventureLevelsByOperator } from '../../js/core/adventure-data.js';
 import { divisibilityPairs, divisibilityStatement } from '../../js/core/divisibility.js';
 import { AVATAR_IDS, welcomeMessageKey } from '../../js/core/avatars.js';
-import { chronoFact, chronoTables, otherFactDirection } from '../../js/core/chrono-questions.js';
 import {
-  DISCOVERY_FACTORS,
-  DISCOVERY_TABLES,
+  chronoFact,
+  chronoNumbers,
+  chronoTables,
+  otherFactDirection,
+} from '../../js/core/chrono-questions.js';
+import { EXTENDED_MAX_TABLE, STANDARD_MAX_TABLE, tablesUpTo } from '../../js/core/table-limits.js';
+import {
   DIVISION_LEVELS,
   DROP_PLANS,
   EXAMPLE_BANDS,
   VISUAL_BANDS,
   bandExamples,
+  discoveryTables,
   divisionTableExamples,
   divisionVisualExamples,
   rangeOf,
@@ -61,8 +66,14 @@ export const LANGS = ['fr', 'en', 'es', 'pt', 'ar', 'hi', 'ko', 'ja', 'de', 'it'
 const OPERATORS = ['×', '+', '−', '÷'];
 const LEVELS = ['easy', 'medium', 'hard'];
 
-/** Quiz et Défi, multiplication : tables 1 à 10, multiplicandes 1 à 10 (getQuestionOptions) */
-const QUIZ_FACTORS = Array.from({ length: 10 }, (_, i) => i + 1);
+/**
+ * Quiz et Défi, multiplication : tables et multiplicandes jusqu'à la plus grande limite qu'un
+ * joueur peut choisir (core/table-limits.js, getQuestionOptions) ; ses tables à 10 en font partie
+ */
+const QUIZ_FACTORS = tablesUpTo(EXTENDED_MAX_TABLE);
+
+/** Aventure, multiplication : dix niveaux, multiplicandes 1 à 10, quelle que soit la limite */
+const ADVENTURE_FACTORS = tablesUpTo(STANDARD_MAX_TABLE);
 
 /** Quiz et Défi, autres opérations : difficulté moyenne (getQuestionOptions) */
 const QUIZ_DIFFICULTY = 'medium';
@@ -136,7 +147,8 @@ function quizPairs(operator) {
   if (operator === '×') {
     return QUIZ_FACTORS.flatMap(a => QUIZ_FACTORS.map(b => ({ a, b })));
   }
-  return getOperation(operator).enumerateOperands(QUIZ_DIFFICULTY);
+  // Division : jusqu'à la plus grande limite ; l'addition et la soustraction l'ignorent
+  return getOperation(operator).enumerateOperands(QUIZ_DIFFICULTY, EXTENDED_MAX_TABLE);
 }
 
 /**
@@ -149,7 +161,7 @@ function adventurePairs(operator) {
   const levels = getAdventureLevelsByOperator(operator);
   const pairs =
     operator === '×'
-      ? levels.flatMap(level => QUIZ_FACTORS.map(b => ({ a: level.table, b })))
+      ? levels.flatMap(level => ADVENTURE_FACTORS.map(b => ({ a: level.table, b })))
       : [...new Set(levels.map(level => level.difficulty || 'easy'))].flatMap(difficulty =>
           operation.enumerateOperands(difficulty)
         );
@@ -170,7 +182,8 @@ function trueFalseProposals(result) {
 function discoveryExamples(operator) {
   const compute = (a, b) => getOperation(operator).compute(a, b);
   if (operator === '×') {
-    return DISCOVERY_TABLES.flatMap(a => DISCOVERY_FACTORS.map(b => ({ a, b })));
+    const tables = discoveryTables(EXTENDED_MAX_TABLE);
+    return tables.flatMap(a => tables.map(b => ({ a, b })));
   }
   if (operator === '÷') {
     return LEVELS.flatMap(level => {
@@ -262,11 +275,8 @@ function addDivisibilityPhrases(ctx) {
   }
 }
 
-/** Chrono : le second nombre de chaque table, de 1 à 10 (chrono-questions.js) */
-const CHRONO_NUMS = Array.from({ length: 10 }, (_, i) => i + 1);
-
 /**
- * Chrono : chaque question de sa grille, dans chaque opération, et l'autre sens de chaque
+ * Chrono : chaque question de sa plus grande grille (12 en × et en ÷, 10 en + et en −), et l'autre sens de chaque
  * famille, que pose la révision (chrono-questions.js). Ce sont aussi des questions du Quiz :
  * les énumérer ici fait échouer le verrou si l'une d'elles perdait son clip parce que le Quiz
  * aurait changé ses plages. Chrono ne dit rien d'autre que ses questions et son annonce.
@@ -276,8 +286,8 @@ const CHRONO_NUMS = Array.from({ length: 10 }, (_, i) => i + 1);
 function addChronoPhrases(ctx, operator) {
   const { t, add } = ctx;
   const { symbol } = getOperation(operator);
-  for (const n of chronoTables(operator)) {
-    for (const k of CHRONO_NUMS) {
+  for (const n of chronoTables(operator, EXTENDED_MAX_TABLE)) {
+    for (const k of chronoNumbers(operator, EXTENDED_MAX_TABLE)) {
       const fact = chronoFact(operator, n, k);
       const other = otherFactDirection(operator, fact.a, fact.b);
       for (const { a, b } of other ? [fact, other] : [fact]) {
@@ -326,7 +336,9 @@ function addCorrectPhrases(ctx) {
  */
 function addDiscoveryChoicePhrases(ctx) {
   const { t, add } = ctx;
-  DISCOVERY_TABLES.forEach(table => add('découverte', t('table_of_n', { table })));
+  discoveryTables(EXTENDED_MAX_TABLE).forEach(table =>
+    add('découverte', t('table_of_n', { table }))
+  );
   const levelNames = LEVELS.map(level => t(`difficulty_${level}`));
   for (const operator of ['+', '−', '÷']) {
     const { name } = getOperation(operator);

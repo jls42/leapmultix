@@ -12,6 +12,7 @@ import { GAME_LANGS } from '../helpers/languages.mjs';
 const store = await import('../../js/i18n-store.js');
 const { Dashboard } = await import('../../js/components/dashboard.js');
 const { UserManager } = await import('../../js/userManager.js');
+const { TablePreferences } = await import('../../js/core/tablePreferences.js');
 const read = path => readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8');
 const LANG = Object.fromEntries(
   GAME_LANGS.map(lang => [lang, JSON.parse(read(`assets/translations/${lang}.json`))])
@@ -291,5 +292,81 @@ describe('Tableau de bord : parties mélangées', () => {
     show({ mixStats: { multimemory: { '×÷': arcade(60) } } });
     expect(txt(document.body)).not.toContain('Joue une partie : tes progrès');
     expect(rowFacts('MultiMemory')[0]).toEqual(['Nombre de parties', '1']);
+  });
+});
+
+describe('Tableau de bord : tables du joueur jusqu’à 12', () => {
+  const TO_12 = { maxTable: 12, globalExclusions: [], globalEnabled: false };
+  const RACE = { tables: '3,7|mcq', count: 1 };
+  const store12 = {
+    '×': {
+      buckets: [
+        {
+          key: RACE.tables,
+          count: RACE.count,
+          totalMs: 15000,
+          best: [{ durationMs: 15000, date: 1 }],
+          recent: [{ durationMs: 15000, date: 1 }],
+        },
+      ],
+      basket: [{ a: 7, b: 12, due: 1 }],
+    },
+  };
+  const cells = () =>
+    [...document.querySelectorAll('#dashboard-stars .star-cell')].map(cell => [
+      txt(cell.querySelector('.table-number')),
+      cell.querySelectorAll('.star-icon').length,
+      txt(cell.querySelector('.table-hint')),
+    ]);
+
+  test('11 et 12 n’entrent dans la grille que si elles sont à revoir, sans étoiles à gagner', () => {
+    const review = { 7: '0000', 12: '0001' };
+    const modeStats = { v: 1, modes: {}, review };
+    show({ tablePreferences: TO_12, modeStats });
+    expect(cells()).toHaveLength(11);
+    expect(cells().at(6)).toEqual(['×7', 3, 'À revoir']);
+    expect(cells().at(-1)).toEqual(['×12', 0, 'À revoir']);
+    // Revenu à 10 : la grille d'avant
+    show({ modeStats });
+    expect(cells()).toHaveLength(10);
+  });
+
+  test('Découverte : « sur 12 » à 12, « sur 10 » à 10, où les tables de 11 et 12 ne comptent pas', () => {
+    const discoveryProgress = { exploredTables: [3, 11, 12] };
+    show({ tablePreferences: TO_12, discoveryProgress });
+    expect(rowFacts('Découverte')).toEqual([['Déjà exploré', '3 tables sur 12']]);
+    show({ discoveryProgress });
+    expect(rowFacts('Découverte')).toEqual([['Déjà exploré', '1 table sur 10']]);
+  });
+
+  test('Chrono : le meilleur temps et la liste à revoir comptent aussi les courses jusqu’à 12', () => {
+    show({ tablePreferences: TO_12, chronoStatsTo12: store12 });
+    const facts = new Map(rowFacts('Chrono'));
+    expect(facts.get('Meilleur temps')).toMatch(/15,0\ss/);
+    expect(facts.get('Calculs à revoir')).toMatch(/1/);
+  });
+
+  test('Chrono à 10 : la liste compte ce que montre son menu, sans 7 × 12', () => {
+    const chronoStats = { buckets: [], basket: [{ a: 6, b: 8, due: 1 }] };
+    const reviewed = profile => new Map(rowFacts('Chrono', show(profile))).get('Calculs à revoir');
+    expect(reviewed({ chronoStats, chronoStatsTo12: store12 })).toMatch(/^1\b/);
+    const both = { tablePreferences: TO_12, chronoStats, chronoStatsTo12: store12 };
+    expect(reviewed(both)).toMatch(/^2\b/);
+  });
+
+  test('affiché derrière la fenêtre des tables, il suit la limite', () => {
+    document.getElementById('slide7').classList.add('active-slide');
+    show({ tablePreferences: TO_12, discoveryProgress: { exploredTables: [3, 12] } });
+    expect(rowFacts('Découverte')).toEqual([['Déjà exploré', '2 tables sur 12']]);
+    TablePreferences.setMaxTable('Test', 10);
+    expect(rowFacts('Découverte')).toEqual([['Déjà exploré', '1 table sur 10']]);
+  });
+
+  test('qui n’a qu’un calcul à revoir au-delà de 10 n’est pas un nouveau joueur', () => {
+    const basketOnly = { '×': { buckets: [], basket: store12['×'].basket } };
+    show({ chronoStatsTo12: basketOnly });
+    expect(document.querySelector('.dashboard-welcome')).toBeNull();
+    show({});
+    expect(document.querySelector('.dashboard-welcome')).not.toBeNull();
   });
 });

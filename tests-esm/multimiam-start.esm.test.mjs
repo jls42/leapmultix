@@ -43,8 +43,10 @@ jest.unstable_mockModule('../js/multimiam.js', () => ({
     }
   },
 }));
-jest.unstable_mockModule('../js/core/player-operations.js', () => ({
+jest.unstable_mockModule('../js/core/player-operations.js', async () => ({
   playerOperatorDraw: () => () => userData.preferredOperator || '×',
+  // Les tables du joueur ne changent rien ici : le niveau tel quel
+  playerLevel: (await import('../js/difficulty.js')).getDifficultySettings,
 }));
 jest.unstable_mockModule('../js/game.js', () => ({ gameState }));
 jest.unstable_mockModule('../js/slides.js', () => ({ goToSlide: note('goToSlide') }));

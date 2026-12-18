@@ -179,6 +179,8 @@ function computeResult(operator, a, b) {
   }
 }
 
+/** Les traductions écrivent les nombres en lettres jusqu'à cent (clés numbers.0 à numbers.100) */
+const MAX_NUMBER_IN_WORDS = 100;
 /** Petit comptage (au plus 12 pas) pour rester lisible */
 const MAX_COUNT_STEPS = 12;
 
@@ -1458,7 +1460,8 @@ export class GameMode {
   /**
    * Réponses proposées : Vrai/Faux, ou la bonne réponse et trois voisines plausibles.
    * En QCM de multiplication ou de division, une fois sur cinq, les nombres
-   * s'écrivent en lettres.
+   * s'écrivent en lettres ; jamais au-delà de cent (12 × 11), où les mots s'arrêtent : des
+   * chiffres parmi des mots donneraient la réponse.
    */
   generateOptions() {
     const question = this.state.currentQuestion;
@@ -1471,7 +1474,10 @@ export class GameMode {
     }
 
     const useWords =
-      question.type === 'mcq' && ['×', '÷'].includes(question.operator) && chance(0.2);
+      question.type === 'mcq' &&
+      ['×', '÷'].includes(question.operator) &&
+      chance(0.2) &&
+      question.answer <= MAX_NUMBER_IN_WORDS;
 
     return buildAnswerOptions(question).map(value => ({
       value,

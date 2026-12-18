@@ -178,3 +178,82 @@ describe('Fenêtre des tables : au moins une table reste jouée', () => {
     expect(barred()).toEqual([1, 2, 4, 5, 6, 7, 8, 9]);
   });
 });
+
+describe('Fenêtre des tables : jusqu’à 10 ou jusqu’à 12', () => {
+  const FR = JSON.parse(
+    readFileSync(new URL('../../assets/translations/fr.json', import.meta.url), 'utf8')
+  );
+  const limitButton = max => document.querySelector(`.table-limit-btn[data-table-limit="${max}"]`);
+  const pressed = () =>
+    [...document.querySelectorAll('.table-limit-btn[aria-pressed="true"]')].map(b => b.textContent);
+  const shown = () =>
+    [...document.querySelectorAll('.table-btn:not([hidden])')].map(b => Number(b.dataset.table));
+  const hint = () => document.querySelector('.table-limit-hint');
+  const removal = () => document.getElementById('table-settings-removal');
+  // singleActivation ignore un second clic avant la tâche suivante
+  const nextTask = () => new Promise(resolve => setTimeout(resolve, 0));
+
+  beforeEach(() => {
+    store.setTranslations(FR);
+    userData = { tablePreferences: { globalExclusions: [3, 4], globalEnabled: true } };
+  });
+
+  test('10 d’abord : dix tables, rien d’autre que le choix n’a changé', () => {
+    open();
+    expect(pressed()).toEqual(['Tables de 1 à 10']);
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
+    expect(hint().textContent).toBe('');
+    expect(removal().hidden).toBe(false);
+  });
+
+  test('un toucher sur 12 : douze tables, la même sélection, et l’Aventure à 10 dite', async () => {
+    open();
+    limitButton(12).click();
+    expect(pressed()).toEqual(['Tables de 1 à 12']);
+    expect(shown()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(barred()).toEqual([3, 4]);
+    expect(hint().textContent).toBe(FR.table_limit_adventure);
+    expect(TablePreferences.getMaxTable('Test')).toBe(12);
+    tableButton(11).click();
+    expect(document.getElementById('excluded-tables-list').textContent).toBe('3, 4, 11');
+    await nextTask();
+    limitButton(10).click();
+    expect(shown()).toHaveLength(10);
+    expect(document.getElementById('excluded-tables-list').textContent).toBe('3, 4');
+    expect(TablePreferences.getMaxTable('Test')).toBe(10);
+  });
+
+  test('un double clic (Entrée) ne fait rien de plus', () => {
+    open();
+    limitButton(12).click();
+    limitButton(12).click();
+    expect(TablePreferences.getMaxTable('Test')).toBe(12);
+  });
+
+  test('à 12, les dix premières tables se retirent toutes ; la douzième refuse', () => {
+    userData.tablePreferences = { globalExclusions: [], globalEnabled: false, maxTable: 12 };
+    open();
+    for (let table = 1; table <= 12; table += 1) tableButton(table).click();
+    expect(barred()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]);
+    expect(document.getElementById('table-settings-message').hidden).toBe(false);
+    expect(TablePreferences.getActiveExclusions('Test')).toHaveLength(11);
+  });
+
+  test('Tab ne s’arrête pas sur les tables cachées', () => {
+    open();
+    const focusable = TableSettingsModal.getFocusableElements();
+    expect(focusable.at(-1)).toBe(tableButton(10));
+    limitButton(12).click();
+    expect(TableSettingsModal.getFocusableElements().at(-1)).toBe(tableButton(12));
+  });
+
+  test('division seule : la limite, sans les tables à retirer, qui ne valent pas pour elle', () => {
+    userData.preferredOperator = '÷';
+    open();
+    expect(removal().hidden).toBe(true);
+    expect(TableSettingsModal.getFocusableElements().at(-1)).toBe(limitButton(12));
+    limitButton(12).click();
+    expect(TablePreferences.getMaxTable('Test')).toBe(12);
+    expect(hint().textContent).toBe('');
+  });
+});

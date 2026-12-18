@@ -10,16 +10,19 @@ import { startStaticServer } from '../../tests/utils/static-server.cjs';
 /**
  * Pose ces hooks dans le describe appelant
  * @param {string} [waitUntil] - fin de chargement attendue par page.goto (startStaticServer)
+ * @param {{isolated?: boolean}} [options] - isolated : chaque onglet dans son propre contexte,
+ *   donc un stockage vide à chaque test (un test qui change les réglages du joueur)
  * @returns {{server: Object|null, newPage: () => Promise<import('puppeteer').Page>}} server
  *   (url, gotoOptions) n'existe qu'à partir du premier test
  */
-export function chromeSession(waitUntil = 'networkidle0') {
+export function chromeSession(waitUntil = 'networkidle0', { isolated = false } = {}) {
   let browser = null;
   const pages = [];
   const session = {
     server: null,
     async newPage() {
-      const page = await browser.newPage();
+      const owner = isolated ? await browser.createBrowserContext() : browser;
+      const page = await owner.newPage();
       pages.push(page);
       return page;
     },
@@ -35,7 +38,7 @@ export function chromeSession(waitUntil = 'networkidle0') {
 
   afterEach(async () => {
     const open = pages.splice(0).filter(page => !page.isClosed());
-    await Promise.all(open.map(page => page.close()));
+    await Promise.all(open.map(page => (isolated ? page.browserContext().close() : page.close())));
   });
 
   afterAll(async () => {

@@ -10,10 +10,9 @@ import { goToSlide } from './slides.js';
 import { getTranslation, cleanupGameResources } from './utils-es6.js';
 import { setStartingMode } from './mode-orchestrator.js';
 import { InfoBar } from './components/infoBar.js';
-import { getDifficultySettings } from './difficulty.js';
 import { startArcadeTimer, showArcadeGameOver, stopArcadeMode } from './arcade.js';
 import { eventBus } from './core/eventBus.js';
-import { playerOperatorDraw } from './core/player-operations.js';
+import { playerLevel, playerOperatorDraw } from './core/player-operations.js';
 import { prepareArcadeStage } from './arcade-common.js';
 // Utilise les helpers arcades via window (arcade.js expose des ponts globaux)
 
@@ -119,12 +118,13 @@ export function startSnakeArcade() {
   disposePreviousSnake();
   renderSnakeScreen();
   const difficulty = gameState.difficulty || 'moyen';
-  const difficultySettings = getDifficultySettings(difficulty);
+  const difficultySettings = playerLevel(difficulty);
   startSnakeRound(difficultySettings);
   _snakeInstance = new SnakeGame('multisnake-canvas', 'operation', {
     difficulty,
     penaltyPoints: difficultySettings.penalty,
     tables: difficultySettings.tables,
+    maxTable: difficultySettings.maxTable,
     distractorDistance: difficultySettings.distractorDistance,
     drawOperator,
   });

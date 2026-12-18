@@ -104,6 +104,80 @@
   stroke-linecap: round;
 }
 
+/* === JUSQU'OÙ VONT LES TABLES : deux touches, le même rail que les opérations de l'accueil === */
+.table-settings-modal .table-limit {
+  margin-bottom: var(--space-4);
+}
+
+.table-settings-modal .table-limit-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-1);
+  padding: var(--space-1);
+  background-color: var(--color-surface-sunken);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+}
+
+.table-settings-modal .table-limit-btn {
+  position: relative;
+  min-width: 0;
+  min-height: 48px;
+  margin: 0;
+
+  /* La même place des deux côtés : le texte reste centré, la coche ne le touche jamais */
+  padding: var(--space-2) var(--space-6);
+  font: inherit;
+  text-align: center;
+  font-weight: 700;
+  line-height: var(--leading-tight);
+  color: var(--color-ink);
+  text-wrap: balance;
+  background-color: transparent;
+  border: 0;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  .table-settings-modal .table-limit-btn:not([aria-pressed='true']):hover {
+    background-color: var(--color-action-tint);
+  }
+}
+
+.table-settings-modal .table-limit-btn[aria-pressed='true'] {
+  color: var(--color-on-action);
+  background-color: var(--color-action);
+}
+
+.table-settings-modal .table-limit-check {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: var(--space-2);
+  transform: translateY(-50%);
+  width: 18px;
+  height: 18px;
+  stroke-width: 3;
+  visibility: hidden;
+}
+
+.table-settings-modal .table-limit-btn[aria-pressed='true'] .table-limit-check {
+  visibility: visible;
+}
+
+.table-settings-modal .table-limit-hint {
+  margin: var(--space-2) 0 0;
+  color: var(--color-ink);
+}
+
+.table-settings-modal .table-limit-hint:empty {
+  margin: 0;
+}
+
 .table-settings-modal .modal-description {
   margin: 0 0 var(--space-4);
   color: var(--color-ink);
@@ -174,10 +248,22 @@
   margin-bottom: var(--space-4);
 }
 
+/* Douze tables : deux rangées de six, trois de quatre sur téléphone, toujours pleines */
+.table-settings-modal .tables-grid.is-extended {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+
+.table-settings-modal .table-btn[hidden] {
+  display: none;
+}
+
 .table-settings-modal .table-btn {
   aspect-ratio: 1;
   min-height: 48px;
   padding: 0;
+
+  /* Dit ici : en arabe, une touche prend l'alignement de la fenêtre, à droite (general.css) */
+  text-align: center;
   font-family: var(--font-display);
   font-size: var(--text-xl);
   font-weight: 700;
@@ -247,6 +333,17 @@
 
   .table-settings-modal .modal-title {
     font-size: var(--text-lg);
+  }
+
+  .table-settings-modal .tables-grid.is-extended {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Sous 360 px, la coche toucherait le texte dans certaines langues : une touche par rangée */
+@media (max-width: 359px) {
+  .table-settings-modal .table-limit-options {
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

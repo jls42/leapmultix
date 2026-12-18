@@ -166,10 +166,11 @@ test('tout le corpus : une phrase est réécrite si elle a un 1 isolé ou un nom
     counts.elided += Number(elided);
     counts.rewritten += Number(said(text) !== text);
   }
-  // Le 7/12/2026 : 117 phrases avec un article, 781 avec « uno », 2 après « dell' », 897 en tout
+  // Le 7/12/2026 : 117 phrases avec un article, 781 avec « uno », 897 en tout ; trois tables ont
+  // un article élidé : dell'1, dell'8 et dell'11
   assert.ok(counts.article >= 100, `${counts.article} phrases avec un article`);
   assert.ok(counts.uno >= 700, `${counts.uno} phrases avec « uno »`);
-  assert.equal(counts.elided, 2);
+  assert.equal(counts.elided, 3);
   assert.ok(counts.rewritten >= 800, `${counts.rewritten} phrases réécrites`);
 });
 
@@ -215,7 +216,7 @@ test('tout le corpus : rien d’autre ne bouge qu’un « 1 » ou le nombre d’
     const skeleton = text
       .split(/(?<=\p{L}['’])\d+|(?<![\p{L}\p{N}])1(?![\p{L}\p{N}])/u)
       .map(literal)
-      .join('(?:[Uu]n[oa]?|otto)');
+      .join('(?:[Uu]n[oa]?|otto|undici)');
     assert.match(said(text), new RegExp(`^${skeleton}$`, 'u'), text);
   }
 });
@@ -235,14 +236,18 @@ test('tout voisin d’un nombre a sa décision', () => {
 
 test('avant un nombre : le début, une espace, ou l’article élidé « dell’ », dont le nombre s’écrit en lettres', () => {
   const glued = allNumbers.filter(({ before }) => before !== '' && !/\s$/u.test(before));
-  assert.deepEqual(glued.map(({ text }) => text).sort(), ["Tabellina dell'1", "Tabellina dell'8"]);
+  assert.deepEqual(glued.map(({ text }) => text).sort(), [
+    "Tabellina dell'1",
+    "Tabellina dell'11",
+    "Tabellina dell'8",
+  ]);
   for (const { text, before } of glued) {
     assert.match(before, /dell'$/u, text);
     assert.doesNotMatch(said(text), /\d/, text);
   }
-  // Après « del », le nombre reste en chiffres : les huit autres tables
+  // Après « del », le nombre reste en chiffres : les neuf autres tables
   const tables = corpus.filter(({ text }) => /^Tabellina del \d+$/.test(text));
-  assert.equal(tables.length, 8);
+  assert.equal(tables.length, 9);
   for (const { text } of tables) assert.equal(said(text), text);
 });
 

@@ -96,6 +96,7 @@ describe('MultiSnake : lancement depuis le menu de l’Arcade', () => {
       difficulty: 'difficile',
       penaltyPoints: 100,
       tables: [2, 3, 4, 5, 6, 7, 8, 9, 10],
+      maxTable: 10,
       distractorDistance: 'close',
     });
     // Une seule opération à l'accueil : elle, à chaque calcul

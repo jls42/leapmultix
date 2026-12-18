@@ -8,6 +8,7 @@
  */
 
 import { Operation } from './Operation.js';
+import { STANDARD_MAX_TABLE } from '../table-limits.js';
 
 const MIN_DIVISOR = 2;
 const MIN_QUOTIENT = 1;
@@ -16,6 +17,20 @@ const OPERAND_LIMITS = {
   medium: { maxDivisor: 10, maxQuotient: 10 },
   hard: { maxDivisor: 12, maxQuotient: 12 },
 };
+
+/**
+ * Bornes d'un niveau. Tables du joueur jusqu'à 12 : chaque table gardée va jusqu'à 12, et les
+ * niveaux qui allaient au moins jusqu'à la table de 10 ajoutent celles de 11 et de 12.
+ * @param {string} difficulty
+ * @param {number} maxTable - Limite des tables du joueur (core/table-limits.js)
+ * @returns {{maxDivisor: number, maxQuotient: number}}
+ */
+function limitsOf(difficulty, maxTable) {
+  const limits = OPERAND_LIMITS[difficulty] || OPERAND_LIMITS.medium;
+  if (maxTable <= STANDARD_MAX_TABLE) return limits;
+  const reachesTen = limits.maxDivisor >= STANDARD_MAX_TABLE;
+  return { maxDivisor: reachesTen ? maxTable : limits.maxDivisor, maxQuotient: maxTable };
+}
 
 /** Entiers de min à max, bornes incluses */
 const between = (min, max) => Array.from({ length: max - min + 1 }, (_, i) => min + i);
@@ -46,10 +61,11 @@ export class Division extends Operation {
    * Génère des opérandes aléatoires avec contrainte a % b = 0
    * Stratégie: générer diviseur b et quotient q, puis calculer a = b × q
    * @param {string} difficulty - 'easy', 'medium', ou 'hard'
+   * @param {number} [maxTable] - Limite des tables du joueur, 10 ou 12
    * @returns {{ a: number, b: number }}
    */
-  generateOperands(difficulty = 'medium') {
-    const limits = OPERAND_LIMITS[difficulty] || OPERAND_LIMITS.medium;
+  generateOperands(difficulty = 'medium', maxTable = STANDARD_MAX_TABLE) {
+    const limits = limitsOf(difficulty, maxTable);
 
     // Générer diviseur et quotient
     const b = this._randomInt(MIN_DIVISOR, limits.maxDivisor);
@@ -64,10 +80,11 @@ export class Division extends Operation {
   /**
    * Toutes les paires que generateOperands peut tirer : a = b × quotient
    * @param {string} difficulty - 'easy', 'medium', ou 'hard'
+   * @param {number} [maxTable] - Limite des tables du joueur, 10 ou 12
    * @returns {Array<{a: number, b: number}>}
    */
-  enumerateOperands(difficulty = 'medium') {
-    const limits = OPERAND_LIMITS[difficulty] || OPERAND_LIMITS.medium;
+  enumerateOperands(difficulty = 'medium', maxTable = STANDARD_MAX_TABLE) {
+    const limits = limitsOf(difficulty, maxTable);
     return between(MIN_DIVISOR, limits.maxDivisor).flatMap(b =>
       between(MIN_QUOTIENT, limits.maxQuotient).map(quotient => ({ a: b * quotient, b }))
     );

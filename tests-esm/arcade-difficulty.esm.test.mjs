@@ -81,6 +81,25 @@ function drawMany(game, operator, level) {
   return draws;
 }
 
+describe('MultiSnake : tables du joueur jusqu’à 12', () => {
+  test.each([
+    [undefined, 10],
+    [12, 12],
+  ])('limite %s : les deux nombres vont jusqu’à %i', (maxTable, last) => {
+    const { tables } = getDifficultySettings('difficile');
+    const options = { operator: '×', difficulty: 'difficile', tables, maxTable };
+    if (maxTable === 12) options.tables = [...tables, 11, 12];
+    const game = new SnakeGame(snakeCanvasId, 'operation', options);
+    const draws = Array.from({ length: DRAWS }, () => {
+      game.generateOperation();
+      return game.currentOperation;
+    });
+    game.cleanup();
+    expect(Math.max(...draws.map(({ num1 }) => num1))).toBe(last);
+    expect(Math.max(...draws.map(({ num2 }) => num2))).toBe(last);
+  });
+});
+
 describe('Arcade : durée d’une partie selon le niveau', () => {
   test('1 min, 1 min 30 et 2 min : un enfant décrochait avant la fin des parties plus longues', () => {
     expect(LEVELS.map(level => getDifficultySettings(level).timeSeconds)).toEqual([60, 90, 120]);

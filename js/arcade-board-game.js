@@ -17,8 +17,7 @@ import { spriteFor } from './arcade-sprites.js';
 import { monsterSpec, MONSTER_COUNT } from './arcade-sprite-catalog.js';
 import { shuffleInPlace } from './core/random.js';
 import { prepareArcadeStage, watchArcadeViewport } from './arcade-common.js';
-import { getDifficultySettings } from './difficulty.js';
-import { removedTables } from './core/player-operations.js';
+import { playerLevel, removedTables } from './core/player-operations.js';
 import { drawArcadeQuestion } from './arcade-answers.js';
 
 // Image la plus longue prise en compte entre deux images (onglet ralenti) : le jeu ne saute
@@ -60,7 +59,7 @@ export class ArcadeBoardGame {
     // Opération de la question en cours
     this.operator = operator || '×';
     this.drawOperator = drawOperator ?? (() => this.operator);
-    this.settings = getDifficultySettings(difficulty);
+    this.settings = playerLevel(difficulty);
     this.score = 0;
     this.question = null;
     this.keyboardCursor = false;

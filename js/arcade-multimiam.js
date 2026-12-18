@@ -16,7 +16,7 @@ import { eventBus } from './core/eventBus.js';
 import { prepareArcadeStage, isTouchFirstDevice } from './arcade-common.js';
 import { showStartInstructions } from './arcade-start-instructions.js';
 import { InfoBar } from './components/infoBar.js';
-import { playerOperatorDraw } from './core/player-operations.js';
+import { playerLevel, playerOperatorDraw } from './core/player-operations.js';
 // Utilise les helpers ESM
 
 // Instance locale du jeu (remplace window.multimiamGame)
@@ -102,7 +102,7 @@ function pacmanDifficultyValue(difficulty) {
 /** Réglages de la partie, lus dans cet ordre : niveau, table ou opération, avatar */
 function readPacmanSettings() {
   // Conversion du niveau de difficulté texte en valeur numérique pour PacmanGame (Cascade 2025)
-  const difficultySettings = getDifficultySettings(gameState.difficulty || 'moyen');
+  const difficultySettings = playerLevel(gameState.difficulty || 'moyen');
   const difficultyValue = pacmanDifficultyValue(gameState.difficulty);
 
   const tableNumber = gameState.tableNumber || null;

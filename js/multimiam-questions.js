@@ -71,6 +71,8 @@ export const PacmanQuestions = {
         weakTables: weakTablesFor(operator),
         tables: getTablesForQuestion(game, operator),
         forceTable: getForceTable(game, operator),
+        maxTable: game?.difficultySettings?.maxTable,
+        maxNum: game?.difficultySettings?.maxNum,
       });
 
       return {
@@ -108,8 +110,8 @@ export const PacmanQuestions = {
       const { num1, num2 } = game.currentOperation;
       // Erreurs tables adjacentes
       [(num1 + 1) * num2, (num1 - 1) * num2, num1 * (num2 + 1), num1 * (num2 - 1)].forEach(pushIf);
-      // Inversion chiffres (pour résultats ≥ 10)
-      if (correctResult >= 10) {
+      // Inversion chiffres (pour résultats de 10 à 100 : 108 donnerait 801, écarté d'un coup d'œil)
+      if (correctResult >= 10 && correctResult <= 100) {
         const rev = Number.parseInt(correctResult.toString().split('').reverse().join(''), 10);
         pushIf(rev);
       }

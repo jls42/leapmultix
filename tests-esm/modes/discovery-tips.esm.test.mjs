@@ -3,17 +3,17 @@
  * Astuces du mode Découverte, sur les vraies traductions.
  * Division : chaque diviseur à critère est tiré par un niveau et a son texte dans les trois
  * langues, et les exemples chiffrés de ces textes sont justes (chiffres, somme, multiple du
- * diviseur). Multiplication : ce que disent les astuces des tables 2, 3 et 9 reste vrai pour
- * tous les multiplicandes du jeu, et leurs exemples chiffrés sont justes.
+ * diviseur). Multiplication : ce que disent les astuces des tables 2, 3, 9, 11 et 12 reste vrai
+ * pour tous les multiplicandes qu'elles annoncent, et leurs exemples chiffrés sont justes.
  */
 import { readFileSync } from 'node:fs';
 import { describe, test, expect } from '@jest/globals';
 import {
-  DISCOVERY_FACTORS,
-  DISCOVERY_TABLES,
   DIVISIBILITY_RULES,
   DIVISION_LEVELS,
+  discoveryTables,
 } from '../../js/modes/discovery-data.js';
+import { EXTENDED_MAX_TABLE } from '../../js/core/table-limits.js';
 import { GAME_LANGS } from '../helpers/languages.mjs';
 import { STATED_RANGE, digitSumExample } from '../helpers/language-patterns.mjs';
 
@@ -73,8 +73,8 @@ describe('ESM: Découverte, astuces de la division', () => {
 const digitSum = n => [...String(n)].reduce((total, digit) => total + Number(digit), 0);
 
 describe('ESM: Découverte, astuces de la multiplication', () => {
-  test.each(LANGS)('%s : les tables de 2 et de 3 ont une seconde astuce', lang => {
-    [2, 3].forEach(table => {
+  test.each(LANGS)('%s : les tables de 2, de 3 et de 11 ont une seconde astuce', lang => {
+    [2, 3, 11].forEach(table => {
       expect(dictionaries[lang][`mnemonic_${table}`].split('\n')).toHaveLength(2);
     });
   });
@@ -82,26 +82,46 @@ describe('ESM: Découverte, astuces de la multiplication', () => {
   // « de 3 × 1 à 3 × 10 » : la ligne numérique montre aussi 3 × 0 = 0, dont la somme des
   // chiffres vaut 0 ; l'astuce dit donc sa plage, celle des multiplicandes du jeu
   test.each(LANGS)('%s : les tables de 3 et de 9 disent leur plage, de 1 à 10', lang => {
-    const factors = [DISCOVERY_FACTORS.at(0), DISCOVERY_FACTORS.at(-1)];
     [3, 9].forEach(table => {
       const range = [...dictionaries[lang][`mnemonic_${table}`].matchAll(STATED_RANGE.get(lang))];
       expect(range.map(([, a, from, b, to]) => [a, b, from, to].map(Number))).toEqual([
-        [table, table, ...factors],
+        [table, table, 1, 10],
       ]);
     });
   });
 
-  // Les multiplicandes du jeu vont de 1 à 10 (Découverte, Quiz, Défi, Aventure)
+  // 9 × 11 = 99 : la somme fait 18. Les tables jusqu'à 12 ne changent donc pas cette plage
   test('table de 2 : résultats pairs ; tables de 3 et de 9 : somme des chiffres annoncée', () => {
-    DISCOVERY_FACTORS.forEach(n => {
-      expect([0, 2, 4, 6, 8]).toContain((2 * n) % 10);
+    discoveryTables(EXTENDED_MAX_TABLE).forEach(n =>
+      expect([0, 2, 4, 6, 8]).toContain((2 * n) % 10)
+    );
+    discoveryTables().forEach(n => {
       expect([3, 6, 9]).toContain(digitSum(3 * n));
       expect(digitSum(9 * n)).toBe(9);
     });
   });
 
+  // « de 11 × 1 à 11 × 9, écris le nombre deux fois » : faux dès 11 × 10 = 110
+  test.each(LANGS)('%s : la table de 11 dit sa plage, de 1 à 9, et un exemple juste', lang => {
+    const tip = dictionaries[lang].mnemonic_11;
+    const range = [...tip.matchAll(STATED_RANGE.get(lang))];
+    expect(range.map(([, a, from, b, to]) => [a, b, from, to].map(Number))).toEqual([
+      [11, 11, 1, 9],
+    ]);
+    discoveryTables()
+      .slice(0, 9)
+      .forEach(n => expect(11 * n).toBe(Number(`${n}${n}`)));
+    expect(tip).toContain('11\u00a0×\u00a04\u00a0=\u00a044');
+  });
+
+  test.each(LANGS)('%s : la table de 12 montre 10 fois plus 2 fois', lang => {
+    const tip = dictionaries[lang].mnemonic_12;
+    expect(tip).toContain('12\u00a0×\u00a04');
+    expect(tip).toContain('40\u00a0+\u00a08\u00a0=\u00a048');
+  });
+
   test.each(LANGS)('%s : les exemples chiffrés des astuces sont justes', lang => {
-    const checked = DISCOVERY_TABLES.flatMap(table =>
+    const checked = discoveryTables(EXTENDED_MAX_TABLE).flatMap(table =>
       [...dictionaries[lang][`mnemonic_${table}`].matchAll(digitSumExample(lang))].map(
         ([, a, b, product, digits, sum]) => {
           expect(Number(a)).toBe(table);

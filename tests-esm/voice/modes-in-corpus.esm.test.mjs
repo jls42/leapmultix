@@ -43,10 +43,11 @@ const { AdventureMode } = await import('../../js/modes/AdventureMode.js');
 const { DiscoveryMode } = await import('../../js/modes/DiscoveryMode.js');
 const { ChronoMode } = await import('../../js/modes/ChronoMode.js');
 const { buildCorpus } = await import('../../scripts/voice/corpus.mjs');
-const { chronoTables, chronoFact, otherFactDirection } = await import(
+const { chronoTables, chronoNumbers, chronoFact, otherFactDirection } = await import(
   '../../js/core/chrono-questions.js'
 );
 const { normalizeSpokenText } = await import('../../js/core/spoken-text.js');
+const { tablesUpTo } = await import('../../js/core/table-limits.js');
 
 const LANGS = OPEN_LANGS;
 const OPERATORS = ['×', '+', '−', '÷'];
@@ -189,6 +190,40 @@ describe.each(LANGS)('%s : les phrases des modes sont toutes dans le corpus', la
     expectAllInCorpus();
   });
 
+  // Tables jusqu'à 12 (core/table-limits.js) : le corpus en a toutes les phrases, que le joueur
+  // ait choisi cette limite ou non
+  const TO_12 = { maxTable: 12, globalExclusions: [], globalEnabled: false };
+
+  test.each(['×', '÷'])('%s jusqu’à 12 : Quiz, Défi et Chrono', async op => {
+    userStore.preferredOperator = op;
+    userStore.tablePreferences = TO_12;
+    userStore.chronoStats = undefined;
+    userStore.chronoStatsByOperator = undefined;
+    try {
+      const quiz = new QuizMode();
+      await quiz.start();
+      playQuestions(quiz, 120);
+      quiz.stop();
+
+      const challenge = new ChallengeMode();
+      await challenge.start();
+      document.querySelector('.difficulty-btn[data-difficulty="easy"]').click();
+      await new Promise(resolve => setTimeout(resolve, 20));
+      playQuestions(challenge, 60);
+      challenge.stop();
+
+      const chrono = new ChronoMode();
+      await chrono.start();
+      await chrono.beginSession(false);
+      playQuestions(chrono, 60);
+      chrono.stop();
+      expectAllInCorpus();
+    } finally {
+      userStore.tablePreferences = undefined;
+      userStore.chronoStatsTo12 = undefined;
+    }
+  });
+
   test.each(OPERATORS)('Aventure, %s : chaque niveau, facteurs parfois inversés', async op => {
     userStore.preferredOperator = op;
     const adventure = new AdventureMode();
@@ -268,8 +303,8 @@ describe.each(LANGS)('%s : les phrases des modes sont toutes dans le corpus', la
     const chrono = new ChronoMode();
     const missing = [];
     let asked = 0;
-    for (const n of chronoTables(op)) {
-      for (let k = 1; k <= 10; k++) {
+    for (const n of chronoTables(op, 12)) {
+      for (const k of chronoNumbers(op, 12)) {
         const fact = chronoFact(op, n, k);
         const other = otherFactDirection(op, fact.a, fact.b);
         for (const { a, b } of other ? [fact, other] : [fact]) {
@@ -281,15 +316,21 @@ describe.each(LANGS)('%s : les phrases des modes sont toutes dans le corpus', la
       }
     }
     expect(missing).toEqual([]);
-    // × : 100 calculs et leurs inverses ; ÷ : 90 calculs, sans autre sens pour un quotient 1
-    expect(asked).toBeGreaterThanOrEqual(op === '÷' ? 150 : 180);
+    // × : 144 calculs et leurs inverses ; ÷ : 132 calculs, sans autre sens pour un quotient 1 ;
+    // + et − : 100 calculs et leurs inverses
+    const atLeast = new Map([
+      ['×', 270],
+      ['÷', 230],
+    ]);
+    expect(asked).toBeGreaterThanOrEqual(atLeast.get(op) ?? 180);
   });
 
   test.each(OPERATORS)('Découverte, %s : tables, niveaux et égalités dites', async op => {
     userStore.preferredOperator = op;
+    userStore.tablePreferences = TO_12;
     const mode = new DiscoveryMode();
     await mode.start();
-    const choices = op === '×' ? [1, 2, 3, 4, 5, 6, 7, 8, 9, 10] : ['easy', 'medium', 'hard'];
+    const choices = op === '×' ? tablesUpTo(12) : ['easy', 'medium', 'hard'];
     for (const choice of choices) {
       if (op === '×') await mode.showTable(choice);
       else await mode.showLevel(choice);
@@ -297,6 +338,7 @@ describe.each(LANGS)('%s : les phrases des modes sont toutes dans le corpus', la
       for (let visit = 0; visit < 8; visit++) speakDiscoveryPlan(mode, mode._buildPlan());
     }
     mode.stop();
+    userStore.tablePreferences = undefined;
     expectAllInCorpus();
   });
 });

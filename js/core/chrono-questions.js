@@ -7,7 +7,10 @@
  * - − : (n + k) − n, c’est-à-dire enlever n, réponses de 1 à 10 ;
  * - ÷ : (n × k) ÷ n, c’est-à-dire diviser par n, réponses de 1 à 10, sans ÷ 1 (rien à y
  *   apprendre, et aucune de ces questions n’a de clip de voix).
- * Toutes ces questions ont déjà un clip dans les trois langues : ce sont celles du niveau
+ * Tables du joueur jusqu'à 12 (core/table-limits.js) : en × et en ÷, n et k vont alors jusqu'à
+ * 12 ; l'addition et la soustraction restent à 10. Chaque fonction reçoit cette limite en
+ * dernier paramètre (max), 10 par défaut.
+ * Toutes ces questions ont déjà un clip dans chaque langue : ce sont celles du niveau
  * moyen du Quiz et du Défi.
  *
  * Le tirage favorise les calculs difficiles : 6, 7, 8 et 9 en × et en ÷, le passage de la
@@ -21,6 +24,7 @@
  */
 
 import { randomFloat, shuffleInPlace } from './random.js';
+import { STANDARD_MAX_TABLE, tablesUpTo } from './table-limits.js';
 
 const FACTOR_HARDNESS = new Map([
   [1, 1],
@@ -33,14 +37,15 @@ const FACTOR_HARDNESS = new Map([
   [8, 16],
   [9, 12],
   [10, 1],
+  // Tables jusqu'à 12 : × 11 est facile (33, 44, 55…), × 12 se travaille autant que × 6 à × 9
+  [11, 4],
+  [12, 14],
 ]);
 
-const ALL_TABLES_COUNT = 10;
 const EASY_TABLE_PENALTY = 0.06;
 const EASY_FACTOR_PENALTY = 0.2;
-const NUMS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-// Division : diviseurs de 2 à 10, comme le Quiz, le Défi et la Découverte (Division.js)
-const DIVISION_TABLES = [2, 3, 4, 5, 6, 7, 8, 9, 10];
+// Opérations que la limite des tables du joueur prolonge
+const TABLE_OPERATORS = new Set(['×', '÷']);
 // Addition et soustraction : un calcul qui passe la dizaine (8 + 7, 15 − 8) pèse quatre fois
 // plus qu’un autre
 const ADD_SUB_WEIGHT = 3;
@@ -50,35 +55,54 @@ const TEN_CROSSING_WEIGHT = 12;
 export const CHRONO_OPERATORS = Object.freeze(['×', '+', '−', '÷']);
 
 /**
- * Tables d’une opération : 1 à 10, sauf la division (2 à 10)
- * @param {string} [operator]
- * @returns {number[]}
+ * Limite d’une opération : celle du joueur en × et en ÷, toujours 10 en + et en −
+ * @param {string} operator
+ * @param {number} [max] - Limite des tables du joueur, 10 ou 12
+ * @returns {number}
  */
-export function chronoTables(operator = '×') {
-  return operator === '÷' ? [...DIVISION_TABLES] : [...NUMS];
-}
-
-function isChronoTable(n, operator) {
-  return chronoTables(operator).includes(Number(n));
-}
-
-export function isFullTableSet(tables, operator = '×') {
-  return uniqueTables(tables, operator).length === chronoTables(operator).length;
+export function chronoLimit(operator, max = STANDARD_MAX_TABLE) {
+  return TABLE_OPERATORS.has(operator) ? max : STANDARD_MAX_TABLE;
 }
 
 /**
- * Tables jouées en Chrono : les 1–10 moins les exclusions globales (Paramètres des tables).
- * @param {number[]} [exclusions]
- * @param {boolean} [globalEnabled]
+ * Seconds nombres de chaque table (k) : de 1 à la limite de l’opération
+ * @param {string} [operator]
+ * @param {number} [max]
  * @returns {number[]}
  */
-export function includedTablesFromExclusions(exclusions, globalEnabled) {
+export function chronoNumbers(operator = '×', max = STANDARD_MAX_TABLE) {
+  return tablesUpTo(chronoLimit(operator, max));
+}
+
+/**
+ * Tables d’une opération : de 1 à sa limite, sauf la division, qui commence à 2, comme dans le
+ * Quiz, le Défi et la Découverte (Division.js)
+ * @param {string} [operator]
+ * @param {number} [max]
+ * @returns {number[]}
+ */
+export function chronoTables(operator = '×', max = STANDARD_MAX_TABLE) {
+  const tables = chronoNumbers(operator, max);
+  return operator === '÷' ? tables.slice(1) : tables;
+}
+
+export function isFullTableSet(tables, operator = '×', max = STANDARD_MAX_TABLE) {
+  return uniqueTables(tables, operator, max).length === chronoTables(operator, max).length;
+}
+
+/**
+ * Tables jouées en Chrono : celles du joueur moins les exclusions globales (Paramètres des
+ * tables).
+ * @param {number[]} [exclusions]
+ * @param {boolean} [globalEnabled]
+ * @param {number} [max]
+ * @returns {number[]}
+ */
+export function includedTablesFromExclusions(exclusions, globalEnabled, max = STANDARD_MAX_TABLE) {
   const skipped = globalEnabled ? new Set((exclusions || []).map(Number)) : new Set();
-  const tables = [];
-  for (let table = 1; table <= ALL_TABLES_COUNT; table += 1) {
-    if (!skipped.has(table)) tables.push(table);
-  }
-  return tables.length > 0 ? tables : [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+  const all = tablesUpTo(max);
+  const tables = all.filter(table => !skipped.has(table));
+  return tables.length > 0 ? tables : all;
 }
 
 /**
@@ -86,11 +110,13 @@ export function includedTablesFromExclusions(exclusions, globalEnabled) {
  * de leurs libellés (« Tables 3, 7 »)
  * @param {unknown} tables
  * @param {string} [operator]
+ * @param {number} [max]
  * @returns {number[]}
  */
-export function uniqueTables(tables, operator = '×') {
+export function uniqueTables(tables, operator = '×', max = STANDARD_MAX_TABLE) {
   const list = Array.isArray(tables) ? tables : [];
-  const unique = [...new Set(list.map(Number).filter(n => isChronoTable(n, operator)))];
+  const known = new Set(chronoTables(operator, max));
+  const unique = [...new Set(list.map(Number).filter(n => known.has(n)))];
   unique.sort((a, b) => a - b);
   return unique;
 }
@@ -246,13 +272,14 @@ function pickWeightedPair(pairs) {
  * @param {number[]} tables
  * @param {Iterable<string>} [avoidKeys] clés `7×8` déjà posées dans la série
  * @param {Iterable<string>} [recentKeys] clés à écarter même quand tout a été posé
+ * @param {number} [max]
  * @returns {{ t: number, n: number }}
  */
-export function pickChronoPair(tables, avoidKeys = [], recentKeys = []) {
-  const eligible = uniqueTables(tables);
+export function pickChronoPair(tables, avoidKeys = [], recentKeys = [], max = STANDARD_MAX_TABLE) {
+  const eligible = uniqueTables(tables, '×', max);
   const source = eligible.length > 0 ? eligible : [2, 3, 4, 5, 6, 7, 8, 9];
-  const allTables = isFullTableSet(source);
-  const all = buildAllPairs(source, NUMS, allTables);
+  const allTables = isFullTableSet(source, '×', max);
+  const all = buildAllPairs(source, chronoNumbers('×', max), allTables);
   const picked = pickFromPool(all, avoidKeys, recentKeys);
   return { t: picked.t, n: picked.n };
 }
@@ -285,18 +312,25 @@ function pickFromPool(all, avoidKeys, recentKeys) {
  * @param {number[]} tables - Tables de la course (× : celles des Paramètres)
  * @param {Iterable<string>} [avoidKeys] - Clés des calculs déjà posés (factKeys)
  * @param {Iterable<string>} [recentKeys] - Clés à écarter même quand tout a été posé
+ * @param {number} [max]
  * @returns {{a: number, b: number}}
  */
-export function pickChronoFact(operator, tables, avoidKeys = [], recentKeys = []) {
+export function pickChronoFact(
+  operator,
+  tables,
+  avoidKeys = [],
+  recentKeys = [],
+  max = STANDARD_MAX_TABLE
+) {
   if (operator === '×') {
-    const { t, n } = pickChronoPair(tables, avoidKeys, recentKeys);
+    const { t, n } = pickChronoPair(tables, avoidKeys, recentKeys, max);
     return { a: t, b: n };
   }
-  const source = chronoTables(operator);
-  const allTables = isFullTableSet(tables, operator);
+  const source = chronoTables(operator, max);
+  const allTables = isFullTableSet(tables, operator, max);
   const pairs = [];
   for (const n of source) {
-    for (const k of NUMS) {
+    for (const k of chronoNumbers(operator, max)) {
       const fact = chronoFact(operator, n, k);
       pairs.push({
         ...fact,

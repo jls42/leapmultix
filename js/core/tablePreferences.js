@@ -5,13 +5,20 @@
 
 import { UserManager } from '../userManager.js';
 import eventBus from './eventBus.js';
+import {
+  EXTENDED_MAX_TABLE,
+  STANDARD_MAX_TABLE,
+  exclusionFields,
+  exclusionsOf,
+  maxTableOf,
+} from './table-limits.js';
 
 export const TablePreferences = {
   /**
    * Obtenir les exclusions actives avec fallback intelligent
    * @param {string} currentUser - Nom de l'utilisateur
    * @param {boolean} includeGlobal - Inclure l'exclusion globale (défaut: true)
-   * @returns {Array<number>} Tables exclues (1-10)
+   * @returns {Array<number>} Tables exclues, jusqu'à la limite du joueur (10 ou 12)
    */
   getActiveExclusions(currentUser, includeGlobal = true) {
     if (!currentUser) return [];
@@ -21,7 +28,7 @@ export const TablePreferences = {
 
     const global = this.getGlobalExclusions(currentUser);
 
-    if (global.length >= 10) {
+    if (global.length >= this.getMaxTable(currentUser)) {
       console.warn(
         '⚠️ TablePreferences: toutes les tables ont été exclues. Réinitialisation automatique des préférences globales.'
       );
@@ -40,12 +47,44 @@ export const TablePreferences = {
   getGlobalExclusions(currentUser) {
     if (!currentUser) return [];
 
-    const tablePreferences = UserManager.getCurrentUserData()?.tablePreferences;
-    if (!tablePreferences) return [];
+    return exclusionsOf(UserManager.getCurrentUserData()?.tablePreferences);
+  },
 
-    return Array.isArray(tablePreferences.globalExclusions)
-      ? [...tablePreferences.globalExclusions]
-      : [];
+  /**
+   * Jusqu'où vont les tables du joueur
+   * @param {string} currentUser - Nom de l'utilisateur
+   * @returns {number} 10 (par défaut) ou 12
+   */
+  getMaxTable(currentUser) {
+    if (!currentUser) return STANDARD_MAX_TABLE;
+
+    return maxTableOf(UserManager.getCurrentUserData()?.tablePreferences);
+  },
+
+  /**
+   * Choisir jusqu'où vont les tables. Revenu à 10, le profil ne garde pas de limite : c'est
+   * celle du jeu.
+   * @param {string} currentUser - Nom de l'utilisateur
+   * @param {number} max - 10 ou 12
+   */
+  setMaxTable(currentUser, max) {
+    if (!currentUser) return;
+
+    const userData = UserManager.getCurrentUserData();
+    if (!userData) return;
+
+    const tablePreferences = userData.tablePreferences ?? {
+      globalExclusions: [],
+      globalEnabled: false,
+    };
+    if (max === EXTENDED_MAX_TABLE) tablePreferences.maxTable = max;
+    else Reflect.deleteProperty(tablePreferences, 'maxTable');
+    userData.tablePreferences = tablePreferences;
+    UserManager.updateCurrentUserData(userData);
+
+    eventBus.emit('tablePreferences:changed');
+    // Les écrans qui listent les tables (Découverte, menu du Chrono) se refont
+    eventBus.emit('tablePreferences:limit');
   },
 
   /**
@@ -62,7 +101,7 @@ export const TablePreferences = {
   /**
    * Définir la liste des tables exclues
    * @param {string} currentUser - Nom de l'utilisateur
-   * @param {Array<number>} tables - Tables à exclure (1-10)
+   * @param {Array<number>} tables - Tables à exclure, jusqu'à la limite du joueur
    */
   setGlobalExclusions(currentUser, tables) {
     if (!currentUser) return;
@@ -75,12 +114,7 @@ export const TablePreferences = {
       globalEnabled: false,
     };
 
-    // Valider et nettoyer les tables (1-10 uniquement)
-    const validTables = Array.isArray(tables)
-      ? tables.filter(t => Number.isInteger(t) && t >= 1 && t <= 10).sort((a, b) => a - b)
-      : [];
-
-    tablePreferences.globalExclusions = validTables;
+    Object.assign(tablePreferences, exclusionFields(tablePreferences, tables));
     userData.tablePreferences = tablePreferences;
     UserManager.updateCurrentUserData(userData);
 
@@ -140,7 +174,7 @@ export const TablePreferences = {
       globalEnabled: false,
     };
 
-    tablePreferences.globalExclusions = [];
+    Object.assign(tablePreferences, exclusionFields(tablePreferences, []));
     tablePreferences.globalEnabled = false;
     userData.tablePreferences = tablePreferences;
 
