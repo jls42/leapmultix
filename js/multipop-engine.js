@@ -129,6 +129,15 @@ function lineupOf(values, holes, withFriend) {
 /** Les terriers d'une partie */
 export class MonsterField {
   /**
+   * La sortie en cours, pour la faire revenir : terrier et nombre de chaque monstre, dans
+   * l'ordre du tirage des nombres, et terrier de l'ami (null : pas d'ami)
+   * @type {{monsters: {hole: number, value: number}[], friendHole: number|null}|null}
+   */
+  lineup = null;
+  /** La sortie en cours est celle d'avant qui revient (mêmes monstres, mêmes nombres) */
+  comeback = false;
+
+  /**
    * @param {{count: number, upMs: number, solvedMs: number, friendChance?: number,
    *   fastest?: number, retry?: string}} options - monstres par sortie, temps qu'ils restent,
    *   temps du calcul complet après la bonne réponse, chance qu'un ami sorte avec eux (0 :
@@ -144,14 +153,6 @@ export class MonsterField {
     this.retry = retry;
     this.solvedMs = solvedMs;
     this.friendChance = friendChance;
-    /**
-     * La sortie en cours, pour la faire revenir : terrier et nombre de chaque monstre, dans
-     * l'ordre du tirage des nombres, et terrier de l'ami (null : pas d'ami)
-     * @type {{monsters: {hole: number, value: number}[], friendHole: number|null}|null}
-     */
-    this.lineup = null;
-    /** La sortie en cours est celle d'avant qui revient (mêmes monstres, mêmes nombres) */
-    this.comeback = false;
     /** waiting (pas de calcul), gap (terriers vides), up (monstres levés), solved */
     this.phase = 'waiting';
     this.elapsed = 0;
