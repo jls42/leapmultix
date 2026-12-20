@@ -158,6 +158,9 @@ export class PopGame extends ArcadeBoardGame {
     this.friends = friendSprites();
     /** Image du personnage de chaque terrier, pour la sortie en cours */
     this.sprites = new Map();
+    /** Image du monstre de chaque nombre, et celle de l'ami, gardées si la sortie revient */
+    this.faces = new Map();
+    this.friendFace = null;
     this.grassSprite = spriteFor(textureSpec('herbe.png'));
     this.malletSprite = spriteFor(textureSpec('maillet.png'));
     this.layout = popLayout({ width: 300, height: 315 });
@@ -238,20 +241,29 @@ export class PopGame extends ArcadeBoardGame {
     else if (event === 'escaped') this.cursorHole = null;
   }
 
-  // Une sortie : chaque personnage reçoit son image, le clavier vise le premier monstre
+  // Une sortie : chaque personnage reçoit son image (la sienne, s'il revient avec son nombre),
+  // le clavier vise le premier monstre
   onRaised() {
-    this.dressFigures();
+    if (!this.field.comeback) this.dressFigures();
+    this.placeFigures();
     this.aimFirstMonster();
   }
 
-  // Un monstre différent par terrier, pris dans ceux de la partie ; l'ami, un héros au hasard
+  // Nouveaux monstres : un différent par nombre, pris dans ceux de la partie ; l'ami, un héros
+  // au hasard
   dressFigures() {
     const cast = shuffleInPlace([...this.cast]);
-    this.sprites = new Map(
-      this.field.monsters.map((monster, index) => [monster.hole, cast.at(index % cast.length)])
+    this.faces = new Map(
+      this.field.monsters.map((monster, index) => [monster.value, cast.at(index % cast.length)])
     );
-    const { friend } = this.field;
-    if (friend) this.sprites.set(friend.hole, pickRandom(this.friends));
+    this.friendFace = pickRandom(this.friends);
+  }
+
+  // Chaque personnage dans son terrier
+  placeFigures() {
+    const { monsters, friend } = this.field;
+    this.sprites = new Map(monsters.map(monster => [monster.hole, this.faces.get(monster.value)]));
+    if (friend) this.sprites.set(friend.hole, this.friendFace);
   }
 
   // Nouveaux monstres : le clavier vise le premier ; le lecteur d'écran l'annonce

@@ -243,6 +243,58 @@ describe('MultiPop : chaque sortie a ses personnages', () => {
   });
 });
 
+describe('MultiPop : personne de tapé à temps, les monstres reviennent selon le niveau', () => {
+  // Image et terrier de chaque nombre de la sortie
+  const figures = () =>
+    new Map(
+      game.field.monsters.map(({ value, hole }) => [
+        value,
+        { hole, source: game.sprites.get(hole).spec.source },
+      ])
+    );
+  const playAs = (difficulty, friendChance = 0) => {
+    game.cleanup();
+    game = new PopGame(canvas.id, { difficulty, operator: '×', friendChance });
+    game.start();
+  };
+  // Les monstres repartent, puis ressortent
+  const comeBack = () => {
+    game.step(game.field.upMs - RISE_MS);
+    raiseMonsters();
+  };
+
+  test('Débutant : chaque monstre ressort du même terrier, avec sa tête et son nombre', () => {
+    playAs('debutant', 1);
+    raiseMonsters();
+    expect(game.field.upMs).toBe(4000);
+    const before = figures();
+    const friend = game.sprites.get(game.field.friend.hole).spec.source;
+    comeBack();
+    expect(figures()).toEqual(before);
+    expect(game.sprites.get(game.field.friend.hole).spec.source).toBe(friend);
+  });
+
+  test('Moyen : chaque monstre garde sa tête et son nombre, dans un autre terrier', () => {
+    playAs('moyen');
+    raiseMonsters();
+    const before = figures();
+    comeBack();
+    const after = figures();
+    expect([...after.keys()].sort()).toEqual([...before.keys()].sort());
+    for (const [value, { hole, source }] of after) {
+      expect(source).toBe(before.get(value).source);
+      expect(hole).not.toBe(before.get(value).hole);
+    }
+  });
+
+  test('Difficile : une sortie neuve', () => {
+    playAs('difficile');
+    raiseMonsters();
+    comeBack();
+    expect(game.field.comeback).toBe(false);
+  });
+});
+
 describe('MultiPop : l’ami qui sort avec les monstres', () => {
   beforeEach(() => {
     game.cleanup();

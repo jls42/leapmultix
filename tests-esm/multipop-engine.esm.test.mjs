@@ -3,7 +3,8 @@
  * MultiPop, le moteur (sans dessin) : neuf terriers ; à chaque sortie, quelques monstres
  * montent ensemble, chacun avec un nombre, un seul porte la bonne réponse. Taper le bon
  * finit le calcul ; un mauvais redescend ; personne de tapé à temps : ils redescendent tous
- * et d'autres sortent, pour le même calcul. Parfois un ami sort avec eux, sans nombre, dans
+ * et ressortent pour le même calcul (les mêmes en Débutant, les mêmes ailleurs en Moyen,
+ * d'autres en Difficile). Parfois un ami sort avec eux, sans nombre, dans
  * un terrier à lui : le taper le fait redescendre. Le temps est celui du jeu (tick).
  */
 import { describe, test, expect } from '@jest/globals';
@@ -15,6 +16,8 @@ const {
   RISE_MS,
   SPEED_UP,
   FASTEST,
+  SLOW_DOWN,
+  RETRY,
   BOTTOM_HOLES,
   pickHoles,
   monsterRhythm,
@@ -55,14 +58,23 @@ describe('MultiPop : terriers et rythme du niveau', () => {
     expect(seen.size).toBe(9);
   });
 
-  test('Débutant 3 monstres pendant 3 s, Moyen 4 pendant 2,5 s, Difficile 5 pendant 1,8 s', () => {
+  test('Débutant 3 monstres pendant 4 s, Moyen 4 pendant 2,5 s, Difficile 5 pendant 1,8 s', () => {
     expect(
       ['debutant', 'moyen', 'difficile'].map(l => monsterRhythm(getDifficultySettings(l)))
     ).toEqual([
-      { count: 3, upMs: 3000 },
-      { count: 4, upMs: 2500 },
-      { count: 5, upMs: 1800 },
+      { count: 3, upMs: 4000, fastest: 0.75, retry: RETRY.same },
+      { count: 4, upMs: 2500, fastest: 0.6, retry: RETRY.move },
+      { count: 5, upMs: 1800, fastest: 0.6, retry: RETRY.fresh },
     ]);
+  });
+
+  test('sans réglage du niveau : 60 % au plus vite, une sortie neuve après une ratée', () => {
+    expect(monsterRhythm({ monstersUp: 3, monsterSeconds: 2 })).toEqual({
+      count: 3,
+      upMs: 2000,
+      fastest: FASTEST,
+      retry: RETRY.fresh,
+    });
   });
 });
 
@@ -142,14 +154,14 @@ describe('MultiPop : une sortie de monstres', () => {
     expect(field.heightOf(monster)).toBeCloseTo(0.5);
     field.tick(RISE_MS / 2);
     expect(field.heightOf(monster)).toBe(1);
-    field.tick(3000 - RISE_MS - RISE_MS / 2);
+    field.tick(4000 - RISE_MS - RISE_MS / 2);
     expect(field.heightOf(monster)).toBeCloseTo(0.5);
   });
 
-  test('personne de tapé à temps : ils repartent, d’autres sortent pour le même calcul', () => {
-    const field = fieldOf('debutant');
+  test('personne de tapé à temps : ils repartent, puis ressortent pour le même calcul', () => {
+    const field = fieldOf('difficile');
     raise(field);
-    expect(field.tick(3000)).toBe('escaped');
+    expect(field.tick(1800)).toBe('escaped');
     expect(field.monsters).toEqual([]);
     raise(field);
     expect(field.monsters.filter(monster => monster.correct).map(monster => monster.value)).toEqual(
@@ -232,13 +244,44 @@ describe('MultiPop : les monstres accélèrent à chaque bonne réponse', () => 
     expect(field.upMs).toBe(1800 * FASTEST);
   });
 
-  test('une erreur ou des monstres repartis à temps : le rythme ne change pas', () => {
+  test('Débutant : jamais plus court que 75 % du temps du niveau', () => {
     const field = fieldOf('debutant');
+    for (let answer = 0; answer < 30; answer++) solveOnce(field);
+    expect(field.upMs).toBe(4000 * 0.75);
+  });
+
+  test('une erreur : le rythme ne change pas', () => {
+    const field = fieldOf('moyen');
+    solveOnce(field);
     raise(field);
-    const wrong = field.monsters.find(monster => !monster.correct);
-    field.whack(wrong.hole);
-    expect(field.tick(3000)).toBe('escaped');
-    expect(field.upMs).toBe(3000);
+    field.whack(field.monsters.find(monster => !monster.correct).hole);
+    expect(field.upMs).toBe(2500 * SPEED_UP);
+  });
+
+  test('Débutant et Moyen : une sortie ratée rend deux crans, sans dépasser le temps du niveau', () => {
+    for (const [level, levelMs] of [
+      ['debutant', 4000],
+      ['moyen', 2500],
+    ]) {
+      const field = fieldOf(level);
+      for (let answer = 0; answer < 3; answer++) solveOnce(field);
+      expect(field.upMs).toBeCloseTo(levelMs * SPEED_UP ** 3, 6);
+      raise(field);
+      expect(field.tick(field.upMs)).toBe('escaped');
+      expect(field.upMs).toBeCloseTo(levelMs * SPEED_UP, 6);
+      raise(field);
+      expect(field.tick(field.upMs)).toBe('escaped');
+      expect(field.upMs).toBe(levelMs);
+    }
+    expect(SLOW_DOWN).toBeCloseTo(SPEED_UP ** 2, 10);
+  });
+
+  test('Difficile : une sortie ratée ne ralentit pas', () => {
+    const field = fieldOf('difficile');
+    solveOnce(field);
+    raise(field);
+    expect(field.tick(1800 * SPEED_UP)).toBe('escaped');
+    expect(field.upMs).toBe(1800 * SPEED_UP);
   });
 });
 
@@ -318,5 +361,90 @@ describe('MultiPop : l’ami qui sort avec les monstres', () => {
     raise(field);
     expect(field.monsters).toHaveLength(9);
     expect(field.friend).toBeNull();
+  });
+});
+
+describe('MultiPop : ce qui revient après une sortie ratée, selon le niveau', () => {
+  // Monstres d'une sortie : terrier et nombre, rangés par terrier
+  const lineup = field => field.monsters.map(({ hole, value }) => ({ hole, value }));
+  // Nombres tirés au hasard à chaque sortie : la bonne (12) et deux mauvaises différentes
+  let draws = 0;
+  const changingAnswers = () => {
+    draws += 1;
+    return [12, 100 + draws, 200 + draws];
+  };
+  const fieldWith = (retry, friendChance = 1) => {
+    const field = new MonsterField({
+      count: 3,
+      upMs: 3000,
+      solvedMs: SOLVED_MS,
+      friendChance,
+      retry,
+    });
+    field.ask(12, changingAnswers);
+    return field;
+  };
+  const escapeAndRaise = field => {
+    expect(field.tick(field.upMs)).toBe('escaped');
+    raise(field);
+  };
+
+  test('Débutant (même sortie) : mêmes nombres, mêmes terriers, même ami', () => {
+    for (let turn = 0; turn < 20; turn++) {
+      const field = fieldWith(RETRY.same);
+      raise(field);
+      expect(field.comeback).toBe(false);
+      const before = lineup(field);
+      const friendHole = field.friend.hole;
+      field.whack(field.monsters.find(monster => !monster.correct).hole);
+      escapeAndRaise(field);
+      expect(field.comeback).toBe(true);
+      expect(lineup(field)).toEqual(before);
+      expect(field.friend).toEqual({ hole: friendHole, downAt: null });
+      // Le mauvais tapé avant ressort aussi : la sortie revient entière
+      expect(field.upMonsters()).toHaveLength(3);
+    }
+  });
+
+  test('Moyen (mêmes monstres ailleurs) : mêmes nombres, aucun dans son terrier d’avant', () => {
+    for (let turn = 0; turn < 50; turn++) {
+      const field = fieldWith(RETRY.move);
+      raise(field);
+      const holeOf = new Map(field.monsters.map(({ value, hole }) => [value, hole]));
+      escapeAndRaise(field);
+      expect(field.comeback).toBe(true);
+      expect(field.monsters.map(({ value }) => value).sort()).toEqual([...holeOf.keys()].sort());
+      for (const { value, hole } of field.monsters) expect(hole).not.toBe(holeOf.get(value));
+      expect(field.friend).not.toBeNull();
+      expect(field.monsters.map(({ hole }) => hole)).not.toContain(field.friend.hole);
+    }
+  });
+
+  test('Moyen : pas d’ami avant, pas d’ami après', () => {
+    const field = fieldWith(RETRY.move, 0);
+    raise(field);
+    escapeAndRaise(field);
+    expect(field.friend).toBeNull();
+  });
+
+  test('Difficile (sortie neuve) : d’autres nombres', () => {
+    const field = fieldWith(RETRY.fresh);
+    raise(field);
+    const before = field.monsters.map(({ value }) => value);
+    escapeAndRaise(field);
+    expect(field.comeback).toBe(false);
+    expect(field.monsters.map(({ value }) => value)).not.toEqual(before);
+  });
+
+  test('un nouveau calcul : une sortie neuve, même en Débutant', () => {
+    const field = fieldWith(RETRY.same);
+    raise(field);
+    field.whack(field.monsters.find(monster => monster.correct).hole);
+    expect(field.tick(SOLVED_MS)).toBe('solved-done');
+    field.ask(12, changingAnswers);
+    const drawsBefore = draws;
+    raise(field);
+    expect(field.comeback).toBe(false);
+    expect(draws).toBe(drawsBefore + 1);
   });
 });
