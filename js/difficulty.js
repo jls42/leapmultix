@@ -14,7 +14,11 @@
 // Rythme de l'Arcade : une vague de MultiInvaders met waveSeconds à descendre jusqu'à la
 // fusée, sur tous les écrans ; le serpent de MultiSnake avance d'une case toutes les
 // snakeStepMs au départ (sur ordinateur) ; monstersUp monstres de MultiPop sortent ensemble et
-// restent monsterSeconds ; la cage de MultiGoal porte goalTargets cibles et son gardien avance
+// restent monsterSeconds, puis de moins en moins à chaque bonne réponse, jusqu'à monsterFastest
+// fois ce temps ; personne de tapé à temps, monsterRetry dit ce qui revient (même sortie, mêmes
+// monstres dans d'autres terriers, ou sortie neuve : js/multipop-engine.js). Débutant plus lent
+// et plus stable depuis décembre 2026 (un adulte trouvait que les monstres changeaient de tête
+// et de nombre trop vite) ; la cage de MultiGoal porte goalTargets cibles et son gardien avance
 // de keeperSpeed largeurs de cage par seconde ; une rangée de portes de MultiTurbo met
 // laneSeconds à descendre jusqu'à la voiture (plus long que les monstres de MultiPop : il faut
 // lire trois nombres puis déplacer la voiture, et le turbo évite l'attente à qui a trouvé).
@@ -29,7 +33,9 @@ const DIFFICULTY_SETTINGS = {
     waveSeconds: 60,
     snakeStepMs: 500,
     monstersUp: 3,
-    monsterSeconds: 3,
+    monsterSeconds: 4,
+    monsterFastest: 0.75,
+    monsterRetry: 'same',
     goalTargets: 3,
     keeperSpeed: 0.22,
     laneSeconds: 6,
@@ -47,6 +53,8 @@ const DIFFICULTY_SETTINGS = {
     snakeStepMs: 400,
     monstersUp: 4,
     monsterSeconds: 2.5,
+    monsterFastest: 0.6,
+    monsterRetry: 'move',
     goalTargets: 4,
     keeperSpeed: 0.35,
     laneSeconds: 4.5,
@@ -64,6 +72,8 @@ const DIFFICULTY_SETTINGS = {
     snakeStepMs: 320,
     monstersUp: 5,
     monsterSeconds: 1.8,
+    monsterFastest: 0.6,
+    monsterRetry: 'fresh',
     goalTargets: 6,
     keeperSpeed: 0.5,
     laneSeconds: 3.5,
