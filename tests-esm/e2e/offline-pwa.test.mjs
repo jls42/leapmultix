@@ -19,6 +19,9 @@ import { createUserAndSkipIntro, pause } from '../helpers/game-session.mjs';
 const ROOT = path.resolve(fileURLToPath(import.meta.url), '../../..');
 
 const GENERATED_MAP = 'assets/generated-images/image-map.json';
+// Badges de Google Play : pas préchargés, leur lien demande Internet (scripts/precache-list.mjs)
+const ONLINE_ONLY = '/assets/google-play/badge-';
+
 /** Clic direct sur un bouton, une fois visible */
 async function press(page, selector) {
   const button = await page.waitForSelector(selector, { visible: true, timeout: 10000 });
@@ -100,6 +103,23 @@ async function cutNetwork(browser, page, server) {
   }
 }
 
+/**
+ * Retire les copies des badges : affichés avant la coupure, ils sont gardés ou non selon la
+ * vitesse de la machine. Absents à chaque fois, le test ne dépend plus d'elle.
+ */
+async function forgetBadges(page) {
+  await page.evaluate(async prefix => {
+    const names = await caches.keys();
+    const stores = await Promise.all(names.map(name => caches.open(name)));
+    const forget = async store => {
+      const kept = await store.keys();
+      const badges = kept.filter(({ url }) => new URL(url).pathname.startsWith(prefix));
+      await Promise.all(badges.map(badge => store.delete(badge)));
+    };
+    await Promise.all(stores.map(forget));
+  }, ONLINE_ONLY);
+}
+
 /** Ouvre le profil créé en ligne ; la vidéo d'accueil, absente hors ligne, se referme seule */
 async function openPlayer(page) {
   await press(page, '.user-container .user-tile');
@@ -148,6 +168,7 @@ describe('Hors ligne après une première visite', () => {
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null, {
       timeout: 90000,
     });
+    await forgetBadges(page);
     await cutNetwork(browser, page, server);
   }, 150000);
 
@@ -214,7 +235,19 @@ describe('Hors ligne après une première visite', () => {
     // carte et leurs variantes n'existent pas : la page prend alors les originaux, gardés
     const generated = fs.existsSync(path.resolve(ROOT, GENERATED_MAP));
     const absent = /^\/assets\/(?:generated-images\/|images\/image-map\.json)/;
-    expect(failures.filter(failure => generated || !absent.test(failure))).toEqual([]);
+    const unexpected = failures.filter(
+      failure => !failure.startsWith(ONLINE_ONLY) && (generated || !absent.test(failure))
+    );
+    expect(unexpected).toEqual([]);
     expect(errors).toEqual([]);
+  });
+
+  test('un badge de Google Play absent hors ligne ne laisse pas d’image cassée', async () => {
+    const broken = await page.$$eval('img[data-play-badge]', images =>
+      images
+        .filter(img => img.complete && img.naturalWidth === 0 && !img.closest('a[hidden]'))
+        .map(img => img.src)
+    );
+    expect(broken).toEqual([]);
   });
 });
