@@ -138,6 +138,8 @@ LeapMultix oferuje kompleksowe ćwiczenia z 4 działań arytmetycznych we **wszy
 | Na czas    | ✅  | ✅  | ✅  | ✅  |
 | Arcade     | ✅  | ✅  | ✅  | ✅  |
 
+Na ekranie głównym przełącznik działań pozwala wybrać mnożenie (×), dodawanie (+), odejmowanie (−) albo dzielenie (÷). Wybrany potem tryb gry korzysta z tego działania. Przełącznik „Mieszaj” tuż pod spodem pozwala wybrać kilka działań: Quiz, Wyzwanie i Salon gier mieszają wtedy pytania. Przycisk „Tabliczki”, u góry ekranu albo w menu, pozwala ćwiczyć aż do mnożenia przez 12.
+
 ### 🌍 Funkcje przekrojowe
 
 - **Wielu użytkowników**: osobny profil dla każdego dziecka wraz z jego postępami; na komputerze klasowym imiona są sortowane, filtr pojawia się od 10 graczy, kosz przechowuje dane przez 30 dni, a dane graczy można zapisać do pliku

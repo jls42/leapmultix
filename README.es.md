@@ -138,6 +138,8 @@ LeapMultix ofrece un entrenamiento completo con las 4 operaciones aritméticas e
 | Crono          | ✅  | ✅  | ✅  | ✅  |
 | Arcade         | ✅  | ✅  | ✅  | ✅  |
 
+En la pantalla de inicio, el selector de operación permite elegir la multiplicación (×), la suma (+), la resta (−) o la división (÷). El modo de juego que elijas después usa esa operación. El interruptor «Mezclar», justo debajo, permite elegir varias: Quiz, Desafío y Arcade mezclan entonces sus preguntas. El botón «Tablas», arriba en la pantalla o en el menú, permite llegar hasta la tabla del 12.
+
 ### 🌍 Características transversales
 
 - **Múltiples usuarios**: un perfil por niño, con su progreso; en un equipo de clase, nombres ordenados, filtro a partir de 10 jugadores, papelera durante 30 días y copia de seguridad de los jugadores en un archivo

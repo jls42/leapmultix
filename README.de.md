@@ -138,6 +138,8 @@ LeapMultix bietet in **allen Modi** ein umfassendes Training der vier Grundreche
 | Zeitmodus       | ✅  | ✅  | ✅  | ✅  |
 | Arcade          | ✅  | ✅  | ✅  | ✅  |
 
+Auf dem Startbildschirm lässt sich über die Rechenart-Auswahl die Multiplikation (×), die Addition (+), die Subtraktion (−) oder die Division (÷) wählen. Der anschließend gewählte Spielmodus verwendet diese Rechenart. Mit dem Schalter „Mischen“ direkt darunter lassen sich mehrere wählen: Quiz, Challenge und Arcade mischen dann ihre Aufgaben. Über die Schaltfläche „Reihen“ oben auf dem Bildschirm oder im Menü geht es bis zur 12er-Reihe.
+
 ### 🌍 Modusübergreifende Funktionen
 
 - **Mehrere Benutzer**: ein Profil pro Kind mit seinem Fortschritt; auf einem Klassenrechner sortierte Vornamen, Filter ab 10 Spielern, ein Papierkorb mit 30 Tagen Aufbewahrungsfrist und Sicherung der Spieler in einer Datei

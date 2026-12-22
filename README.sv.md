@@ -138,6 +138,8 @@ LeapMultix erbjuder fullständig träning i de fyra räknesätten i **alla läge
 | Tidtagning | ✅  | ✅  | ✅  | ✅  |
 | Arkad      | ✅  | ✅  | ✅  | ✅  |
 
+På startsidan väljer du räknesätt: multiplikation (×), addition (+), subtraktion (−) eller division (÷). Det spelläge du sedan väljer använder det räknesättet. Med reglaget ”Blanda” strax under väljer du flera: Quiz, Utmaning och Arkad blandar då sina frågor. Med knappen ”Tabeller”, högst upp på skärmen eller i menyn, kan du gå ända till 12:ans tabell.
+
 ### 🌍 Övergripande funktioner
 
 - **Flera användare**: en profil per barn med individuella framsteg; på en klassrumsdator sorteras förnamnen, filtrering aktiveras från 10 spelare, papperskorgen sparar i 30 dagar och spelarna kan säkerhetskopieras till en fil

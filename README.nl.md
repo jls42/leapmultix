@@ -136,6 +136,8 @@ LeapMultix biedt in **alle modi** een volledige training van de 4 rekenbewerking
 | Tijd       | ✅  | ✅  | ✅  | ✅  |
 | Arcade     | ✅  | ✅  | ✅  | ✅  |
 
+Op het startscherm kies je met de bewerkingskiezer vermenigvuldigen (×), optellen (+), aftrekken (−) of delen (÷). De spelmodus die je daarna kiest, gebruikt die bewerking. Met de schakelaar ‘Mixen’ er vlak onder kies je er meer: Quiz, Uitdaging en Arcade mixen dan hun vragen. Met de knop ‘Tafels’, boven in het scherm of in het menu, ga je tot en met de tafel van 12.
+
 ### 🌍 Algemene functies
 
 - **Meerdere gebruikers**: één profiel per kind, met de voortgang; op een computer in de klas worden voornamen gesorteerd, verschijnt vanaf 10 spelers een filter, is er een prullenbak met een bewaartermijn van 30 dagen en kunnen spelers in een bestand worden opgeslagen

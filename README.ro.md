@@ -138,6 +138,8 @@ LeapMultix oferă exersarea completă a celor 4 operații aritmetice în **toate
 | Cronometru  | ✅  | ✅  | ✅  | ✅  |
 | Arcade      | ✅  | ✅  | ✅  | ✅  |
 
+Pe ecranul principal, selectorul de operații permite alegerea înmulțirii (×), a adunării (+), a scăderii (−) sau a împărțirii (÷). Modul de joc ales apoi folosește această operație. Comutatorul „Amestecă”, chiar dedesubt, permite alegerea mai multora: Quiz, Provocare și Arcade își amestecă atunci întrebările. Butonul „Table”, din partea de sus a ecranului sau din meniu, permite să mergi până la tabla lui 12.
+
 ### 🌍 Funcționalități generale
 
 - **Mai mulți utilizatori**: câte un profil pentru fiecare copil, cu progresul său; pe un calculator din clasă, prenumele sunt sortate, filtrul apare de la 10 jucători, coșul păstrează elementele timp de 30 de zile, iar jucătorii pot fi salvați într-un fișier

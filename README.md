@@ -137,6 +137,8 @@ LeapMultix provides comprehensive practice with all 4 arithmetic operations in *
 | Chrono    | ✅  | ✅  | ✅  | ✅  |
 | Arcade    | ✅  | ✅  | ✅  | ✅  |
 
+On the home screen, the operation selector lets you choose multiplication (×), addition (+), subtraction (−) or division (÷). The game mode you pick next uses that operation. The “Mix” switch just below lets you pick several: Quiz, Challenge and Arcade then mix their questions. The “Tables” button, at the top of the screen or in the menu, lets you go up to the 12 times table.
+
 ### 🌍 Cross-Cutting Features
 
 - **Multiple users**: one profile per child, with their progress; on a classroom computer, first names are sorted, a filter appears from 10 players onward, deleted profiles remain in the trash for 30 days, and player data can be saved to a file
