@@ -24,7 +24,7 @@ const ROOT = path.resolve(fileURLToPath(import.meta.url), '../../..');
 const SW_SOURCE = fs.readFileSync(path.resolve(ROOT, 'sw.js'), 'utf8');
 const NETWORK_TIMEOUT_MS = Number(/const NETWORK_TIMEOUT_MS = (\d+);/.exec(SW_SOURCE)?.[1] ?? 4000);
 const STEP_LIMIT_MS = NETWORK_TIMEOUT_MS + 2000;
-// Deux copies servies au même délai arrivent à la page dans un ordre quelconque
+// Deux copies servies au même délai se suivent dans un ordre quelconque
 const SAME_MOMENT_MS = 250;
 // Version du service worker : ses adresses ?v=<VERSION> viennent toujours de leur copie
 const SW_VERSION = /^const VERSION = '([^']+)';/m.exec(SW_SOURCE)[1];
@@ -171,16 +171,16 @@ describe('3G bridée qui répond : le réseau l’emporte', () => {
     await pageSession.send('Network.enable');
     // Ce que reçoit la page ; l'en-tête Date dit si la réponse vient d'arriver du serveur
     const origin = new URL(server.url).origin;
-    const sentAt = new Map();
-    pageSession.on('Network.requestWillBeSent', ({ requestId, timestamp }) =>
-      sentAt.set(requestId, timestamp)
-    );
-    pageSession.on('Network.responseReceived', ({ requestId, timestamp, type, response }) => {
+    pageSession.on('Network.responseReceived', ({ type, response }) => {
       if (!['Document', 'Script', 'Stylesheet'].includes(type)) return;
       if (!response.url.startsWith(origin)) return;
       const date = Date.parse(response.headers.date ?? response.headers.Date ?? '');
-      const waitedMs = Math.round((timestamp - sentAt.get(requestId)) * 1000);
-      responses.push({ type, url: response.url, date, waitedMs, at: timestamp * 1000 });
+      // Demandée au service worker, puis servie par lui : la page, elle, reçoit parfois un
+      // fichier plusieurs secondes après
+      const { requestTime, workerFetchStart, workerRespondWithSettled } = response.timing ?? {};
+      const askedAt = requestTime * 1000 + workerFetchStart;
+      const servedAt = requestTime * 1000 + workerRespondWithSettled;
+      responses.push({ type, url: response.url, date, askedAt, servedAt });
     });
     // La première visite est ancienne : une copie gardée porterait sa date
     await new Promise(resolve => setTimeout(resolve, 3000));
@@ -215,10 +215,12 @@ describe('3G bridée qui répond : le réseau l’emporte', () => {
     // Une machine chargée peut faire attendre un fichier plus que le délai : sa copie est alors la
     // règle du jeu, et celle des fichiers demandés ensuite (réseau tenu pour muet jusqu'à sa
     // réponse). Avant ce premier délai dépassé, aucune copie : le réseau doit avoir sa chance.
+    const deadlines = unversioned
+      .filter(({ askedAt, servedAt }) => servedAt - askedAt >= NETWORK_TIMEOUT_MS)
+      .map(({ askedAt }) => askedAt + NETWORK_TIMEOUT_MS);
+    const allowedFrom = Math.min(...deadlines) - SAME_MOMENT_MS;
     const copies = unversioned.filter(response => !fresh(response));
-    const overdue = copies.filter(({ waitedMs }) => waitedMs >= NETWORK_TIMEOUT_MS);
-    const allowedFrom = Math.min(...overdue.map(({ at }) => at)) - SAME_MOMENT_MS;
-    expect(copies.filter(({ at }) => at < allowedFrom).map(({ url }) => url)).toEqual([]);
+    expect(copies.filter(r => !(r.servedAt >= allowedFrom)).map(r => r.url)).toEqual([]);
   });
 
   test('les fichiers de cette version (?v=) viennent de leur copie, même quand le réseau répond', () => {
