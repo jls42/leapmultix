@@ -28,6 +28,8 @@ const TABLES = expectedTables('transcripts');
 const NUMBERS_IN_DIGITS = TABLES.take('numbersInDigits');
 /** [langue, phrase, transcription de Whisper, à réécouter ou non] */
 const HEARD = TABLES.take('thousandsAndSpellings');
+/** Même forme : le signe du calcul, avec les bons nombres */
+const SIGNS = TABLES.take('calculationSigns');
 
 describe('Nombres en lettres ramenés en chiffres', () => {
   test.each(NUMBERS_IN_DIGITS)('%s : %s', (lang, text, expected) => {
@@ -42,6 +44,19 @@ describe('Séparateur des milliers écrit par Whisper', () => {
       expect(compareTranscript(expected, heard, lang).flagged).toBe(flagged);
     }
   );
+});
+
+describe('Signe du calcul, les nombres étant justes', () => {
+  test.each(SIGNS)('%s : « %s » entendu « %s » : à réécouter %s', (lang, text, heard, flagged) => {
+    const result = compareTranscript(text, heard, lang);
+    expect(result).toMatchObject({ numbersMatch: true, operatorsMatch: !flagged, flagged });
+  });
+
+  test('chaque langue de la voix voit un signe changé', () => {
+    const voices = JSON.parse(fs.readFileSync('scripts/voice/voices.json', 'utf8'));
+    const seen = new Set(SIGNS.filter(([, , , flagged]) => flagged).map(([lang]) => lang));
+    expect(Object.keys(voices).filter(lang => !seen.has(lang))).toEqual([]);
+  });
 });
 
 describe('Transcription comparée à la phrase', () => {

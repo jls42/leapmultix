@@ -543,6 +543,8 @@ Avant de générer toute une langue avec une nouvelle voix, quelques voix candid
      nombres entendus différents de la phrase, phrase trop différente ou durée anormale.
    - **Ce qui est signalé** :
      - un nombre entendu différent, en trop ou en moins ;
+     - un signe entendu pour un autre, ou pas entendu (« 20 mois 6 » pour « 20 moins 6 »), dans
+       chaque langue de la voix, même quand les nombres sont justes ;
      - une phrase éloignée : en français, sous 0,5 de ressemblance, à cause des homophones de
        Whisper ; en anglais et en espagnol, sous 0,85 ou plus d'un mot en trop,
        réglé sur les 7 437 clips de Jane (attaques de mot ratées, charabia inventé) ;
