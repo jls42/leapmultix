@@ -3,7 +3,7 @@
     {
       "provider": "mistral",
       "voice": "marie",
-      "version": "marie-v1-2",
+      "version": "marie-v1-3",
       "voiceId": "e0580ce5-e63c-4cbe-88c8-a983b80c5f1f",
       "voiceName": "Marie - Curious",
       "model": "voxtral-mini-tts-2603",
@@ -95,7 +95,7 @@
     {
       "provider": "google",
       "voice": "sulafat",
-      "version": "sulafat-v1-3",
+      "version": "sulafat-v1-4",
       "voiceId": "fr-FR-Chirp3-HD-Sulafat",
       "voiceName": "Sulafat (Chirp 3 HD)",
       "languageCode": "fr-FR",
@@ -114,6 +114,7 @@
         "10 moins combien égale 3 ?": "Dix moins combien égale 3 ?",
         "Combien font 2 moins 1 ?": "Combien font 2 moins un ?",
         "Combien font 5 moins 1 ?": "Combien font 5 moins un ?",
+        "Combien font 1 moins 1 ?": "Combien font un moins un ?",
         "Combien font 6 moins 1 ?": "Combien font 6 moins un ?",
         "Combien font 7 moins 1 ?": "Combien font 7 moins un ?",
         "Combien font 12 moins 1 ?": "Combien font 12 moins un ?",

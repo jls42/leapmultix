@@ -93,5 +93,7 @@ export async function flipCards(page, count) {
       }
     }
   );
+  // Vrai pour une grille pleine, comme celle de 12 cartes : une dernière rangée incomplète ferait
+  // échouer le test, jamais passer à tort
   return { size: corner.row * corner.col, places, contents };
 }

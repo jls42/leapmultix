@@ -15,7 +15,7 @@ place et ce qui vient ensuite.
   plus bas) :
   - **Français : « Lucie »**, ElevenLabs.
     - Voix de bibliothèque `YxrwjAKoUKULGd0g8K9Y`, avec un préavis de retrait de 730 jours ;
-      modèle Eleven v4 (`lucie-v4-1`, 6/12/2026), après Eleven v3 (`lucie-v3-3`).
+      modèle Eleven v4 (`lucie-v4-2`, 22/12/2026), après Eleven v3 (`lucie-v3-3`).
     - Retenue après un banc d'écoute ; un essai sur la table de 7 a été validé sur téléphone.
     - **Eleven v4, retenue par le propriétaire le 6/12/2026** après le banc `fr-eleven-v4`
       (26 phrases, v3 face à v4 et v4 Turbo) et l'écoute de la langue entière ; 7 clips que
@@ -360,13 +360,15 @@ CI publique : les clés des fournisseurs et le dépôt privé des voix n'en sort
   leur registre.
 
 **Voix** : `scripts/voice/voices.json` fixe, par langue, le fournisseur, la voix, le
-modèle, les réglages et l'encodage, sous une version (`lucie-v4-1` en français,
+modèle, les réglages et l'encodage, sous une version (`lucie-v4-2` en français,
 `sulafat-v1-1` en anglais et en espagnol). `scripts/voice/alternatives.json` fait de même
-pour les autres voix de chaque langue (`jane-v1-1`, Jane, en anglais ; `marie-v1-2`, Marie, et
-`sulafat-v1-3`, Sulafat, en français). Les versions du français ont changé le 27/09/2026 pour
+pour les autres voix de chaque langue (`jane-v1-1`, Jane, en anglais ; `marie-v1-3`, Marie, et
+`sulafat-v1-4`, Sulafat, en français). Les versions du français ont changé le 27/09/2026 pour
 l'élision de « de » (`lucie-v3-2` → `v3-3`, `marie-v1-1` → `v1-2`, `sulafat-v1-2` → `v1-3`) : un
 clip publié ne se réécrit pas. Le français est passé à Eleven v4 le 6/12/2026 (`lucie-v3-3` →
-`lucie-v4-1`).
+`lucie-v4-1`). Le 22/12/2026, les trois voix ont changé de version (`lucie-v4-2`, `marie-v1-3`,
+`sulafat-v1-4`) : 41 clips où Whisper n'entendait pas le calcul (« 20 mois 6 » pour « 20 moins
+6 ») ont été refaits (2, 14 et 25), les autres repris à l'identique.
 
 - Changer un réglage impose une nouvelle version : le générateur refuse de mélanger deux
   réglages sous une même version.

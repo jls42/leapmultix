@@ -812,7 +812,7 @@ export function editDistance(a, b) {
  * Ressemblance en dessous de laquelle un clip est à réécouter, même avec les bons nombres.
  * Basse exprès : Whisper confond souvent des homophones (« éclatent » / « éclates »,
  * « reste-t-il » / « restent-ils ») ; ce sont les nombres et les signes qui signalent un vrai
- * défaut : « 3 plus 4 » pour « 3 fois 4 » garde 0,8 de ressemblance.
+ * défaut : « 3 plus 4 » pour « 3 fois 4 » garde 0,67 de ressemblance.
  */
 export const MIN_SIMILARITY = 0.5;
 
@@ -856,24 +856,27 @@ const STRICT_BY_LANG = new Map(Object.entries(STRICT_LANGS));
 const WHISPER_SPELLINGS = Object.preventExtensions(
   new Map(
     Object.entries({
-      // Les signes, relevés sur les trois voix le 22/12/2026 : « 6 x 3 », « 12-7 » (le « + » une fois)
+      // Les signes, relevés sur les trois voix le 22/12/2026 : « 6 x 3 », « 12-7 » (le « + » une
+      // fois, collé au premier nombre : « 3+, 18 »)
       fr: [
         [/(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, ''],
         [/(\d)\s*[x×]\s*(?=\d)/gi, '$1 fois '],
         [/(\d)\s*-\s*(?=\d)/g, '$1 moins '],
-        [/(\d)\s*\+\s*(?=\d)/g, '$1 plus '],
+        [/(\d)\s*\+[\s,]*(?=\d)/g, '$1 plus '],
       ],
       en: [
         [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
         [/\bwatt\b/gi, 'what'],
         [/(\d)\s*-\s*(\d)/g, '$1 minus $2'],
         [/(\d)\s*[x×]\s*(\d)/gi, '$1 times $2'],
+        [/(\d)\s*\+[\s,]*(?=\d)/g, '$1 plus '],
       ],
       es: [
         [/(?<=\d)\.(?=\d{3}(?!\d))/g, ''],
         [/\b([2-9]0) y ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
         [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
         [/(\d)\s*[x×]\s*(\d)/gi, '$1 por $2'],
+        [/(\d)\s*\+[\s,]*(?=\d)/g, '$1 más '],
       ],
       // « Quanto a 4 mais 17? » pour « Quanto é… » (68 clips de Sulafat sur 1 907 : en phonèmes, ils se
       // disent comme ceux que Whisper écrit « é ») et « taboada », autre graphie de « tabuada »
@@ -884,6 +887,7 @@ const WHISPER_SPELLINGS = Object.preventExtensions(
         [/\b([2-9]0) e ([1-9])\b/g, (_match, tens, unit) => String(Number(tens) + Number(unit))],
         [/(\d)\s*-\s*(\d)/g, '$1 menos $2'],
         [/(\d)\s*[x×]\s*(\d)/gi, '$1 vezes $2'],
+        [/(\d)\s*\+[\s,]*(?=\d)/g, '$1 mais '],
       ],
     })
   )
