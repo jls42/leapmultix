@@ -24,7 +24,7 @@ racine du dépôt du jeu. Détails, codes de sortie et dépannage : [reference.m
 
 | Langue | Voix (version)           | Fournisseur                                            | Clé                  | Coût                                                             | Solde lisible             |
 | ------ | ------------------------ | ------------------------------------------------------ | -------------------- | ---------------------------------------------------------------- | ------------------------- |
-| fr     | Lucie (`lucie-v4-1`)     | ElevenLabs, Eleven v4                                  | `ELEVENLABS_API_KEY` | environ 0,44 crédit par caractère (en-tête `character-cost`)     | oui : `--reserve` protège |
+| fr     | Lucie (`lucie-v4-2`)     | ElevenLabs, Eleven v4                                  | `ELEVENLABS_API_KEY` | environ 0,44 crédit par caractère (en-tête `character-cost`)     | oui : `--reserve` protège |
 | en     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `en-GB-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | 30 $ le million de caractères, le premier million du mois offert | non                       |
 | es     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `es-ES-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
 | pt     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `pt-BR-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
@@ -34,15 +34,17 @@ racine du dépôt du jeu. Détails, codes de sortie et dépannage : [reference.m
 | ko     | Sulafat (`sulafat-v1-1`) | Google Cloud Text-to-Speech, `ko-KR-Chirp3-HD-Sulafat` | `GOOGLE_TTS_API_KEY` | idem ; nombres dits en lettres                                   | non                       |
 
 Lucie est passée d'Eleven v3 (`lucie-v3-3`, 0,53 crédit par caractère) à Eleven v4 le
-6/12/2026 : nouvelle version, toute la langue régénérée.
+6/12/2026 : nouvelle version, toute la langue régénérée. Le 22/12/2026, les trois voix du
+français ont changé de version (`lucie-v4-2`, `marie-v1-3`, `sulafat-v1-4`) : 41 clips où Whisper
+n'entendait pas le calcul ont été refaits, les autres repris à l'identique.
 
 `scripts/voice/voices.json` fixe, par langue, le fournisseur, la voix et la version.
 `generate.mjs` lit la clé du fournisseur de la voix.
 
 Mistral (Voxtral TTS, `MISTRAL_API_KEY`, 16 $ le million de caractères) reste branché : Jane
 (`jane-v1-1`), la voix anglaise jusqu'au passage à Sulafat, est une **autre voix** de
-l'anglais, au choix du joueur ; Marie (`marie-v1-2`, « Marie - Curious ») est une autre voix du
-français. Sulafat en français (`sulafat-v1-3`, `fr-FR-Chirp3-HD-Sulafat`) en est une autre, pour
+l'anglais, au choix du joueur ; Marie (`marie-v1-3`, « Marie - Curious ») est une autre voix du
+français. Sulafat en français (`sulafat-v1-4`, `fr-FR-Chirp3-HD-Sulafat`) en est une autre, pour
 garder la même voix d'une langue à l'autre.
 
 **Autres voix** : `scripts/voice/alternatives.json` déclare, par langue, les voix proposées en
@@ -145,6 +147,9 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
      (chaque paquet vérifié par son empreinte), ou passer `--python <interpréteur>`.
    - **Ce qui est signalé** (`transcript-compare.mjs`, `check.mjs`) :
      - un nombre entendu différent, en trop ou en moins ;
+     - un signe entendu pour un autre, ou pas entendu (« 3 plus 4 » pour « 3 fois 4 », « 20 mois
+       6 » pour « 20 moins 6 »), dans chaque langue de la voix, même quand les nombres sont
+       justes ;
      - une phrase éloignée. En français, sous 0,5 de ressemblance : Whisper y confond des
        homophones. En anglais et en espagnol, sous 0,85, ou plus d'un mot en
        trop : attaque de mot ratée (« Try » entendu « Cry », « Ten » entendu « hen »),
