@@ -3,7 +3,7 @@ name: shipping-a-version
 description: >-
   Mène une mise en ligne de LeapMultix de bout en bout, sans oublier d'étape : version montée
   (APP_VERSION et sw.js), batterie de vérification, PR, analyseurs lus par leur API jusqu'à
-  zéro remontée, accord et fusion, suivi du déploiement, contrôle de la prod, puis ce qui
+  zéro remontée, fusion, suivi du déploiement, contrôle de la prod, puis ce qui
   dépend d'une version en ligne (appli Android, captures, vidéo). À utiliser quand le
   propriétaire dit « on met en prod », « sors la version », « mise en ligne », « fusionne et
   vérifie la prod », ou pour reprendre une mise en ligne en cours. Pas pour publier l'appli
@@ -19,8 +19,9 @@ Un push sur `main` déploie le site (`.github/workflows/ci.yml` : `verify`, les 
 
 ## Règles
 
-- **L'accord du propriétaire, chaque fois** : un commit se propose et attend son oui. La fusion
-  est la sienne ; s'il la confie à la session, l'accord vaut pour la PR nommée, pas la suivante.
+- **L'accord du propriétaire pour chaque commit** : il se propose et attend son oui.
+- **La fusion revient à la session** (consigne du 22/12/2026), sans redemander, dès que les
+  conditions de l'étape 5 sont réunies. PR ouverte par une autre session : s'accorder avec elle.
 - **Fichiers sensibles** : un commit qui touche `.claude/`, `.github/`, les scripts de
   `package.json`, `deploy.sh`, `pull-from-s3.sh`, `scripts/voice/` ou `CLAUDE.md` attend un
   accord qui nomme ces fichiers, même pour corriger un retour d'analyseur.
@@ -39,7 +40,7 @@ Un push sur `main` déploie le site (`.github/workflows/ci.yml` : `verify`, les 
 - [ ] 2. Batterie complète, puis Chrome
 - [ ] 3. Commit proposé, accord, push, PR
 - [ ] 4. Analyseurs lus par leur API, jusqu'à zéro
-- [ ] 5. Accord de fusion, aucun déploiement en cours, fusion
+- [ ] 5. Conditions de fusion réunies, aucun déploiement en cours, fusion
 - [ ] 6. Déploiement suivi jusqu'au bout
 - [ ] 7. Prod contrôlée : version, écrans touchés, notes de main
 ```
@@ -97,8 +98,9 @@ Une remontée se corrige à la source, puis batterie, commit, push, et on revien
 
 ### 5. Fusion
 
-Quatre conditions : compteurs à zéro sur le dernier commit, contrôles verts, accord du
-propriétaire pour cette PR, aucun déploiement en cours
+Quatre conditions, chacune prouvée par une commande, jamais au jugé : compteurs à zéro sur le
+dernier commit, contrôles verts, accord de la session qui a ouvert la PR si c'en est une autre,
+aucun déploiement en cours
 (`gh run list --branch main --workflow ci.yml --limit 3` : trois lignes `completed`).
 Annoncer la durée avant de fusionner : la CI refait **toutes** les images dès que change une
 entrée de `scripts/generated-images-key.sh` (originaux, générateur, catalogue des sprites,
@@ -109,8 +111,8 @@ git diff --stat origin/main...HEAD -- assets/images scripts/generate-responsive-
   scripts/lib/in-sequence.cjs js/arcade-sprite-catalog.js js/core/seasons.js
 ```
 
-Le propriétaire fusionne en squash ; avec son accord, la session le fait sur le commit dont
-elle a lu les analyseurs : `gh pr merge <n> --squash --match-head-commit <sha>`.
+La session fusionne en squash, sur le commit dont elle a lu les analyseurs :
+`gh pr merge <n> --squash --match-head-commit <sha>`.
 
 ### 6. Déploiement
 

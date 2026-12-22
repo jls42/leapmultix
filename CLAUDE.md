@@ -97,8 +97,10 @@ Avant tout commit : `npm run format:check` (sinon `npm run format`), `npm run li
   fichiers que l'analyseur cite. L'exception ne couvre jamais `.github/`, les scripts de
   `package.json`, `deploy.sh`, `pull-from-s3.sh`, `scripts/voice/`, `.claude/`, ni `CLAUDE.md` (et
   ses liens `AGENTS.md`, `GEMINI.md`) : un retour d'analyseur qui les vise attend l'accord.
-- Jamais de commit sur `main` : une branche (`feat/…`, `fix/…`), poussée, puis une PR. Le
-  propriétaire fusionne lui-même.
+- Jamais de commit sur `main` : une branche (`feat/…`, `fix/…`), poussée, puis une PR. Claude la
+  fusionne en squash, toutes sessions confondues, et s'accorde d'abord avec celle qui l'a ouverte.
+  Avant : contrôles tous verts, retours tous lus, résultat prouvé par des tests ou des commandes,
+  jamais au jugé, et aucun déploiement en cours. Après : vérifier la mise en ligne.
 - Messages au format Conventional Commits, en français, à l'impératif, concis ; aucun outil d'IA
   nommé dans un commit ni dans une PR ; aucun secret.
 - Dépôt public : un correctif de sécurité dit ce qu'il change (« ci: identifiants AWS lus depuis
