@@ -1,7 +1,8 @@
 /* eslint-env jest, node */
 /**
- * MultiMemory lancé depuis le menu de l'Arcade, puis « Abandonner » : la partie est rendue et
- * son score remis à l'écran de fin (showArcadeGameOver), une seule fois. La victoire et la fin
+ * MultiMemory lancé depuis le menu de l'Arcade : ses cartes suivent la limite des tables du
+ * joueur (10 ou 12). Puis « Abandonner » : la partie est rendue et son score remis à l'écran de
+ * fin (showArcadeGameOver), une seule fois. La victoire et la fin
  * du temps sont dans multimemory-keyboard.esm.test.mjs.
  */
 import { describe, test, expect, beforeEach, afterEach, jest } from '@jest/globals';
@@ -10,12 +11,14 @@ import { fakeCanvasContext } from './helpers/touch-test-helpers.mjs';
 import { mockMemoryArcade } from './helpers/module-mocks.mjs';
 
 const showArcadeGameOver = jest.fn();
+/** Réglages du joueur, lus par le jeu à chaque lancement */
+let tablePreferences;
 mockMemoryArcade(jest, '../js', { showArcadeGameOver });
 jest.unstable_mockModule('../js/slides.js', () => ({ goToSlide: jest.fn() }));
 jest.unstable_mockModule('../js/mode-orchestrator.js', () => ({ setStartingMode: jest.fn() }));
 jest.unstable_mockModule('../js/core/userState.js', () => ({
   UserState: {
-    getCurrentUserData: () => ({ preferredOperator: '×' }),
+    getCurrentUserData: () => ({ preferredOperator: '×', tablePreferences }),
     updateUserData: () => false,
   },
 }));
@@ -40,6 +43,7 @@ beforeEach(() => {
   store.setCurrentLanguage('fr');
   showArcadeGameOver.mockClear();
   gameState.difficulty = 'debutant';
+  tablePreferences = undefined;
   jest.spyOn(AudioManager, 'isMuted').mockReturnValue(true);
   jest.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => undefined);
   jest.spyOn(console, 'log').mockImplementation(() => {});
@@ -54,6 +58,25 @@ afterEach(() => {
   jest.useRealTimers();
   jest.restoreAllMocks();
   gameState.difficulty = undefined;
+});
+
+describe('MultiMemory : la limite des tables du joueur', () => {
+  // Cent plateaux de quatre calculs : le plus grand nombre permis y tombe à coup sûr (il
+  // manquerait une fois sur mille milliards)
+  const BOARDS = 100;
+
+  test.each([
+    [12, { maxTable: 12 }],
+    [10, undefined],
+  ])('tables jusqu’à %i : les cartes multiplient jusque-là, jamais au-delà', (max, chosen) => {
+    tablePreferences = chosen;
+    const game = launch();
+    const multipliers = Array.from({ length: BOARDS }, () => {
+      game.createCards();
+      return game.cards.filter(({ type }) => type === 'operation').map(({ num2 }) => num2);
+    }).flat();
+    expect([Math.min(...multipliers), Math.max(...multipliers)]).toEqual([1, max]);
+  });
 });
 
 describe('MultiMemory : « Abandonner »', () => {
