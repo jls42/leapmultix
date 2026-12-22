@@ -1,7 +1,8 @@
 <details>
 <summary>Dit document is ook beschikbaar in andere talen</summary>
 
-- [Engels](./README.en.md)
+- [Engels](./README.md)
+- [Français](./README.fr.md)
 - [Spaans](./README.es.md)
 - [Portugees](./README.pt.md)
 - [Duits](./README.de.md)

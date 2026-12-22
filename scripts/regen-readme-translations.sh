@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# Régénère les traductions du README à partir de README.md (français, référence).
+# Régénère les traductions du README à partir de README.fr.md (français, référence).
+# L'anglais va dans README.md, la page que GitHub affiche ; les autres dans README.<langue>.md.
 #
 # Outil : aipmt (ai-powered-markdown-translator). Par défaut il passe par Gemini via
 # agy (--use_antigravity), sur le quota de l'abonnement Google : aucune clé d'API,
@@ -18,7 +19,8 @@
 #
 # Trois particularités de ce dépôt, prises en charge ici :
 #
-#   1. aipmt écrit « README-en.md » ; nos fichiers s'appellent « README.en.md ».
+#   1. aipmt écrit « README.fr-es.md » ; nos fichiers s'appellent « README.es.md », et
+#      « README.md » pour l'anglais.
 #      Le script renomme après chaque traduction réussie.
 #   2. aipmt refuse d'écrire un fichier douteux (jeton perdu, passage resté en
 #      français). C'est une sécurité, pas une panne : elle se déclenche parfois
@@ -34,7 +36,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/.."
 
-SOURCE=README.md
+SOURCE=README.fr.md
 LANGUE_SOURCE=fr
 LANGUES_PAR_DEFAUT=(en es pt de zh hi ar it sv pl nl ro ja ko)
 PROVIDER="${AIPMT_PROVIDER:---use_antigravity}"
@@ -90,7 +92,8 @@ echo
 
 for langue in "${langues[@]}"; do
   cible="README.${langue}.md"
-  intermediaire="README-${langue}.md"
+  [[ "$langue" == en ]] && cible=README.md
+  intermediaire="${SOURCE%.md}-${langue}.md"
   reussi=0
 
   for essai in $(seq 1 "$ESSAIS"); do

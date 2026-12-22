@@ -1,7 +1,8 @@
 <details>
 <summary>يتوفر هذا المستند أيضًا بلغات أخرى</summary>
 
-- [الإنجليزية](./README.en.md)
+- [الإنجليزية](./README.md)
+- [Français](./README.fr.md)
 - [الإسبانية](./README.es.md)
 - [البرتغالية](./README.pt.md)
 - [الألمانية](./README.de.md)

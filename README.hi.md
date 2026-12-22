@@ -1,7 +1,8 @@
 <details>
 <summary>यह दस्तावेज़ अन्य भाषाओं में भी उपलब्ध है</summary>
 
-- [अंग्रेज़ी](./README.en.md)
+- [अंग्रेज़ी](./README.md)
+- [Français](./README.fr.md)
 - [स्पेनी](./README.es.md)
 - [पुर्तगाली](./README.pt.md)
 - [जर्मन](./README.de.md)

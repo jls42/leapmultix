@@ -1,7 +1,8 @@
 <details>
 <summary>Detta dokument finns även på andra språk</summary>
 
-- [Engelska](./README.en.md)
+- [Engelska](./README.md)
+- [Français](./README.fr.md)
 - [Spanska](./README.es.md)
 - [Portugisiska](./README.pt.md)
 - [Tyska](./README.de.md)

@@ -135,7 +135,8 @@ git -C ../leapmultix-android status --short   # rien d'autre que les captures at
   Un ordre ou une capture qui change s'y reporte : `grep -n "store/fiche/captures" README*.md`.
 - **Jeu** : `docs/media/*.webp` est une autre série (2560 × 1600, prise sur ce dépôt à la
   taille d'un ordinateur, à la souris). Ce script ne la fait pas : chaque image y a été
-  choisie à la main. Ses textes alternatifs sont dans `README.md` et ses quatorze traductions.
+  choisie à la main. Ses textes alternatifs sont dans `README.fr.md` et ses quatorze
+  traductions (l'anglais : `README.md`).
 
 ### 9. Téléverser
 

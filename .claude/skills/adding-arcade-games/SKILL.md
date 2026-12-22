@@ -98,7 +98,7 @@ La liste vieillit : la refaire par recherche (fichiers qui citent le dernier jeu
 Chercher aussi le nombre de jeux, en chiffres et en lettres : « 7 mini-jeux », « sept jeux ».
 
 ```bash
-D="js css tests-esm scripts assets/translations .claude README.md index.html modes.html sw.js"
+D="js css tests-esm scripts assets/translations .claude README.fr.md index.html modes.html sw.js"
 comm -23 <(command grep -rli multiturbo $D | sort) <(command grep -rli "<nouveau>" $D | sort)
 ```
 
@@ -120,8 +120,8 @@ comm -23 <(command grep -rli multiturbo $D | sort) <(command grep -rli "<nouveau
 - **Styles** : `css/game.css` (teinte de la tuile, `data-game`), `css/arcade.css` et
   `css/landscape-phone.css` (grille du menu).
 - **Pages hors du jeu** : `index.html` (balises meta, données structurées, « À propos », FAQ),
-  `modes.html` (la section du jeu, avec son logo), `manifest.json`, `llms.txt`, `README.md` et
-  ses quatorze traductions, `docs/media/`.
+  `modes.html` (la section du jeu, avec son logo), `manifest.json`, `llms.txt`, `README.fr.md` et
+  ses quatorze traductions (l'anglais : `README.md`), `docs/media/`.
 - **Hors ligne et version** : `sw.js`, `js/cache-updater.js` (étape 8). **Tests** : étape 6.
 - **Guides** (commit à part) : `CLAUDE.md`, `.claude/rules/architecture.md`, les skills
   `dressing-for-events` et `filming-store-video`, le lot du son.
@@ -129,7 +129,7 @@ comm -23 <(command grep -rli multiturbo $D | sort) <(command grep -rli "<nouveau
 ### 5. Textes et pages
 
 Les trois langues ensemble, puis `npm run i18n:compare`. Un texte changé ne doit pas être lu à
-voix haute : le verrou `tests-esm/voice/corpus.esm.test.mjs` le dit. README : `README.md`, la
+voix haute : le verrou `tests-esm/voice/corpus.esm.test.mjs` le dit. README : `README.fr.md`, la
 capture du menu (`docs/media/07-arcade.webp`), celle du jeu (`docs/media/17-multiturbo.webp`),
 puis les traductions (`npm run i18n:readme` ; tests `tests-esm/scripts/readme-*.test.mjs`).
 

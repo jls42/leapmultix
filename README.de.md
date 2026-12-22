@@ -1,7 +1,8 @@
 <details>
 <summary>Dieses Dokument ist auch in anderen Sprachen verfügbar</summary>
 
-- [Englisch](./README.en.md)
+- [Englisch](./README.md)
+- [Français](./README.fr.md)
 - [Spanisch](./README.es.md)
 - [Portugiesisch](./README.pt.md)
 - [Deutsch](./README.de.md)

@@ -103,8 +103,8 @@ describe('Les README du dépôt', () => {
   });
 
   test('chaque traduction a les titres et les liens internes du français', () => {
-    const source = fs.readFileSync('README.md', 'utf8');
-    for (const file of readmes.filter(name => name !== 'README.md')) {
+    const source = fs.readFileSync('README.fr.md', 'utf8');
+    for (const file of readmes.filter(name => name !== 'README.fr.md')) {
       expect(() => alignLinks(source, fs.readFileSync(file, 'utf8'))).not.toThrow();
     }
   });

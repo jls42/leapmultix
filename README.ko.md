@@ -1,7 +1,8 @@
 <details>
 <summary>이 문서는 다른 언어로도 제공됩니다</summary>
 
-- [영어](./README.en.md)
+- [영어](./README.md)
+- [Français](./README.fr.md)
 - [스페인어](./README.es.md)
 - [포르투갈어](./README.pt.md)
 - [독일어](./README.de.md)

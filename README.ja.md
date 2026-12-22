@@ -1,7 +1,8 @@
 <details>
 <summary>このドキュメントは他の言語でもご利用いただけます</summary>
 
-- [英語](./README.en.md)
+- [英語](./README.md)
+- [Français](./README.fr.md)
 - [スペイン語](./README.es.md)
 - [ポルトガル語](./README.pt.md)
 - [ドイツ語](./README.de.md)

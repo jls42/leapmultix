@@ -1,7 +1,8 @@
 <details>
 <summary>本文档还提供其他语言版本</summary>
 
-- [英语](./README.en.md)
+- [英语](./README.md)
+- [Français](./README.fr.md)
 - [西班牙语](./README.es.md)
 - [葡萄牙语](./README.pt.md)
 - [德语](./README.de.md)
