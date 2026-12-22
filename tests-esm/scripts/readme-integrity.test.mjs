@@ -13,11 +13,11 @@ import path from 'node:path';
 import { codeBlocks, integrityProblems, links } from '../../scripts/readme-integrity.mjs';
 
 const SCRIPT = path.resolve('scripts/readme-integrity.mjs');
-const SOURCE = fs.readFileSync('README.md', 'utf8');
-const ENGLISH = fs.readFileSync('README.en.md', 'utf8');
+const SOURCE = fs.readFileSync('README.fr.md', 'utf8');
+const ENGLISH = fs.readFileSync('README.md', 'utf8');
 const TRANSLATIONS = fs
   .readdirSync('.')
-  .filter(name => /^README\.[a-z]{2}\.md$/.test(name))
+  .filter(name => /^README(\.[a-z]{2})?\.md$/.test(name) && name !== 'README.fr.md')
   .sort();
 
 describe('Traductions du dépôt', () => {
@@ -78,16 +78,16 @@ describe('Commande', () => {
   const check = (...args) => spawnSync(process.execPath, [SCRIPT, ...args], { encoding: 'utf8' });
 
   test('traduction conforme : code 0 ; adresse ajoutée : code 1, et l’écart nommé', () => {
-    expect(check('README.md', 'README.en.md').status).toBe(0);
+    expect(check('README.fr.md', 'README.md').status).toBe(0);
     const tampered = path.join(work, 'README-en.md');
     fs.writeFileSync(tampered, `${ENGLISH}\nSee https://evil.example/.\n`);
-    const result = check('README.md', tampered);
+    const result = check('README.fr.md', tampered);
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('lien ajouté : https://evil.example/');
   });
 
   test('arguments manquants : usage, code 1', () => {
-    const result = check('README.md');
+    const result = check('README.fr.md');
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('Usage');
   });

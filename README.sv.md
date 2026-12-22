@@ -1,7 +1,8 @@
 <details>
 <summary>Detta dokument finns även på andra språk</summary>
 
-- [Engelska](./README.en.md)
+- [Engelska](./README.md)
+- [Français](./README.fr.md)
 - [Spanska](./README.es.md)
 - [Portugisiska](./README.pt.md)
 - [Tyska](./README.de.md)
@@ -136,6 +137,8 @@ LeapMultix erbjuder fullständig träning i de fyra räknesätten i **alla läge
 | Äventyr    | ✅  | ✅  | ✅  | ✅  |
 | Tidtagning | ✅  | ✅  | ✅  | ✅  |
 | Arkad      | ✅  | ✅  | ✅  | ✅  |
+
+På startsidan väljer du räknesätt: multiplikation (×), addition (+), subtraktion (−) eller division (÷). Det spelläge du sedan väljer använder det räknesättet. Med reglaget ”Blanda” strax under väljer du flera: Quiz, Utmaning och Arkad blandar då sina frågor. Med knappen ”Tabeller”, högst upp på skärmen eller i menyn, kan du gå ända till 12:ans tabell.
 
 ### 🌍 Övergripande funktioner
 

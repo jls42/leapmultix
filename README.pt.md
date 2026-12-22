@@ -1,7 +1,8 @@
 <details>
 <summary>Este documento também está disponível em outros idiomas</summary>
 
-- [Inglês](./README.en.md)
+- [Inglês](./README.md)
+- [Français](./README.fr.md)
 - [Espanhol](./README.es.md)
 - [Português](./README.pt.md)
 - [Alemão](./README.de.md)
@@ -136,6 +137,8 @@ LeapMultix oferece um treino completo das 4 operações aritméticas em **todos 
 | Aventura   | ✅  | ✅  | ✅  | ✅  |
 | Crono      | ✅  | ✅  | ✅  | ✅  |
 | Arcade     | ✅  | ✅  | ✅  | ✅  |
+
+Na tela inicial, o seletor de operação permite escolher a multiplicação (×), a adição (+), a subtração (−) ou a divisão (÷). O modo de jogo escolhido em seguida usa essa operação. O botão “Misturar”, logo abaixo, permite escolher várias: o Quiz, o Desafio e o Arcade misturam então as perguntas. O botão “Tabuadas”, no alto da tela ou no menu, permite ir até a tabuada do 12.
 
 ### 🌍 Funcionalidades transversais
 

@@ -1,7 +1,8 @@
 <details>
 <summary>Ten dokument jest również dostępny w innych językach</summary>
 
-- [English](./README.en.md)
+- [English](./README.md)
+- [Français](./README.fr.md)
 - [Español](./README.es.md)
 - [Português](./README.pt.md)
 - [Deutsch](./README.de.md)
@@ -136,6 +137,8 @@ LeapMultix oferuje kompleksowe ćwiczenia z 4 działań arytmetycznych we **wszy
 | Przygoda   | ✅  | ✅  | ✅  | ✅  |
 | Na czas    | ✅  | ✅  | ✅  | ✅  |
 | Arcade     | ✅  | ✅  | ✅  | ✅  |
+
+Na ekranie głównym przełącznik działań pozwala wybrać mnożenie (×), dodawanie (+), odejmowanie (−) albo dzielenie (÷). Wybrany potem tryb gry korzysta z tego działania. Przełącznik „Mieszaj” tuż pod spodem pozwala wybrać kilka działań: Quiz, Wyzwanie i Salon gier mieszają wtedy pytania. Przycisk „Tabliczki”, u góry ekranu albo w menu, pozwala ćwiczyć aż do mnożenia przez 12.
 
 ### 🌍 Funkcje przekrojowe
 

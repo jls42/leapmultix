@@ -16,20 +16,20 @@ const FILES = [
   'scripts/regen-readme-translations.sh',
   'scripts/readme-integrity.mjs',
   'scripts/readme-anchors.mjs',
+  'README.fr.md',
   'README.md',
-  'README.en.md',
 ];
 
-/** Faux aipmt : écrit README-<langue>.md, la traduction que le test lui donne */
+/** Faux aipmt : écrit README.fr-<langue>.md, la traduction que le test lui donne */
 const FAKE_AIPMT = `#!/usr/bin/env bash
 while [[ $# -gt 0 ]]; do
   if [[ "$1" == --target_lang ]]; then lang="$2"; fi
   shift
 done
-cp "$FAKE_TRANSLATION" "README-$lang.md"
+cp "$FAKE_TRANSLATION" "README.fr-$lang.md"
 `;
 
-const ENGLISH = fs.readFileSync('README.en.md', 'utf8');
+const ENGLISH = fs.readFileSync('README.md', 'utf8');
 
 describe('Régénération d’une traduction du README', () => {
   let repo;
@@ -64,7 +64,7 @@ describe('Régénération d’une traduction du README', () => {
     });
   }
 
-  const readme = () => fs.readFileSync(path.join(repo, 'README.en.md'), 'utf8');
+  const readme = () => fs.readFileSync(path.join(repo, 'README.md'), 'utf8');
 
   test('traduction fidèle : le README est remplacé', () => {
     const result = regen(`${ENGLISH}\nThanks for reading.\n`);
@@ -77,6 +77,6 @@ describe('Régénération d’une traduction du README', () => {
     expect(result.status).toBe(1);
     expect(result.stderr).toContain('lien ajouté : https://evil.example/setup');
     expect(readme()).toBe(ENGLISH);
-    expect(fs.existsSync(path.join(repo, 'README-en.md'))).toBe(false);
+    expect(fs.existsSync(path.join(repo, 'README.fr-en.md'))).toBe(false);
   });
 });

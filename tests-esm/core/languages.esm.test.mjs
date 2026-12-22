@@ -73,8 +73,8 @@ describe('Langues ouvertes : les pages citent celles-là, et elles seules', () =
     const parents = /<strong>Langues&nbsp;:<\/strong>[^<]*/.exec(read('parents.html'))[0];
     for (const code of CLOSED) expect(parents.toLowerCase()).not.toContain(nameIn(code, 'fr'));
     expectOpenOnly(read('llms.txt').split('\n').slice(0, 12).join(' '), 'en', 'llms.txt');
-    const bullet = /^- \*\*Multilingue\*\*.*$/m.exec(read('README.md'))[0];
-    expectOpenOnly(bullet, 'fr', 'README.md');
+    const bullet = /^- \*\*Multilingue\*\*.*$/m.exec(read('README.fr.md'))[0];
+    expectOpenOnly(bullet, 'fr', 'README.fr.md');
   });
 
   test('le plan du site annonce chaque page dans chaque langue ouverte', () => {

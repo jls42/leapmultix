@@ -1,7 +1,8 @@
 <details>
-<summary>Ce document est également disponible dans d'autres langues</summary>
+<summary>This document is also available in other languages</summary>
 
-- [English](./README.en.md)
+- [English](./README.md)
+- [Français](./README.fr.md)
 - [Español](./README.es.md)
 - [Português](./README.pt.md)
 - [Deutsch](./README.de.md)
@@ -21,9 +22,9 @@
 # LeapMultix
 
 ![CI](https://img.shields.io/github/actions/workflow/status/jls42/leapmultix/ci.yml?branch=main)
-![Licence : AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
+![License: AGPL v3](https://img.shields.io/badge/License-AGPL_v3-blue.svg)
 
-**[☕ Offrir un chocolat chaud](https://paypal.me/jls)**
+**[☕ Buy me a hot chocolate](https://paypal.me/jls)**
 
 [![CodeFactor](https://www.codefactor.io/repository/github/jls42/leapmultix/badge)](https://www.codefactor.io/repository/github/jls42/leapmultix)
 [![Codacy Badge](https://app.codacy.com/project/badge/Grade/fe7c2fbbea5e484889ac9b435c8d9956)](https://app.codacy.com/gh/jls42/leapmultix/dashboard?utm_source=gh&utm_medium=referral&utm_content=&utm_campaign=Badge_grade)
@@ -40,119 +41,120 @@
 [![Duplicated Lines (%)](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=duplicated_lines_density)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
 [![Lines of Code](https://sonarcloud.io/api/project_badges/measure?project=jls42_leapmultix&metric=ncloc)](https://sonarcloud.io/summary/new_code?id=jls42_leapmultix)
 
-## Table des matières
+## Table of Contents
 
 - [Description](#description)
-- [Aperçu](#-aperçu)
-- [Fonctionnalités](#-fonctionnalités)
-- [Démarrage rapide](#-démarrage-rapide)
+- [Overview](#-overview)
+- [Features](#-features)
+- [Quick Start](#-quick-start)
 - [Architecture](#-architecture)
-- [Modes de Jeu Détaillés](#-modes-de-jeu-détaillés)
-- [Développement](#-développement)
-- [Compatibilité](#-compatibilité)
-- [Localisation](#-localisation)
-- [Voix enregistrée](#-voix-enregistrée)
-- [Stockage des données](#-stockage-des-données)
-- [Signaler un problème](#-signaler-un-problème)
-- [Licence](#-licence)
+- [Detailed Game Modes](#-detailed-game-modes)
+- [Development](#-development)
+- [Compatibility](#-compatibility)
+- [Localization](#-localization)
+- [Recorded Voice](#-recorded-voice)
+- [Data Storage](#-data-storage)
+- [Report an Issue](#-report-an-issue)
+- [License](#-license)
 
 ## Description
 
-LeapMultix est une application web éducative interactive destinée aux enfants de 6 à 12 ans pour maîtriser les 4 opérations arithmétiques : multiplication (×), addition (+), soustraction (−) et division (÷). Elle propose **6 modes de jeu** et **7 mini-jeux d'arcade** dans une interface intuitive, accessible et multilingue.
+LeapMultix is an interactive educational web application designed for children aged 6 to 12 to master the 4 arithmetic operations: multiplication (×), addition (+), subtraction (−), and division (÷). It offers **6 game modes** and **7 arcade mini-games** through an intuitive, accessible, multilingual interface.
 
-**Support multi-opérations :** tous les modes acceptent les quatre opérations. Le choix se fait sur l'écran d'accueil et vaut pour tout le parcours.
+**Multi-operation support:** all modes support all four operations. The operation is selected on the home screen and applies throughout the entire experience.
 
-**Développé par :** Julien LS (contact@jls42.org)
+**Developed by:** Julien LS (contact@jls42.org)
 
-**URL en ligne :** https://leapmultix.jls42.org/
+**Live URL:** https://leapmultix.jls42.org/
 
-**Appli Android :** https://play.google.com/store/apps/details?id=org.jls42.leapmultix
+**Android app:** https://play.google.com/store/apps/details?id=org.jls42.leapmultix
 
-<a href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"><img alt="Disponible sur Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
+<a href="https://play.google.com/store/apps/details?id=org.jls42.leapmultix"><img alt="Get it on Google Play" src="https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png" height="80"></a>
 
-## 📸 Aperçu
+## 📸 Overview
 
-### Les écrans
+### Screens
 
-|                                                                                                                                  |                                                                                                                  |
-| :------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------: |
-|                              ![Écran « Qui joue ? » : choix du profil](docs/media/01-accueil.webp)                               |               ![Menu principal : choix de l'opération et du mode de jeu](docs/media/02-menu.webp)                |
-|                            **Qui joue ?** — un profil par enfant, avec son avatar et sa progression.                             |                          **Le menu** — l'opération se choisit ici, puis le mode de jeu.                          |
-|                       ![Mode Découverte : la table de 4 montrée en points](docs/media/03-decouverte.webp)                        |              ![Mode Quiz : réponse fausse en rouge, bonne réponse en vert](docs/media/04-quiz.webp)              |
-|             **Découverte** — chaque égalité se montre en points, en bonds ou en comptage, avec l'astuce de la table.             |  **Quiz** — le choix de l'enfant reste affiché à côté de la bonne réponse, et l'explication détaille le calcul.  |
-|                            ![Mode Défi : compte à rebours et série en cours](docs/media/05-defi.webp)                            |         ![Mode Aventure : carte des dix niveaux, les suivants verrouillés](docs/media/06-aventure.webp)          |
-|          **Défi** — course contre la montre. Sur une erreur, le chronomètre se fige le temps de lire la bonne réponse.           |                 **Aventure** — dix niveaux qui s'ouvrent l'un après l'autre, contre des étoiles.                 |
-|             ![Mode Chrono : une course en soustraction, le chronomètre et la progression](docs/media/14-chrono.webp)             |                          ![Menu Arcade : les sept mini-jeux](docs/media/07-arcade.webp)                          |
-|  **Chrono** — dix bonnes réponses contre la montre, dans l'opération choisie ; les calculs ratés vont dans une liste à revoir.   |                 **Arcade** — sept mini-jeux, avec réglage de la difficulté et choix du vaisseau.                 |
-|  ![Tableau de bord : parties, records et réponses de chaque mode, détaillés par opération](docs/media/08-tableau-de-bord.webp)   |            ![Personnalisation : avatars, thèmes, accessibilité](docs/media/09-personnalisation.webp)             |
-| **Tableau de bord** — parties et records de chaque mode, détaillés par opération ; étoiles et tables à revoir en multiplication. | **Personnalisation** — avatars à débloquer avec les pièces, thème de couleurs, taille du texte, contraste élevé. |
+|                                                                                                                                  |                                                                                                                              |
+| :------------------------------------------------------------------------------------------------------------------------------: | :--------------------------------------------------------------------------------------------------------------------------: |
+|                            ![“Who is playing?” screen: profile selection](docs/media/01-accueil.webp)                            |                         ![Main menu: selecting the operation and game mode](docs/media/02-menu.webp)                         |
+|                           **Who is playing?** — one profile per child, with their avatar and progress.                           |                                **The menu** — choose the operation here, then the game mode.                                 |
+|                       ![Discovery Mode: the 4 times table shown with dots](docs/media/03-decouverte.webp)                        |                   ![Quiz Mode: incorrect answer in red, correct answer in green](docs/media/04-quiz.webp)                    |
+|           **Discovery** — each equation is illustrated with dots, jumps, or counting, along with a tip for the table.            | **Quiz** — the child's choice remains displayed next to the correct answer, and the explanation breaks down the calculation. |
+|                             ![Challenge Mode: countdown and current streak](docs/media/05-defi.webp)                             |              ![Adventure Mode: map of the ten levels, with upcoming levels locked](docs/media/06-aventure.webp)              |
+|       **Challenge** — a race against the clock. After an error, the timer freezes long enough to read the correct answer.        |                       **Adventure** — ten levels that unlock one after another in exchange for stars.                        |
+|                        ![Chrono Mode: a subtraction race, timer, and progress](docs/media/14-chrono.webp)                        |                               ![Arcade menu: the seven mini-games](docs/media/07-arcade.webp)                                |
+| **Chrono** — ten correct answers against the clock using the selected operation; missed calculations are added to a review list. |                         **Arcade** — seven mini-games, with difficulty settings and ship selection.                          |
+|      ![Dashboard: games, records, and answers for each mode, broken down by operation](docs/media/08-tableau-de-bord.webp)       |                    ![Customization: avatars, themes, accessibility](docs/media/09-personnalisation.webp)                     |
+|      **Dashboard** — games and records for each mode, broken down by operation; stars and multiplication tables to review.       |                   **Customization** — avatars unlocked with coins, color theme, text size, high contrast.                    |
 
-### Les mini-jeux d'arcade
+### Arcade Mini-Games
 
-Sept jeux qui posent la même question — celle affichée au-dessus de la zone de
-jeu, avec le temps restant et les vies — mais demandent chaque fois un geste
-différent.
+Seven games asking the same question — shown above the play area, along with
+remaining time and lives — but each requiring a different action.
 
-|                                                                                                                                                             |                                                                                                                                                                                              |
-| :---------------------------------------------------------------------------------------------------------------------------------------------------------: | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
-|                    ![MultiInvaders : des monstres portant des nombres, un vaisseau en bas de l'écran](docs/media/10-multiinvaders.webp)                     |                                          ![MultiMiam : un labyrinthe où des pastilles portent les réponses possibles](docs/media/11-multimiam.webp)                                          |
-|                           **MultiInvaders** — tirer sur les mauvaises réponses, épargner la bonne : elle cache un ami à libérer.                            |                                               **MultiMiam** — parcourir le labyrinthe pour attraper le bon résultat, en évitant les monstres.                                                |
-|                   ![MultiMemory : une grille de cartes, deux retournées montrant un calcul et un nombre](docs/media/12-multimemory.webp)                    |                                             ![MultiSnake : un serpent et des pommes numérotées dans une prairie](docs/media/13-multisnake.webp)                                              |
-|                                  **MultiMemory** — retrouver de mémoire quelle carte porte le résultat du calcul retourné.                                  |                                                        **MultiSnake** — grandir en avalant les bons nombres, éviter tous les autres.                                                         |
-|        ![MultiPop : des monstres sortent de leurs trous, chacun avec un nombre sur sa pancarte, et un ami avec un cœur](docs/media/15-multipop.webp)        | ![MultiGoal : une cage de football avec des cibles qui portent chacune un nombre, un monstre gardien devant elles, le ballon et le renard au point de penalty](docs/media/16-multigoal.webp) |
-|                  **MultiPop** — taper le monstre qui porte la bonne réponse avant qu'il ne retourne dans son trou, sans toucher les amis.                   |                                          **MultiGoal** — tirer dans la cible qui porte la bonne réponse quand le monstre gardien n'est pas devant.                                           |
-| ![MultiTurbo : une route à trois voies vue de dessus, une porte par voie qui porte un nombre, et la voiture du héros en bas](docs/media/17-multiturbo.webp) |                                                                                                                                                                                              |
-|         **MultiTurbo** — conduire la voiture dans la voie de la bonne réponse avant que les portes n'arrivent, et lancer le turbo quand on est sûr.         |                                                                                                                                                                                              |
+|                                                                                                                                                       |                                                                                                                                                                                 |
+| :---------------------------------------------------------------------------------------------------------------------------------------------------: | :-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------: |
+|                ![MultiInvaders: monsters carrying numbers, with a ship at the bottom of the screen](docs/media/10-multiinvaders.webp)                 |                                             ![MultiMiam: a maze where dots display possible answers](docs/media/11-multimiam.webp)                                              |
+|                      **MultiInvaders** — shoot the incorrect answers and spare the correct one: it is hiding a friend to rescue.                      |                                           **MultiMiam** — navigate the maze to catch the correct result while avoiding the monsters.                                            |
+|               ![MultiMemory: a grid of cards, with two flipped over showing a calculation and a number](docs/media/12-multimemory.webp)               |                                              ![MultiSnake: a snake and numbered apples in a meadow](docs/media/13-multisnake.webp)                                              |
+|                                  **MultiMemory** — remember which card holds the result of the revealed calculation.                                  |                                                  **MultiSnake** — grow by eating the correct numbers and avoid all the others.                                                  |
+|         ![MultiPop: monsters popping out of holes, each holding a sign with a number, and a friend with a heart](docs/media/15-multipop.webp)         | ![MultiGoal: a football goal with targets each showing a number, a monster goalkeeper in front of them, the ball and the fox at the penalty spot](docs/media/16-multigoal.webp) |
+|              **MultiPop** — bop the monster carrying the correct answer before it hides back in its hole, without touching the friends.               |                               **MultiGoal** — shoot at the target carrying the correct answer when the monster goalkeeper is not in front of it.                                |
+| ![MultiTurbo: a three-lane road seen from above, one gate per lane showing a number, and the hero's car at the bottom](docs/media/17-multiturbo.webp) |                                                                                                                                                                                 |
+|           **MultiTurbo** — steer the car into the lane of the correct answer before the gates arrive, and fire the turbo when you are sure.           |                                                                                                                                                                                 |
 
-## ✨ Fonctionnalités
+## ✨ Features
 
-### 🎮 Modes de Jeu
+### 🎮 Game Modes
 
-- **Mode Découverte** : Exploration visuelle et interactive adaptée à chaque opération
-- **Mode Quiz** : Questions à choix multiples avec support des 4 opérations (×, +, −, ÷) et progression adaptative
-- **Mode Défi** : Course contre la montre avec les 4 opérations (×, +, −, ÷) et différents niveaux de difficulté
-- **Mode Aventure** : Progression narrative par niveaux avec support des 4 opérations
-- **Mode Chrono** : 10 bonnes réponses contre un chrono qui ne s'arrête pas, pour battre son meilleur temps, avec les 4 opérations (×, +, −, ÷)
+- **Discovery Mode**: Visual and interactive exploration tailored to each operation
+- **Quiz Mode**: Multiple-choice questions supporting all 4 operations (×, +, −, ÷) and adaptive progression
+- **Challenge Mode**: Race against the clock with all 4 operations (×, +, −, ÷) and different difficulty levels
+- **Adventure Mode**: Level-based narrative progression supporting all 4 operations
+- **Chrono Mode**: Get 10 correct answers against a timer that never stops to beat your best time, with all 4 operations (×, +, −, ÷)
 
-### 🕹️ Mini-jeux Arcade
+### 🕹️ Arcade Mini-Games
 
-- **MultiInvaders** : Space Invaders éducatif - Détruire les mauvaises réponses
-- **MultiMiam** : Pac-Man mathématique - Collecter les bonnes réponses
-- **MultiMemory** : Jeu de mémoire - Associer opérations et résultats
-- **MultiSnake** : Snake éducatif - Grandir en mangeant les bons nombres
-- **MultiPop** : Jeu de réflexes - Taper le monstre qui porte la bonne réponse, jamais un ami
-- **MultiGoal** : Tirs au but - Tirer dans la cible de la bonne réponse quand le gardien n'est pas devant
-- **MultiTurbo** : Course à trois voies - Passer la porte de la bonne réponse, avec un turbo pour aller plus vite
+- **MultiInvaders**: Educational Space Invaders — Destroy the incorrect answers
+- **MultiMiam**: Mathematical Pac-Man — Collect the correct answers
+- **MultiMemory**: Memory game — Match operations with their results
+- **MultiSnake**: Educational Snake — Grow by eating the correct numbers
+- **MultiPop**: Reflex game — Bop the monster holding the correct answer, never a friend
+- **MultiGoal**: Penalty shootout — Shoot at the target with the correct answer when the goalkeeper is not in front of it
+- **MultiTurbo**: Three-lane race — Drive through the gate with the correct answer, with a turbo to go faster
 
-### ➕ Support Multi-Opérations
+### ➕ Multi-Operation Support
 
-LeapMultix offre un entraînement complet aux 4 opérations arithmétiques dans **tous les modes** :
+LeapMultix provides comprehensive practice with all 4 arithmetic operations in **every mode**:
 
-| Mode       | ×   | +   | −   | ÷   |
-| ---------- | --- | --- | --- | --- |
-| Quiz       | ✅  | ✅  | ✅  | ✅  |
-| Défi       | ✅  | ✅  | ✅  | ✅  |
-| Découverte | ✅  | ✅  | ✅  | ✅  |
-| Aventure   | ✅  | ✅  | ✅  | ✅  |
-| Chrono     | ✅  | ✅  | ✅  | ✅  |
-| Arcade     | ✅  | ✅  | ✅  | ✅  |
+| Mode      | ×   | +   | −   | ÷   |
+| --------- | --- | --- | --- | --- |
+| Quiz      | ✅  | ✅  | ✅  | ✅  |
+| Challenge | ✅  | ✅  | ✅  | ✅  |
+| Discovery | ✅  | ✅  | ✅  | ✅  |
+| Adventure | ✅  | ✅  | ✅  | ✅  |
+| Chrono    | ✅  | ✅  | ✅  | ✅  |
+| Arcade    | ✅  | ✅  | ✅  | ✅  |
 
-### 🌍 Fonctionnalités Transversales
+On the home screen, the operation selector lets you choose multiplication (×), addition (+), subtraction (−) or division (÷). The game mode you pick next uses that operation. The “Mix” switch just below lets you pick several: Quiz, Challenge and Arcade then mix their questions. The “Tables” button, at the top of the screen or in the menu, lets you go up to the 12 times table.
 
-- **Multi-utilisateurs** : un profil par enfant, avec sa progression ; sur un poste de classe, prénoms triés, filtre dès 10 joueurs, corbeille de 30 jours et sauvegarde des joueurs dans un fichier
-- **Multilingue** : français, anglais, espagnol, portugais, allemand, italien, hindi, arabe, japonais et coréen ; la langue se choisit avec le bouton « Langue » du menu
-- **Personnalisation** : avatars (le premier au choix, les autres débloqués avec les pièces gagnées en jouant, 50 pièces chacun), thèmes de couleur, arrière-plans
-- **Accessibilité** : navigation complète au clavier, support tactile, pause dans l'Arcade, taille du texte et contraste élevé ; contrôlée avec axe-core, sans violation WCAG de niveau A ou AA sur les écrans parcourus
-- **Voix enregistrée** : le jeu sait lire questions et encouragements avec une voix de synthèse pré-enregistrée, avec repli automatique sur la voix de l'appareil. Les voix ne sont pas dans ce dépôt : le site leapmultix.jls42.org sert Lucie en français, Sulafat en anglais, en espagnol, en portugais, en allemand, en italien, en hindi, en arabe, en japonais et en coréen, et au choix Sulafat et Marie en français, Jane en anglais (voir [Voix enregistrée](#-voix-enregistrée))
-- **Mobile responsive** : Interface optimisée pour tablettes et smartphones
-- **Système de progression** : tableau de bord par profil (parties, records et tables à revoir, détaillés par opération), badges, défis quotidiens, pièces (en Chrono, en Aventure, en Défi et au Défi du jour)
+### 🌍 Cross-Cutting Features
 
-## 🚀 Démarrage rapide
+- **Multiple users**: one profile per child, with their progress; on a classroom computer, first names are sorted, a filter appears from 10 players onward, deleted profiles remain in the trash for 30 days, and player data can be saved to a file
+- **Multilingual**: French, English, Spanish, Portuguese, German, Italian, Hindi, Arabic, Japanese and Korean; the language is chosen with the “Language” button in the menu
+- **Customization**: avatars (choose the first one freely, unlock the others with coins earned by playing, 50 coins each), color themes, backgrounds
+- **Accessibility**: full keyboard navigation, touch support, pausing in Arcade, text sizing, and high contrast; checked with axe-core, with no WCAG Level A or AA violations on the tested screens
+- **Recorded voice**: the game can read questions and encouragement aloud using a pre-recorded synthetic voice, with automatic fallback to the device voice. The voices are not included in this repository: the leapmultix.jls42.org website uses Lucie in French, Sulafat in English, Spanish, Portuguese, German, Italian, Hindi, Arabic, Japanese and Korean, and offers a choice between Sulafat and Marie in French and Jane in English (see [Recorded Voice](#-recorded-voice))
+- **Mobile responsive**: Interface optimized for tablets and smartphones
+- **Progression system**: dashboard for each profile (games, records, and tables to review, broken down by operation), badges, daily challenges, coins (in Chrono, Adventure, Challenge, and the Daily Challenge)
 
-### Prérequis
+## 🚀 Quick Start
 
-- Node.js (version 22 ou supérieure)
-- Un navigateur web moderne
+### Prerequisites
+
+- Node.js (version 22 or later)
+- A modern web browser
 
 ### Installation
 
@@ -169,7 +171,7 @@ npm run serve
 # L'application sera accessible sur http://localhost:8080 (ou port suivant disponible)
 ```
 
-### Scripts disponibles
+### Available Scripts
 
 ```bash
 # Développement
@@ -228,11 +230,11 @@ npm run voice:check-online # Vérifier les clips servis en ligne
 
 ## 🧱 Architecture
 
-### Structure des fichiers
+### File Structure
 
-Les modules JavaScript sont **à plat dans `js/`**, à trois dossiers près :
-`core/`, `components/` et `modes/`. C'est donc le nom du fichier qui porte le
-regroupement (`arcade-*`, `multimiam-*`, `i18n*`…).
+The JavaScript modules are **flat within `js/`**, except for three folders:
+`core/`, `components/`, and `modes/`. The filename therefore indicates the
+grouping (`arcade-*`, `multimiam-*`, `i18n*`…).
 
 ```
 leapmultix/
@@ -302,112 +304,112 @@ leapmultix/
 └── dist/                   # Build de production (généré)
 ```
 
-### Architecture technique
+### Technical Architecture
 
-**Modules ES6 modernes** : Le projet utilise une architecture modulaire avec des classes ES6 et des imports/exports natifs.
+**Modern ES6 modules**: The project uses a modular architecture with ES6 classes and native imports/exports.
 
-**Composants réutilisables** : Interface construite avec des composants UI centralisés (TopBar, InfoBar, Dashboard, Customization).
+**Reusable components**: Interface built with centralized UI components (TopBar, InfoBar, Dashboard, Customization).
 
-**Lazy Loading** : Chargement intelligent des modules à la demande via `lazy-loader.js` pour optimiser les performances initiales.
+**Lazy Loading**: Intelligent on-demand module loading via `lazy-loader.js` to optimize initial performance.
 
-**Système de stockage unifié** : API centralisée pour la persistance des données utilisateur via LocalStorage avec fallbacks.
+**Unified storage system**: Centralized API for persisting user data through LocalStorage with fallbacks.
 
-**Gestion audio centralisée** : Contrôle du son avec support multilingue et préférences par utilisateur.
+**Centralized audio management**: Sound control with multilingual support and per-user preferences.
 
-**Event Bus** : Communication événementielle découplée entre composants pour une architecture maintenable.
+**Event Bus**: Decoupled event-driven communication between components for a maintainable architecture.
 
-**Navigation par slides** : Système de navigation basé sur des slides numérotés (slide0, slide1, etc.) avec `goToSlide()`.
+**Slide-based navigation**: Navigation system based on numbered slides (slide0, slide1, etc.) with `goToSlide()`.
 
-**Sécurité** : Protection XSS et sanitisation via `security-utils.js` pour toutes les manipulations DOM.
+**Security**: XSS protection and sanitization via `security-utils.js` for all DOM manipulations.
 
-## 🎯 Modes de Jeu Détaillés
+## 🎯 Detailed Game Modes
 
-### Mode Découverte
+### Discovery Mode
 
-Interface d'exploration visuelle, adaptée à chaque opération, avec :
+A visual exploration interface tailored to each operation, featuring:
 
-- Visualisation interactive des multiplications
-- Animations et aide-mémoires
-- Glisser-déposer éducatif
-- Progression libre par table
+- Interactive visualization of multiplications
+- Animations and memory aids
+- Educational drag and drop
+- Free progression by table
 
-### Mode Quiz
+### Quiz Mode
 
-Questions à choix multiples avec :
+Multiple-choice questions featuring:
 
-- 10 questions par session
-- Progression adaptative selon les réussites
-- Pavé numérique virtuel
-- Système de streak (série de bonnes réponses)
+- 10 questions per session
+- Adaptive progression based on correct answers
+- Virtual numeric keypad
+- Streak system (series of correct answers)
 
-### Mode Défi
+### Challenge Mode
 
-Course contre la montre avec :
+A race against the clock featuring:
 
-- 3 niveaux de difficulté (Débutant, Moyen, Difficile)
-- Bonus de temps pour les bonnes réponses
-- Système de vies
-- Classement des meilleurs scores
+- 3 difficulty levels (Beginner, Medium, Hard)
+- Time bonuses for correct answers
+- Life system
+- High-score leaderboard
 
-### Mode Aventure
+### Adventure Mode
 
-Progression narrative avec :
+Narrative progression featuring:
 
-- 10 niveaux thématiques débloquables
-- Carte interactive avec progression visuelle
-- Histoire immersive avec personnages
-- Système d'étoiles et de récompenses
+- 10 unlockable themed levels
+- Interactive map with visual progress
+- Immersive story with characters
+- Star and reward system
 
-### Mode Chrono
+### Chrono Mode
 
-Dix bonnes réponses le plus vite possible, contre un chrono qui ne s'arrête pas :
+Ten correct answers as quickly as possible against a timer that never stops:
 
-- Les quatre opérations : les tables de multiplication (réglées dans les Paramètres des tables), et
-  toutes les tables d'addition (7 + k), de soustraction ((7 + k) − 7) et de division ((7 × k) ÷ 7)
-- Réponse au choix ou au pavé numérique, au clic comme au clavier
-- Meilleurs temps, temps moyen et courbe des dernières parties, par opération
-- « Mes calculs à revoir » : une liste par opération, révisée dans les deux sens (6 × 7 et 7 × 6,
-  15 − 7 et 15 − 8)
+- All four operations: multiplication tables (configured in Table Settings), and
+  all addition tables (7 + k), subtraction tables ((7 + k) − 7), and division tables ((7 × k) ÷ 7)
+- Answer using multiple choice or the numeric keypad, with either mouse clicks or the keyboard
+- Best times, average time, and a chart of recent games, by operation
+- “My calculations to review”: one list per operation, reviewed in both directions (6 × 7 and 7 × 6,
+  15 − 7 and 15 − 8)
 
-### Tableau de bord
+### Dashboard
 
-Ce que l'enfant a vraiment joué, profil par profil :
+What the child has actually played, profile by profile:
 
-- Étoiles de l'Aventure et tables de multiplication à revoir (20 dernières réponses de chaque table)
-- Questions et bonnes réponses en Quiz, Défi, Aventure et Chrono
-- Parties et records de chaque mode et de chaque mini-jeu, abandons compris, détaillés par opération
-  dès que l'enfant en pratique plusieurs
+- Adventure stars and multiplication tables to review (the last 20 answers for each table)
+- Questions and correct answers in Quiz, Challenge, Adventure, and Chrono
+- Games and records for every mode and mini-game, including abandoned games, broken down by operation
+  as soon as the child practices more than one
 
-### Mini-jeux Arcade
+### Arcade Mini-Games
 
-Chaque mini-jeu propose :
+Each mini-game offers:
 
-- Trois niveaux de difficulté, dans les quatre opérations
-- Système de vies et score
-- Commandes à la souris, au clavier et au doigt, décrites sur la fiche du jeu
-- Pause : bouton à côté du temps ou touche P ; le jeu se met aussi en pause quand l'onglet est
-  masqué, et ne reprend jamais seul
-- MultiMemory : une partie sans limite de temps, au choix
-- Plateau à la place disponible (plus haut que large sur un téléphone en portrait) et plein écran,
-  sur ordinateur comme sur téléphone, téléphone tourné compris (sauf sur iPhone, dont le navigateur
-  ne le permet pas)
-- Meilleurs scores de chaque joueur ; « Remettre à zéro » dit tout ce qu'il efface
+- Three difficulty levels across all four operations
+- Life and scoring systems
+- Mouse, keyboard, and touch controls, described on the game's information page
+- Pause: button next to the timer or the P key; the game also pauses when the tab is
+  hidden and never resumes on its own
+- MultiMemory: an optional game with no time limit
+- A board that fits the available space (taller than it is wide on a phone in portrait mode) and full-screen mode,
+  on computers and phones alike, including when the phone is rotated (except on iPhone, whose browser
+  does not support it)
+- Best scores for each player; “Reset” explains everything it deletes
 
-## 🔧 Développement
+## 🔧 Development
 
-### Workflow de développement
+### Development Workflow
 
-**Ne jamais commiter directement sur main.** Le projet travaille par branches de
-fonctionnalité.
+**Never commit directly to main.** The project uses feature
+branches.
 
-**1. Créer une branche**, `feat/` pour une fonctionnalité, `fix/` pour un correctif :
+**1. Create a branch**, `feat/` for a feature, `fix/` for a bug fix:
 
 ```bash
 git checkout -b feat/nom-de-la-fonctionnalite
 ```
 
-**2. Développer et vérifier.** Le formatage vient en premier : la CI le refuse
-avant même de lancer les tests.
+**2. Develop and verify.** Formatting comes first: CI rejects it
+before even running the tests.
 
 ```bash
 npm run format:check  # TOUJOURS en premier : la CI refuse un code non formaté
@@ -417,7 +419,7 @@ npm run test          # Tests
 npm run test:coverage # Couverture
 ```
 
-**3. Committer sur la branche**, puis la pousser :
+**3. Commit to the branch**, then push it:
 
 ```bash
 git add .
@@ -425,33 +427,33 @@ git commit -m "feat: description de la fonctionnalité"
 git push -u origin feat/nom-de-la-fonctionnalite
 ```
 
-**4. Ouvrir une pull request** et attendre les analyses : verify, Codacy,
-CodeFactor et SonarCloud. On corrige jusqu'au vert avant de fusionner.
+**4. Open a pull request** and wait for the checks: verify, Codacy,
+CodeFactor, and SonarCloud. Fix issues until everything is green before merging.
 
-**Style de commit** : Messages concis, mode impératif (ex: "Fix arcade init errors", "Refactor cache updater")
+**Commit style**: Concise messages in the imperative mood (e.g., "Fix arcade init errors", "Refactor cache updater")
 
-**Quality gate** : S'assurer que `npm run lint`, `npm test` et `npm run test:coverage` passent avant chaque commit
+**Quality gate**: Ensure that `npm run lint`, `npm test`, and `npm run test:coverage` pass before every commit
 
-### Architecture des composants
+### Component Architecture
 
-**GameMode (classe de base)** : Tous les modes héritent d'une classe commune avec méthodes standardisées.
+**GameMode (base class)**: All modes inherit from a common class with standardized methods.
 
-**GameModeManager** : Orchestration centralisée du lancement et de la gestion des modes.
+**GameModeManager**: Centralized orchestration for launching and managing modes.
 
-**Composants UI** : TopBar, InfoBar, Dashboard et Customization fournissent une interface cohérente.
+**UI components**: TopBar, InfoBar, Dashboard, and Customization provide a consistent interface.
 
-**Lazy Loading** : Les modules sont chargés à la demande pour optimiser les performances initiales.
+**Lazy Loading**: Modules are loaded on demand to optimize initial performance.
 
-**Event Bus** : Communication découplée entre composants via le système d'événements.
+**Event Bus**: Decoupled communication between components through the event system.
 
 ### Tests
 
-Le projet inclut une suite de tests complète :
+The project includes a comprehensive test suite:
 
-- Tests unitaires des modules core
-- Tests d'intégration des composants
-- Tests des modes de jeu
-- Couverture de code automatisée
+- Unit tests for core modules
+- Component integration tests
+- Game mode tests
+- Automated code coverage
 
 ```bash
 npm test              # Tous les tests (CJS)
@@ -461,171 +463,171 @@ npm test:coverage     # Rapport de couverture
 npm run test:esm      # Tests ESM (ex: components/dashboard) via vm-modules
 ```
 
-### Build de production
+### Production Build
 
-- **Rollup** : Bundle `js/main-es6.js` en ESM avec code-splitting et sourcemaps
-- **Terser** : Minification automatique pour optimisation
-- **Post-build** : Copie `css/` et `assets/`, les favicons (`favicon.ico`, `favicon.png`, `favicon.svg`), `sw.js`, et réécriture de `dist/index.html` vers le fichier d'entrée hashé (ex: `main-es6-*.js`)
-- **Dossier final** : `dist/` prêt à être servi statiquement
+- **Rollup**: Bundles `js/main-es6.js` into ESM with code splitting and sourcemaps
+- **Terser**: Automatic minification for optimization
+- **Post-build**: Copies `css/` and `assets/`, the favicons (`favicon.ico`, `favicon.png`, `favicon.svg`), and `sw.js`, and rewrites `dist/index.html` to point to the hashed entry file (e.g., `main-es6-*.js`)
+- **Final directory**: `dist/` ready to be served statically
 
 ```bash
 npm run build      # génère dist/
 npm run serve:dist # sert dist/ (port 5000)
 ```
 
-### Intégration Continue
+### Continuous Integration
 
-**GitHub Actions** : `.github/workflows/ci.yml`, déclenché à chaque push sur
-`main` et à chaque pull request.
+**GitHub Actions**: `.github/workflows/ci.yml`, triggered on every push to
+`main` and on every pull request.
 
-**`verify`** — la porte qualité, bloquante :
+**`verify`** — the blocking quality gate:
 
-- `npm ci` puis `npm run verify` (ESLint, tests Jest, couverture)
+- `npm ci` then `npm run verify` (ESLint, Jest tests, coverage)
 - `npm run format:check` (Prettier)
 
-**`seo-report`** — après `verify` : audit Lighthouse du site en ligne, pour
-suivre les métriques SEO dans la durée.
+**`seo-report`** — after `verify`: Lighthouse audit of the live site, to
+track SEO metrics over time.
 
-**Analyses externes** branchées sur les pull requests : Codacy, CodeFactor et
-SonarCloud. La porte SonarCloud exige les notes A en fiabilité, sécurité et
-maintenabilité sur le code nouveau.
+**External analyses** integrated into pull requests: Codacy, CodeFactor, and
+SonarCloud. The SonarCloud gate requires A ratings for reliability, security, and
+maintainability on new code.
 
-**Déploiement** : `./deploy.sh` synchronise le site vers S3 et invalide le cache
-CloudFront. Le script régénère au besoin les images responsives, absentes de git.
+**Deployment**: `./deploy.sh` synchronizes the site to S3 and invalidates the
+CloudFront cache. The script regenerates responsive images when needed, as they are not stored in git.
 
 ### PWA (Progressive Web App)
 
-LeapMultix est une PWA complète avec support hors-ligne et possibilité d'installation.
+LeapMultix is a complete PWA with offline support and installation capabilities.
 
-**Service Worker** (`sw.js`) :
+**Service Worker** (`sw.js`):
 
-- Installation : préchargement de tout ce que le jeu demande, liste produite à partir du code
-  par `scripts/precache-list.mjs` (`npm run precache:update`, vérifiée par les tests) : après
-  une première visite, les 6 modes et les 7 jeux d'Arcade démarrent hors ligne
-- Navigation : Network-first, avec un délai de 4 s : passé ce délai (réseau qui ne répond
-  pas : wifi d'école, portail captif) ou hors ligne, la page du jeu en cache (`offline.html`
-  seulement pour une page jamais gardée)
-- Images : Cache-first ; hors ligne, une autre taille du même sprite ou un autre fond du même avatar
-- Traductions : Stale-while-revalidate pour mise à jour en arrière-plan
-- JS/CSS : ceux de cette version (adresses en `?v=`, celles d'un site déployé) viennent
-  d'abord de leur copie préchargée, la même version par construction : le serveur ignore
-  `?v=` et servirait sinon, après un déploiement, une autre version. Les autres (sans `?v=` en
-  développement) : Network-first, avec le même délai de 4 s avant la copie de cette version
-- Sons et polices : Cache-first, plages d'octets servies (lecteur audio de Safari)
-- Gestion de version automatique via `cache-updater.js`
+- Installation: preloading of everything the game requires, list generated from the code
+  by `scripts/precache-list.mjs` (`npm run precache:update`, verified by tests): after
+  a first visit, all 6 modes and 7 Arcade games start offline
+- Navigation: Network-first, with a 4-second deadline: past it (a network that does not
+  answer: school Wi-Fi, captive portal) or when offline, the cached game page
+  (`offline.html` only for a page that has never been cached)
+- Images: Cache-first; when offline, another size of the same sprite or another background for the same avatar
+- Translations: Stale-while-revalidate for background updates
+- JS/CSS: those of this version (`?v=` addresses, the ones of a deployed site) come first
+  from their precached copy, the same version by construction: the server ignores `?v=` and
+  would otherwise serve another version after a deploy. The others (no `?v=` in
+  development): Network-first, with the same 4-second deadline before this version's copy
+- Sounds and fonts: Cache-first, with byte ranges served (Safari audio player)
+- Automatic version management via `cache-updater.js`
 
-**Manifest** (`manifest.json`) :
+**Manifest** (`manifest.json`):
 
-- Icônes SVG et PNG pour tous les appareils
-- Installation possible sur mobile (Add to Home Screen)
-- Configuration standalone pour expérience app-like
-- Support des thèmes et couleurs
+- SVG and PNG icons for all devices
+- Installation available on mobile (Add to Home Screen)
+- Standalone configuration for an app-like experience
+- Theme and color support
 
-**Tester le mode hors-ligne localement.** Démarrer le serveur, puis ouvrir
-`http://localhost:8080` (ou le port affiché) :
+**Testing offline mode locally.** Start the server, then open
+`http://localhost:8080` (or the displayed port):
 
 ```bash
 npm run serve
 ```
 
-À la main : créer un joueur (le service worker s'enregistre au premier geste d'une première
-visite), laisser la page ouverte le temps qu'il enregistre le jeu, arrêter
-le serveur (ou couper le réseau de l'appareil), puis rafraîchir la page. Le jeu doit
-s'afficher, et chaque mode démarrer.
+Manually: create a player (on a first visit, the service worker registers at the first
+tap, click or key press), leave the page open long enough for it to store the game, stop
+the server (or disable the device's network), then refresh the page. The game should
+appear, and every mode should start.
 
-Automatiquement, avec Puppeteer :
+Automatically, with Puppeteer:
 
 ```bash
 npm run test:pwa-offline
 ```
 
-### Standards de qualité
+### Quality Standards
 
-**Outils de qualité du code** :
+**Code quality tools**:
 
-- **ESLint** : Configuration moderne avec flat config (`eslint.config.js`), support ES2022
-- **Prettier** : Formatage automatique du code (`.prettierrc`)
-- **Stylelint** : Validation CSS (`.stylelintrc.json`)
-- **JSDoc** : Documentation automatique des fonctions avec analyse de couverture
+- **ESLint**: Modern configuration with flat config (`eslint.config.js`), ES2022 support
+- **Prettier**: Automatic code formatting (`.prettierrc`)
+- **Stylelint**: CSS validation (`.stylelintrc.json`)
+- **JSDoc**: Automatic function documentation with coverage analysis
 
-**Règles de code importantes** :
+**Important coding rules**:
 
-- Supprimer les variables et paramètres non utilisés (`no-unused-vars`)
-- Utiliser une gestion d'erreur spécifique (pas de catch vides)
-- Éviter `innerHTML` en faveur des fonctions `security-utils.js`
-- Maintenir une complexité cognitive < 15 pour les fonctions
-- Extraire les fonctions complexes en helpers plus petits
+- Remove unused variables and parameters (`no-unused-vars`)
+- Use specific error handling (no empty catch blocks)
+- Avoid `innerHTML` in favor of `security-utils.js` functions
+- Maintain cognitive complexity < 15 for functions
+- Extract complex functions into smaller helpers
 
-**Sécurité** :
+**Security**:
 
-- **Protection XSS** : Utiliser les fonctions de `security-utils.js` :
-  - `appendSanitizedHTML()` au lieu de `innerHTML`
-  - `createSafeElement()` pour créer des éléments sécurisés
-  - `setSafeMessage()` pour le contenu texte
-- **Scripts externes** : Attribut `crossorigin="anonymous"` obligatoire
-- **Validation des entrées** : Toujours sanitiser les données externes
-- **Content Security Policy** : Headers CSP pour restreindre les sources de scripts
+- **XSS protection**: Use the functions from `security-utils.js`:
+  - `appendSanitizedHTML()` instead of `innerHTML`
+  - `createSafeElement()` to create secure elements
+  - `setSafeMessage()` for text content
+- **External scripts**: `crossorigin="anonymous"` attribute required
+- **Input validation**: Always sanitize external data
+- **Content Security Policy**: CSP headers to restrict script sources
 
-**Accessibilité** :
+**Accessibility**:
 
-- Objectif WCAG 2.1 niveau AA, contrôlé avec axe-core : aucune violation de niveau A ou AA, ni de
-  bonne pratique
-- Navigation clavier complète
-- Rôles ARIA et noms accessibles
-- Contrastes vérifiés par axe-core
+- WCAG 2.1 Level AA target, checked with axe-core: no Level A or AA violations, nor any
+  best-practice violations
+- Full keyboard navigation
+- ARIA roles and accessible names
+- Contrast checked by axe-core
 
-**Performance** :
+**Performance**:
 
-- Lazy loading des modules via `lazy-loader.js`
-- Optimisations CSS et assets responsives
-- Service Worker pour mise en cache intelligente
-- Code splitting et minification en production
+- Lazy loading of modules via `lazy-loader.js`
+- CSS optimizations and responsive assets
+- Service Worker for intelligent caching
+- Code splitting and minification in production
 
-## 📱 Compatibilité
+## 📱 Compatibility
 
-### Navigateurs supportés
+### Supported Browsers
 
-L'interface s'appuie sur `oklch()` pour les couleurs et sur `:has()` pour les
-états contextuels, ce qui fixe le plancher :
+The interface relies on `oklch()` for colors and on `:has()` for
+contextual states, which sets the minimum versions:
 
 - Chrome / Chromium 111+
 - Edge 111+
 - Firefox 121+
 - Safari 15.4+
 
-### Appareils
+### Devices
 
-- **Desktop** : Contrôles clavier et souris
-- **Tablettes** : Interface tactile optimisée
-- **Smartphones** : Design responsive adaptatif
+- **Desktop**: Keyboard and mouse controls
+- **Tablets**: Optimized touch interface
+- **Smartphones**: Adaptive responsive design
 
-### Accessibilité
+### Accessibility
 
-- Navigation complète au clavier : Tab, flèches dans les grilles de réponses et les cartes de
-  MultiMemory, Entrée, Échap ; lien « Aller aux modes de jeu » en haut de l'accueil
-- Une seule règle pour quitter une partie : « Abandonner », Échap ou un bouton de la barre du haut
-  posent la même question, et la partie continue si l'enfant refuse
-- Lecteurs d'écran : chaque réponse est reliée à sa question, un titre de niveau 1 par écran, les
-  messages sont annoncés
-- La page se laisse agrandir au doigt (hors des jeux d'Arcade) ; taille du texte, contraste élevé,
-  animations réduites, et une police de lecture dérivée d'Andika, dessinée pour les lecteurs
-  débutants
-- Arcade : pause (bouton, touche P, ou onglet masqué) ; MultiMemory sans limite de temps au choix
-- Contrôlée avec axe-core (WCAG 2.0 à 2.2, niveaux A et AA, et bonnes pratiques) : aucune
-  violation sur 41 écrans en largeur d'ordinateur et 40 en largeur de téléphone (390 px), thème
-  Nuit et contraste élevé compris
+- Full keyboard navigation: Tab, arrow keys in answer grids and MultiMemory cards,
+  Enter, Escape; “Skip to the game modes” link at the top of the home page
+- A single rule for leaving a game: “Give up,” Escape, or a button in the top bar
+  asks the same question, and the game continues if the child declines
+- Screen readers: each answer is linked to its question, one level 1 heading per screen, and
+  messages are announced
+- The page supports pinch-to-zoom (outside Arcade games); text size, high contrast,
+  reduced motion, and a reading font derived from Andika, designed for beginning
+  readers
+- Arcade: pause (button, P key, or hidden tab); optional untimed MultiMemory mode
+- Checked with axe-core (WCAG 2.0 through 2.2, Levels A and AA, and best practices): no
+  violations across 41 desktop-width screens and 40 phone-width screens (390 px), including
+  Night theme and high contrast
 
-## 🌍 Localisation
+## 🌍 Localization
 
-Le jeu est traduit en 15 langues : français (langue de référence), anglais, espagnol, portugais, allemand, italien, néerlandais, suédois, polonais, roumain, hindi, arabe, japonais, coréen et chinois. Dix sont offertes aux joueurs : français, anglais, espagnol, portugais, allemand, italien, hindi, arabe, japonais et coréen. Les autres restent fermées tant que leur voix n'est pas prête (`open` dans la liste des langues).
+The game is translated into 15 languages: French (the reference language), English, Spanish, Portuguese, German, Italian, Dutch, Swedish, Polish, Romanian, Hindi, Arabic, Japanese, Korean and Chinese. Ten are offered to players: French, English, Spanish, Portuguese, German, Italian, Hindi, Arabic, Japanese and Korean. The others stay closed until their voice is ready (`open` in the list of languages).
 
-La liste des langues vit dans `js/core/languages.js` (code, nom dans sa propre écriture, sens de lecture, langue demandée à la voix de l'appareil). Ajouter une langue, c'est une entrée dans cette liste et son fichier `assets/translations/<code>.json` : les tests disent ensuite ce qui manque.
+The list of languages lives in `js/core/languages.js` (code, name in its own script, reading direction, language requested from the device voice). Adding a language means one entry in that list and its `assets/translations/<code>.json` file: the tests then say what is still missing.
 
-### Gestion des traductions
+### Translation Management
 
-**Fichiers de traduction :** `assets/translations/*.json`
+**Translation files:** `assets/translations/*.json`
 
-**Format :**
+**Format:**
 
 ```json
 {
@@ -635,27 +637,27 @@ La liste des langues vit dans `js/core/languages.js` (code, nom dans sa propre �
 }
 ```
 
-### Scripts de gestion i18n
+### i18n Management Scripts
 
-**`npm run i18n:verify`** - Vérifier la cohérence des clés de traduction
+**`npm run i18n:verify`** - Check translation key consistency
 
-**`npm run i18n:unused`** - Lister les clés de traduction non utilisées
+**`npm run i18n:unused`** - List unused translation keys
 
-**`npm run i18n:compare`** - Comparer les fichiers de traduction avec fr.json (référence)
+**`npm run i18n:compare`** - Compare translation files with fr.json (reference)
 
-Ce script (`scripts/compare-translations.mjs`) assure la synchronisation de tous les fichiers de langue :
+This script (`scripts/compare-translations.mjs`) keeps all language files synchronized:
 
-**Fonctionnalités :**
+**Features:**
 
-- Détection des clés manquantes (présentes dans fr.json mais absentes dans d'autres langues)
-- Détection des clés supplémentaires (présentes dans d'autres langues mais pas dans fr.json)
-- Identification des valeurs vides (`""`, `null`, `undefined`, `[]`)
-- Vérification de cohérence des types (string vs array)
-- Aplatissement des structures JSON imbriquées en notation par points (ex: `arcade.multiMemory.title`)
-- Génération d'un rapport console détaillé
-- Sauvegarde du rapport JSON dans `docs/translations-comparison-report.json`
+- Detection of missing keys (present in fr.json but absent from other languages)
+- Detection of extra keys (present in other languages but not in fr.json)
+- Identification of empty values (`""`, `null`, `undefined`, `[]`)
+- Type consistency checks (string vs array)
+- Flattening of nested JSON structures into dot notation (e.g., `arcade.multiMemory.title`)
+- Generation of a detailed console report
+- Saving the JSON report to `docs/translations-comparison-report.json`
 
-**Exemple de sortie :**
+**Example output:**
 
 ```
 🔍 Analyse comparative des fichiers de traduction
@@ -680,29 +682,29 @@ Ce script (`scripts/compare-translations.mjs`) assure la synchronisation de tous
 ✅ Tous les fichiers de traduction sont parfaitement synchronisés !
 ```
 
-**Couverture des traductions :**
+**Translation coverage:**
 
-- Interface utilisateur complète
-- Instructions des jeux
-- Messages d'erreur et de feedback
-- Descriptions et aide contextuelle
-- Contenu narratif du mode Aventure
-- Labels d'accessibilité et ARIA
+- Complete user interface
+- Game instructions
+- Error and feedback messages
+- Descriptions and contextual help
+- Adventure mode narrative content
+- Accessibility and ARIA labels
 
-## 🔊 Voix enregistrée
+## 🔊 Recorded Voice
 
-Le jeu lit à voix haute les questions, les encouragements et les explications. Il ne dit qu'un ensemble fini de phrases, environ 7 400 par langue : elles peuvent donc être enregistrées une fois pour toutes, et aucune partie n'appelle alors un service de synthèse. Sans clips, le jeu lit avec la voix de l'appareil.
+The game reads questions, encouragement, and explanations aloud. It uses only a finite set of phrases, approximately 7,400 per language: they can therefore be recorded once and for all, so no gameplay session needs to call a synthesis service. Without clips, the game uses the device voice.
 
-### Dans ce dépôt : l'application, sans les voix
+### In This Repository: The Application, Without the Voices
 
-Le code sait lire des clips pré-enregistrés, et il contient la chaîne qui les fabrique. Les clips n'y sont pas, pas plus que les clés des fournisseurs : un fork ou une installation locale lit avec la voix de l'appareil.
+The code can play prerecorded clips and includes the pipeline that produces them. The clips are not included, nor are the provider keys: a fork or local installation uses the device voice.
 
-- **Repli automatique** sur la voix de l'appareil, phrase par phrase : clip absent ou en erreur, lecture refusée par le navigateur, clip qui ne démarre pas en 1,5 s, ou hors ligne sans le clip en cache.
-- **Réglages** : le bouton de voix de la barre du haut active ou coupe la lecture ; la case « Voix enregistrée » (Accessibilité et contrôles) choisit entre la voix enregistrée et la voix de l'appareil. Elle n'apparaît que dans les langues où une voix est publiée.
-- **Hors ligne** : les clips déjà entendus restent en cache (service worker).
-- **Où le jeu cherche les clips** : dans la balise `<meta name="leapmultix-voice-base">`, vide dans le dépôt. Seul le déploiement de production y écrit `/voice/`.
+- **Automatic fallback** to the device voice, phrase by phrase: missing or failed clip, playback denied by the browser, clip that does not start within 1.5 seconds, or offline without the clip cached.
+- **Settings**: the voice button in the top bar enables or disables speech; the “Recorded voice” checkbox (Accessibility and controls) selects between the recorded voice and the device voice. It appears only for languages in which a voice has been published.
+- **Offline**: clips that have already been heard remain cached (service worker).
+- **Where the game looks for clips**: in the `<meta name="leapmultix-voice-base">` tag, which is empty in the repository. Only the production deployment writes `/voice/` there.
 
-Avec vos propres clips sur le poste (fabriqués par la chaîne ci-dessous, rangés à côté du jeu dans `../leapmultix-voices`), le paramètre `?voix=local` les fait lire par le serveur de développement :
+With your own local clips (created using the pipeline below and stored alongside the game in `../leapmultix-voices`), the `?voix=local` parameter makes the development server play them:
 
 ```bash
 npm run voice:publish -- local --lang fr --audience all --default-on   # relie voice/ (ignoré par git) aux clips
@@ -712,28 +714,28 @@ npm run serve
 # puis ouvrir http://localhost:8080/index.html?voix=local
 ```
 
-### Sur leapmultix.jls42.org : les voix de l'hébergement
+### On leapmultix.jls42.org: Hosted Voices
 
-Le site proposé par l'auteur sert des voix de synthèse enregistrées :
+The site provided by the author serves recorded synthetic voices:
 
-- en français, **Lucie**, créée avec ElevenLabs (modèle Eleven v4) ;
-- en anglais britannique, en espagnol d'Espagne, en portugais du Brésil, en allemand, en italien, en hindi, en arabe, en japonais et en coréen, **Sulafat**, créée avec Google Cloud Text-to-Speech (voix Chirp 3 HD) ;
-- au choix du joueur, **Sulafat** en français, pour garder la même voix d'une langue à l'autre ;
-- au choix du joueur aussi, **Marie** en français et **Jane** en anglais, créées avec Mistral AI (Voxtral TTS).
+- in French, **Lucie**, created with ElevenLabs (Eleven v4 model);
+- in British English, Spanish from Spain, Brazilian Portuguese, German, Italian, Hindi, Arabic, Japanese and Korean, **Sulafat**, created with Google Cloud Text-to-Speech (Chirp 3 HD voice);
+- at the player's option, **Sulafat** in French, to keep the same voice from one language to the next;
+- also at the player's option, **Marie** in French and **Jane** in English, created with Mistral AI (Voxtral TTS).
 
-Les clips vivent dans un dépôt privé et dans un bucket S3 dédié, servi par CloudFront sur `/voice/*`. Ils sont générés une fois : pendant le jeu, rien n'est envoyé à ces services. Dans les réglages, le menu « Voix » propose les voix de la langue quand elle en a plusieurs, et la mention nomme le service de la voix entendue.
+The clips are stored in a private repository and a dedicated S3 bucket, served by CloudFront at `/voice/*`. They are generated once: during gameplay, nothing is sent to these services. In the settings, the “Voice” menu offers the voices available for the language when there are several, and the attribution names the service behind the voice being heard.
 
-### Générer les clips
+### Generating the Clips
 
-La chaîne est scriptée dans `scripts/voice/` et tourne sur le poste du propriétaire, jamais dans la CI publique. Les clés des fournisseurs (ElevenLabs pour Lucie, Google Cloud Text-to-Speech pour Sulafat, Mistral pour Marie et Jane) restent dans un fichier `.env` hors dépôt, passé par `node --env-file` : aucune clé n'entre dans git. Le skill Claude Code [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) déroule la procédure pas à pas (portes, accords, reprises) ; le détail est dans [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
+The pipeline is scripted in `scripts/voice/` and runs on the owner's machine, never in public CI. The provider keys (ElevenLabs for Lucie, Google Cloud Text-to-Speech for Sulafat, Mistral for Marie and Jane) remain in a `.env` file outside the repository, passed through `node --env-file`: no key enters git. The Claude Code skill [`generating-voice-clips`](.claude/skills/generating-voice-clips/SKILL.md) walks through the procedure step by step (gates, approvals, resumptions); details are available in [`docs/voix-enregistree.md`](docs/voix-enregistree.md).
 
-1. **Estimer** les phrases restantes et les caractères à payer (Eleven v4 : environ 0,44 crédit par caractère ; Chirp 3 HD : 30 $ le million de caractères, le premier million de chaque mois offert ; Voxtral TTS : 16 $ le million).
-2. **Générer**. Relancer la même commande reprend ce qui manque. Quand les crédits sont épuisés, le script s'arrête proprement (code 3) sans laisser de fichier à moitié écrit. `--max-total-chars` plafonne la dépense cumulée de la version : chaque réponse payée est inscrite dès sa réception dans un registre, qui survit à un arrêt brutal. Chez Google et Mistral, qui ne donnent aucun solde lisible, c'est la seule protection.
-3. **Contrôler** : chaque phrase a son clip et chaque MP3 est valide. Whisper transcrit ensuite chaque clip en local, et le contrôle signale les nombres mal entendus et les durées anormales. `voice:review` enchaîne Whisper, ce contrôle et la page d'écoute en une commande.
-4. **Écouter** sur la page d'écoute (`voice:listen`) les clips signalés et un échantillon de formes féminines (« une fois 7 »), que Whisper ne distingue pas. Chaque clip a une case « à refaire », qui l'ajoute à la liste des clips écartés.
-5. **Refaire** les clips écartés (`--redo`) et relancer Whisper, puis comparer chaque clip avant et après sur une seconde page. Un clip encore mal dit après deux ou trois essais reçoit un texte imposé dans `SAID_OVERRIDES` (`scripts/voice/said-text.mjs`), par exemple le nombre en toutes lettres.
-6. **Publier** les clips, vérifier qu'ils répondent en ligne, puis publier l'index de la langue, d'abord pour les testeurs (`?voix=test`).
-7. **Ouvrir** la voix à tous, puis l'activer par défaut. Le coupe-circuit (`voice:publish -- remove`) retire une langue de l'index : le jeu revient à la voix de l'appareil.
+1. **Estimate** the remaining phrases and billable characters (Eleven v4: approximately 0.44 credits per character; Chirp 3 HD: $30 per million characters, with the first million each month free; Voxtral TTS: $16 per million).
+2. **Generate**. Running the same command again resumes what remains. When credits run out, the script stops cleanly (code 3) without leaving a partially written file. `--max-total-chars` caps the version's cumulative spending: each paid response is recorded in a ledger as soon as it is received, and the ledger survives an abrupt shutdown. With Google and Mistral, which provide no readable balance, this is the only safeguard.
+3. **Verify**: every phrase has its clip and every MP3 is valid. Whisper then transcribes each clip locally, and the check flags misheard numbers and abnormal durations. `voice:review` runs Whisper, this check, and the listening page in a single command.
+4. **Listen** on the listening page (`voice:listen`) to flagged clips and a sample of feminine forms (“one times 7”), which Whisper cannot distinguish. Each clip has a “redo” checkbox that adds it to the list of rejected clips.
+5. **Redo** the rejected clips (`--redo`) and rerun Whisper, then compare each clip before and after on a second page. A clip still pronounced incorrectly after two or three attempts receives forced text in `SAID_OVERRIDES` (`scripts/voice/said-text.mjs`), such as the number written out in full.
+6. **Publish** the clips, verify that they are available online, then publish the language index, initially for testers (`?voix=test`).
+7. **Release** the voice to everyone, then enable it by default. The kill switch (`voice:publish -- remove`) removes a language from the index: the game falls back to the device voice.
 
 ```bash
 # 1. Estimer (sans frais)
@@ -756,52 +758,52 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> --audience all --default-on
 ```
 
-### Règle : une phrase dite modifiée se réenregistre avant la mise en prod
+### Rule: A Modified Spoken Phrase Must Be Rerecorded Before Production
 
-Toute phrase dite vient des traductions (`assets/translations/{fr,en,es}.json`) et fait partie du corpus. Changer une phrase parlée fait donc échouer le test du verrou du corpus (`scripts/voice/corpus.lock.json`). Pour une langue qui a sa voix enregistrée, on génère alors les clips des phrases touchées, on les contrôle et on les écoute, puis on les publie **avant** de fusionner. On met enfin le verrou à jour (`npm run voice:corpus:lock`). Sans ces clips, la phrase modifiée se lit avec la voix de l'appareil.
+Every spoken phrase comes from the translations (`assets/translations/{fr,en,es}.json`) and is part of the corpus. Changing a spoken phrase therefore causes the corpus lock test (`scripts/voice/corpus.lock.json`) to fail. For a language with a recorded voice, the clips for the affected phrases must then be generated, checked, listened to, and published **before** merging. Finally, the lock is updated (`npm run voice:corpus:lock`). Without these clips, the modified phrase is read using the device voice.
 
-## 📊 Stockage des données
+## 📊 Data Storage
 
-### Données utilisateur
+### User Data
 
-- Profils et préférences
-- Progression par mode de jeu
-- Scores et statistiques des jeux arcade
-- Paramètres de personnalisation
+- Profiles and preferences
+- Progress by game mode
+- Arcade game scores and statistics
+- Customization settings
 
-### Fonctionnalités techniques
+### Technical Features
 
-- Stockage local (localStorage) avec fallbacks ; le navigateur est prié de ne pas l'effacer de
-  lui-même (`navigator.storage.persist()`)
-- Corbeille des joueurs supprimés : 30 jours avec toutes leurs données, restauration depuis
-  « Qui joue ? »
-- Sauvegarde des joueurs dans un fichier JSON, reprise sur cet appareil ou sur un autre (un joueur
-  déjà présent n'est jamais écrasé)
-- Données de jeu rangées par profil, statistiques par calcul comprises : sur un poste partagé, les erreurs d'un joueur n'orientent pas les questions d'un autre
-- Sauvegarde automatique de la progression
-- Migration automatique des données anciennes
+- Local storage (localStorage) with fallbacks; the browser is asked not to delete it
+  automatically (`navigator.storage.persist()`)
+- Recycle bin for deleted players: all their data is retained for 30 days, with restoration available from
+  “Who's playing?”
+- Player backup to a JSON file, restorable on this device or another (an existing player
+  is never overwritten)
+- Game data stored by profile, including per-calculation statistics: on a shared device, one player's mistakes do not influence another player's questions
+- Automatic progress saving
+- Automatic migration of legacy data
 
-## 🐛 Signaler un problème
+## 🐛 Report an Issue
 
-Les problèmes peuvent être signalés via les issues GitHub. Merci d'inclure :
+Issues can be reported through GitHub issues. Please include:
 
-- Description détaillée du problème
-- Étapes pour le reproduire
-- Navigateur et version
-- Captures d'écran si pertinentes
+- A detailed description of the issue
+- Steps to reproduce it
+- Browser and version
+- Screenshots, if relevant
 
-## 💝 Soutenir le projet
+## 💝 Support the Project
 
-**LeapMultix aide un enfant à apprendre ses tables ?** Le jeu est gratuit, sans pub et open source, et je le fais sur mon temps libre. S'il vous rend service, à la maison ou en classe, vous pouvez m'offrir un chocolat chaud : ça m'encourage à continuer.
+**Is LeapMultix helping a child learn their times tables?** The game is free, ad-free and open source, and I make it in my spare time. If it's useful to you, at home or in the classroom, you can buy me a hot chocolate: it encourages me to keep going.
 
-**[☕ Offrir un chocolat chaud](https://paypal.me/jls)**
+**[☕ Buy me a hot chocolate](https://paypal.me/jls)**
 
-Vous choisissez le montant, même tout petit. Et parler du jeu autour de vous m'aide tout autant. Merci !
+You choose the amount, however small. And telling people around you about the game helps me just as much. Thank you!
 
-## 📄 Licence
+## 📄 License
 
-Ce projet est sous licence AGPL v3. Voir le fichier `LICENSE` pour plus de détails.
+This project is licensed under the AGPL v3. See the `LICENSE` file for more details.
 
 ---
 
-_LeapMultix — application éducative libre pour apprendre les quatre opérations_
+_LeapMultix — free educational application for learning the four arithmetic operations_

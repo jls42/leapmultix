@@ -1,7 +1,8 @@
 <details>
 <summary>Dieses Dokument ist auch in anderen Sprachen verfügbar</summary>
 
-- [Englisch](./README.en.md)
+- [Englisch](./README.md)
+- [Français](./README.fr.md)
 - [Spanisch](./README.es.md)
 - [Portugiesisch](./README.pt.md)
 - [Deutsch](./README.de.md)
@@ -136,6 +137,8 @@ LeapMultix bietet in **allen Modi** ein umfassendes Training der vier Grundreche
 | Abenteuer       | ✅  | ✅  | ✅  | ✅  |
 | Zeitmodus       | ✅  | ✅  | ✅  | ✅  |
 | Arcade          | ✅  | ✅  | ✅  | ✅  |
+
+Auf dem Startbildschirm lässt sich über die Rechenart-Auswahl die Multiplikation (×), die Addition (+), die Subtraktion (−) oder die Division (÷) wählen. Der anschließend gewählte Spielmodus verwendet diese Rechenart. Mit dem Schalter „Mischen“ direkt darunter lassen sich mehrere wählen: Quiz, Challenge und Arcade mischen dann ihre Aufgaben. Über die Schaltfläche „Reihen“ oben auf dem Bildschirm oder im Menü geht es bis zur 12er-Reihe.
 
 ### 🌍 Modusübergreifende Funktionen
 
