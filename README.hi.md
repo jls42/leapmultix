@@ -773,7 +773,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 License
 
-यह परियोजना AGPL v3 के अंतर्गत licensed है। अधिक जानकारी के लिए `LICENSE` file देखें।
+LeapMultix का code, टेक्स्ट और चित्र AGPL v3 के अंतर्गत licensed हैं: `LICENSE` file देखें। Fonts (SIL OFL 1.1), Lucide (ISC) और Feather (MIT) से लिए गए icons और आँकड़ों का tool Plausible (MIT) अपने-अपने मुक्त license के अंतर्गत ही रहते हैं। ये licenses इन पर लागू नहीं होते: रिकॉर्ड की गई आवाज़ें, ध्वनि प्रभाव (`assets/sounds`), पात्रों के परिचय वीडियो (`assets/videos`) और Google Play के badges (`assets/google-play`)।
 
 ---
 

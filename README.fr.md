@@ -803,7 +803,7 @@ Vous choisissez le montant, même tout petit. Et parler du jeu autour de vous m'
 
 ## 📄 Licence
 
-Ce projet est sous licence AGPL v3. Voir le fichier `LICENSE` pour plus de détails.
+Le code, les textes et les images de LeapMultix sont sous licence AGPL v3 : voir le fichier `LICENSE`. Les polices (SIL OFL 1.1), les icônes issues de Lucide (ISC) et de Feather (MIT) et l'outil de mesure Plausible (MIT) gardent leur propre licence libre. Ne sont pas couverts par ces licences : les voix enregistrées, les bruitages (`assets/sounds`), les vidéos d'introduction des personnages (`assets/videos`) et les badges Google Play (`assets/google-play`).
 
 ---
 

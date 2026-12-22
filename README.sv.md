@@ -797,7 +797,7 @@ Ni väljer beloppet, hur litet det än är. Och att berätta om spelet för andr
 
 ## 📄 Licens
 
-Detta projekt är licensierat under AGPL v3. Mer information finns i filen `LICENSE`.
+Koden, texterna och bilderna i LeapMultix är licensierade under AGPL v3: se filen `LICENSE`. Typsnitten (SIL OFL 1.1), ikonerna från Lucide (ISC) och Feather (MIT) och statistikverktyget Plausible (MIT) behåller sina egna fria licenser. Dessa licenser omfattar inte de inspelade rösterna, ljudeffekterna (`assets/sounds`), figurernas introduktionsvideor (`assets/videos`) eller Google Play-märkena (`assets/google-play`).
 
 ---
 

@@ -797,7 +797,7 @@ Voi alegeți suma, oricât de mică. Iar dacă vorbiți despre joc celor din jur
 
 ## 📄 Licență
 
-Acest proiect este licențiat sub AGPL v3. Consultați fișierul `LICENSE` pentru mai multe detalii.
+Codul, textele și imaginile LeapMultix sunt licențiate sub AGPL v3: consultați fișierul `LICENSE`. Fonturile (SIL OFL 1.1), pictogramele provenite din Lucide (ISC) și Feather (MIT) și instrumentul de statistici Plausible (MIT) își păstrează propria licență liberă. Aceste licențe nu acoperă vocile înregistrate, efectele sonore (`assets/sounds`), videoclipurile de prezentare a personajelor (`assets/videos`) și nici insignele Google Play (`assets/google-play`).
 
 ---
 
