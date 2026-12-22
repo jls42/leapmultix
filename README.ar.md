@@ -797,7 +797,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 الترخيص
 
-هذا المشروع مرخّص بموجب AGPL v3. راجع الملف `LICENSE` لمزيد من التفاصيل.
+شيفرة LeapMultix ونصوصه وصوره مرخّصة بموجب AGPL v3: راجع الملف `LICENSE`. وتحتفظ الخطوط (SIL OFL 1.1) والأيقونات المأخوذة من Lucide (ISC) ومن Feather (MIT) وأداة الإحصاءات Plausible (MIT) برخصها الحرة الخاصة. ولا تشمل هذه الرخص الأصوات المسجّلة، ولا المؤثرات الصوتية (`assets/sounds`)، ولا فيديوهات تقديم الشخصيات (`assets/videos`)، ولا شارات Google Play (`assets/google-play`).
 
 ---
 

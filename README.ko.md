@@ -762,7 +762,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 라이선스
 
-이 프로젝트는 AGPL v3 라이선스를 따릅니다. 자세한 내용은 `LICENSE` 파일을 참조하세요.
+LeapMultix의 코드, 텍스트, 이미지는 AGPL v3 라이선스를 따릅니다. `LICENSE` 파일을 참조하세요. 글꼴(SIL OFL 1.1), Lucide(ISC)와 Feather(MIT)에서 가져온 아이콘, 통계 도구 Plausible(MIT)에는 각각의 자유 라이선스가 그대로 적용됩니다. 녹음된 음성, 효과음(`assets/sounds`), 캐릭터 소개 동영상(`assets/videos`), Google Play 배지(`assets/google-play`)에는 이 라이선스들이 적용되지 않습니다.
 
 ---
 

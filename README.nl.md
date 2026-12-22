@@ -796,7 +796,7 @@ Jullie kiezen het bedrag, hoe klein ook. En anderen over het spel vertellen help
 
 ## 📄 Licentie
 
-Dit project valt onder de AGPL v3-licentie. Zie het bestand `LICENSE` voor meer informatie.
+De code, teksten en afbeeldingen van LeapMultix vallen onder de AGPL v3-licentie: zie het bestand `LICENSE`. De lettertypen (SIL OFL 1.1), de pictogrammen van Lucide (ISC) en Feather (MIT) en de statistiektool Plausible (MIT) behouden hun eigen vrije licentie. Deze licenties gelden niet voor de opgenomen stemmen, de geluidseffecten (`assets/sounds`), de introductievideo's van de personages (`assets/videos`) en de Google Play-badges (`assets/google-play`).
 
 ---
 

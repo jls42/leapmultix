@@ -802,7 +802,7 @@ You choose the amount, however small. And telling people around you about the ga
 
 ## 📄 License
 
-This project is licensed under the AGPL v3. See the `LICENSE` file for more details.
+The code, text and images of LeapMultix are licensed under the AGPL v3: see the `LICENSE` file. The fonts (SIL OFL 1.1), the icons from Lucide (ISC) and Feather (MIT), and the Plausible analytics tool (MIT) keep their own free licenses. These licenses do not cover the recorded voices, the sound effects (`assets/sounds`), the character intro videos (`assets/videos`) or the Google Play badges (`assets/google-play`).
 
 ---
 
