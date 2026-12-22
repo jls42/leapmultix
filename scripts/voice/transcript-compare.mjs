@@ -738,6 +738,26 @@ function operatorsOf(text, lang) {
 }
 
 /**
+ * Mots de calcul du français, de l'anglais, de l'espagnol et du portugais : écriture sans accent
+ * (Whisper écrit aussi « mas ») → signe. « diviser » s'entend comme « divisé ». « mois » pour
+ * « moins » n'y est pas, exprès : rien ne dit si c'est Whisper ou la voix, le clip s'écoute.
+ */
+const LATIN_OPERATORS = new Map([
+  ['fr', { fois: '×', plus: '+', moins: '−', divise: '÷', diviser: '÷' }],
+  ['en', { times: '×', plus: '+', minus: '−', divided: '÷' }],
+  ['es', { por: '×', mas: '+', menos: '−', dividido: '÷' }],
+  ['pt', { vezes: '×', mais: '+', menos: '−', dividido: '÷' }],
+]);
+// Des mots entiers, dans l'ordre : « plus » ne se cherche pas dans « plusieurs »
+for (const [lang, signs] of LATIN_OPERATORS) {
+  const signOf = new Map(Object.entries(signs));
+  WORDS.get(lang).operators = text =>
+    tokens(text, lang)
+      .map(word => signOf.get(withoutAccents(word)))
+      .filter(Boolean);
+}
+
+/**
  * Mots de calcul arabes, dans l'écriture pliée et tels que Whisper les écrit aussi : « و » ou
  * l'article collés devant, hamza tombée (« زايد »), « ك » pour « ق » (« ناكص », « الكسمة »), nom ou verbe
  * de la même racine (« القسمة », « تقسيم », « نقص »)
@@ -791,7 +811,8 @@ export function editDistance(a, b) {
 /**
  * Ressemblance en dessous de laquelle un clip est à réécouter, même avec les bons nombres.
  * Basse exprès : Whisper confond souvent des homophones (« éclatent » / « éclates »,
- * « reste-t-il » / « restent-ils ») ; ce sont les nombres qui signalent un vrai défaut.
+ * « reste-t-il » / « restent-ils ») ; ce sont les nombres et les signes qui signalent un vrai
+ * défaut : « 3 plus 4 » pour « 3 fois 4 » garde 0,8 de ressemblance.
  */
 export const MIN_SIMILARITY = 0.5;
 
@@ -835,7 +856,13 @@ const STRICT_BY_LANG = new Map(Object.entries(STRICT_LANGS));
 const WHISPER_SPELLINGS = Object.preventExtensions(
   new Map(
     Object.entries({
-      fr: [[/(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, '']],
+      // Les signes, relevés sur les trois voix le 22/12/2026 : « 6 x 3 », « 12-7 » (le « + » une fois)
+      fr: [
+        [/(?<=\d)[ \u00a0\u202f](?=\d{3}(?!\d))/g, ''],
+        [/(\d)\s*[x×]\s*(?=\d)/gi, '$1 fois '],
+        [/(\d)\s*-\s*(?=\d)/g, '$1 moins '],
+        [/(\d)\s*\+\s*(?=\d)/g, '$1 plus '],
+      ],
       en: [
         [/(?<=\d),(?=\d{3}(?!\d))/g, ''],
         [/\bwatt\b/gi, 'what'],

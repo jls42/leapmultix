@@ -8,12 +8,13 @@
 
 import { afterEach, beforeEach, describe, expect, test } from '@jest/globals';
 import { chromeSession } from '../helpers/chrome-session.mjs';
+import { flipCards } from '../helpers/memory-board.mjs';
 import { inSequence } from '../../scripts/lib/in-sequence.cjs';
+import { getDifficultySettings } from '../../js/difficulty.js';
 import {
   backToArcadeMenu,
   createUserAndSkipIntro,
   launchArcadeGame,
-  pause,
   pressButton,
 } from '../helpers/game-session.mjs';
 
@@ -135,27 +136,17 @@ describe('Tables jusqu’à 12', () => {
       await backToArcadeMenu(page);
     });
 
-    // MultiMemory écrit ses calculs sur ses cartes, et dit celle qui se retourne : sur sept
-    // cartes (six paires au niveau Moyen), l'une au moins porte un calcul
+    // MultiMemory écrit ses calculs sur ses cartes, et dit celle qui se retourne : une carte de
+    // plus que de paires, donc toujours un calcul au moins, quel que soit le tirage
     await launchArcadeGame(page, 'multimemory');
-    await page.focus('#multimemory-canvas');
-    await page.evaluate(() => {
-      const announcer = document.querySelector('.multimemory-announcer');
-      globalThis.heard = [];
-      new MutationObserver(() => globalThis.heard.push(announcer.textContent)).observe(announcer, {
-        childList: true,
-      });
-    });
-    await inSequence([1, 2, 3, 4, 5, 6, 7], async () => {
-      await page.keyboard.press('Enter');
-      // Deux cartes différentes restent visibles une seconde avant la suivante
-      await pause(1200);
-      await page.keyboard.press('ArrowRight');
-    });
-    const heard = await page.evaluate(() => globalThis.heard);
-    const calculations = heard.flatMap(text => text.match(/\d+ × \d+/) ?? []);
-    expect(calculations.length).toBeGreaterThan(0);
-    expect(calculations.filter(text => !/^1[12] × /.test(text))).toEqual([]);
+    const { pairs } = getDifficultySettings('moyen');
+    const { size, places, contents } = await flipCards(page, pairs + 1);
+    expect(size).toBe(pairs * 2);
+    expect(new Set(places).size).toBe(pairs + 1);
+    expect(contents).toHaveLength(pairs + 1);
+    const calculations = contents.filter(text => text.includes('×'));
+    expect(calculations).not.toEqual([]);
+    expect(calculations.filter(text => !/^1[12] × \d+$/.test(text))).toEqual([]);
   }, 120000);
 
   test('division seule : la limite, sans les tables à retirer ; addition : pas de fenêtre', async () => {
