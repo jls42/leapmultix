@@ -339,12 +339,13 @@ Dépôt `leapmultix-infra` (GitLab), fichier `voices.tf` :
 Tout est scripté (`scripts/voice/`) et tourne sur le poste du propriétaire, jamais dans la
 CI publique : les clés des fournisseurs et le dépôt privé des voix n'en sortent pas.
 
-**Dépôt privé des voix** (`../leapmultix-voices`, GitHub privé `jls42/leapmultix-voices`) :
+**Dépôt privé des voix** (GitHub privé `jls42/leapmultix-voices` ; sur le poste, là où le dit la
+variable `LEAPMULTIX_VOICES`, sinon dans `../leapmultix-voices`) :
 
 - `clips/<langue>/<version>/<empreinte>.mp3` : les clips traités, ceux que le jeu lit ;
 - `opus/<langue>/<version>/<empreinte>.ogg` et `opus/<langue>/<version>.json` : les mêmes
   clips en Opus pour l'appli Android, refaits sans appel payant par
-  `node scripts/voice/opus.mjs --out ../leapmultix-voices` depuis les bruts (même chaîne que
+  `node scripts/voice/opus.mjs --out <dépôt des voix>` depuis les bruts (même chaîne que
   le MP3, seul l'encodeur change ; depuis le MP3 quand le brut n'existe plus). `--check`
   contrôle le dossier, `--site <www>` pose les Opus dans un site embarqué ;
 - `manifests/<langue>/<version>.json` : pour chaque clip, la phrase, le texte dit, la

@@ -104,7 +104,8 @@ sont refusées par ce service (401 `CREDENTIALS_MISSING`). Le brut se demande en
 ```
 
 1. **État.**
-   - `git -C ../leapmultix-voices pull`, pour ne jamais repayer des clips déjà poussés.
+   - `git -C "${LEAPMULTIX_VOICES:-../leapmultix-voices}" pull`, pour ne jamais repayer des clips
+     déjà poussés.
    - `node scripts/voice/corpus.mjs --check`. S'il échoue, des phrases ont changé : générer
      leurs clips pour chaque voix de la langue (étapes 2 à 7, `--version <version>` pour une
      autre voix), puis `npm run voice:corpus:lock`.

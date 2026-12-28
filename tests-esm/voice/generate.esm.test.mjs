@@ -24,6 +24,7 @@ import {
   parseArgs,
   reprocessClips,
   runGeneration,
+  voicesRepo,
 } from '../../scripts/voice/generate.mjs';
 import { ClipContentError } from '../../scripts/voice/audio-process.mjs';
 import { createElevenLabs, ProviderError } from '../../scripts/voice/providers/elevenlabs.mjs';
@@ -912,6 +913,16 @@ describe('Options et budget de la génération', () => {
       maxChars: 1200,
       reserve: 5000,
     });
+  });
+
+  test('dépôt des voix : LEAPMULTIX_VOICES, sinon le dossier voisin du jeu', () => {
+    const beside = path.resolve('..', 'leapmultix-voices');
+    expect(voicesRepo({})).toBe(beside);
+    expect(voicesRepo({ LEAPMULTIX_VOICES: '' })).toBe(beside);
+    const elsewhere = path.join(os.tmpdir(), 'voix-ailleurs');
+    expect(voicesRepo({ LEAPMULTIX_VOICES: elsewhere })).toBe(elsewhere);
+    expect(parseArgs(['--lang', 'fr']).out).toBe(voicesRepo());
+    expect(parseArgs(['--lang', 'fr', '--out', elsewhere]).out).toBe(elsewhere);
   });
 
   test('crédits illisibles : départ refusé sans --max-chars, plafonné sinon', async () => {

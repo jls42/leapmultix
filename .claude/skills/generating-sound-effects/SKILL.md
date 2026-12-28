@@ -22,8 +22,9 @@ durée libre, modèle v3) ; `lots/maillet.json` montre un son qui part avec un s
 - **Le propriétaire choisit** sur la page d'écoute ; rien n'entre dans le jeu avant. Il a donné
   son accord pour générer (« si besoin génère des sons via ElevenLabs ») : dire le coût avant et
   après, en crédits.
-- **La clé** ELEVENLABS_API_KEY vient du `.env` du dépôt des voix (`../leapmultix-voices/.env`),
-  lue sur sa seule ligne par `generate.py` ; jamais affichée, jamais cherchée ailleurs.
+- **La clé** ELEVENLABS_API_KEY vient du fichier que donne `LEAPMULTIX_VOICES_ENV`, sinon du `.env`
+  du dépôt des voix, lue sur sa seule ligne par `generate.py` ; jamais affichée, jamais cherchée
+  ailleurs.
 - **Pour des enfants de 6 à 12 ans** : doux, rigolo, jamais agressif ni effrayant.
 - **Consignes selon le guide d'ElevenLabs** (elevenlabs.io/docs/overview/capabilities/sound-effects) :
   en anglais, courtes et concrètes, l'action et son cadre (« Retro arcade laser gun firing a

@@ -9,7 +9,8 @@
 //
 // Usage :
 //   node --env-file=<fichier .env> scripts/voice/generate.mjs --lang fr [options]
-//     --out <dossier>      dépôt privé des voix (défaut : ../leapmultix-voices)
+//     --out <dossier>      dépôt privé des voix (défaut : LEAPMULTIX_VOICES, sinon
+//                          ../leapmultix-voices)
 //     --version <version>  une autre voix de la langue (alternatives.json), au lieu de sa
 //                          voix par défaut (voices.json)
 //     --dry-run            compte ce qui reste à générer, sans appel ni écriture
@@ -84,7 +85,16 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../..')
 export const VOICES_PATH = path.join(ROOT, 'scripts/voice/voices.json');
 /** Autres voix publiées d'une langue, au choix du joueur : leurs réglages, par version */
 export const ALTERNATIVES_PATH = path.join(ROOT, 'scripts/voice/alternatives.json');
-export const DEFAULT_OUT = path.resolve(ROOT, '../leapmultix-voices');
+/**
+ * Dépôt privé des voix : la variable LEAPMULTIX_VOICES (celle de l'appli Android), sinon le
+ * dossier voisin du jeu
+ * @param {Object} [env]
+ * @returns {string} chemin absolu
+ */
+export function voicesRepo(env = process.env) {
+  return path.resolve(ROOT, env.LEAPMULTIX_VOICES || '../leapmultix-voices');
+}
+export const DEFAULT_OUT = voicesRepo();
 
 /**
  * Fournisseurs de synthèse : fabrique, variable de la clé, adresse de test, conseil quand la
