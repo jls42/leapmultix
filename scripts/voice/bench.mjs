@@ -17,7 +17,8 @@
 //     --max-total-chars <n>   caractères payés au plus pour ce banc, relances comprises
 //                             (registre billed.jsonl) ; obligatoire dès qu'il faut payer
 //     --out <dossier>         dossier du banc (défaut : <dépôt des voix>/bancs/<id>)
-//     --voices-repo <dossier> dépôt privé des voix (défaut : ../leapmultix-voices)
+//     --voices-repo <dossier> dépôt privé des voix (défaut : LEAPMULTIX_VOICES, sinon
+//                             ../leapmultix-voices)
 //     --python <interpréteur> Whisper (défaut : .venv-whisper/bin/python du dossier courant)
 //     --skip-whisper          aucune transcription : la page ne dit rien des doutes
 //   node --env-file=<fichier .env> scripts/voice/bench.mjs --list-voices google --language-code fr-FR

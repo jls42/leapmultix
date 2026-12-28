@@ -9,8 +9,9 @@ Rien n'entre dans le jeu avant le choix du propriétaire.
   python3 -I .claude/skills/generating-sound-effects/generate.py plan <lot>
   python3 -I .claude/skills/generating-sound-effects/generate.py generate <lot>
 
-La clé est lue sur sa seule ligne ELEVENLABS_API_KEY : variable d'environnement, sinon le .env
-du dépôt des voix (../leapmultix-voices/.env). Elle n'est jamais affichée ni écrite ailleurs.
+La clé est lue sur sa seule ligne ELEVENLABS_API_KEY : variable d'environnement, sinon le fichier
+que donne LEAPMULTIX_VOICES_ENV, sinon le .env du dépôt des voix (LEAPMULTIX_VOICES, ou
+../leapmultix-voices). Elle n'est jamais affichée ni écrite ailleurs.
 Le plafond du lot (« ceiling ») borne la dépense : aucun son ne part si son estimation le
 dépasse ; un son déjà là n'est pas refait (le lot se reprend).
 """
@@ -23,7 +24,8 @@ import urllib.request
 
 SKILL = pathlib.Path(__file__).resolve().parent
 ROOT = SKILL.parents[2]
-ENV_FILE = ROOT.parent / "leapmultix-voices/.env"
+VOICES = pathlib.Path(os.environ.get("LEAPMULTIX_VOICES") or ROOT.parent / "leapmultix-voices")
+ENV_FILE = pathlib.Path(os.environ.get("LEAPMULTIX_VOICES_ENV") or VOICES / ".env")
 API = "https://api.elevenlabs.io/v1"
 MODEL = "eleven_text_to_sound_v2"
 # Prix documenté : 40 crédits par seconde demandée ; mesuré le 16/11/2026 : 6 pour 0,5 s.

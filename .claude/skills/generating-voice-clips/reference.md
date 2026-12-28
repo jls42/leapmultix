@@ -1,6 +1,9 @@
 # Voix enregistrée : référence
 
-## Dépôt privé des voix (`../leapmultix-voices`, GitHub privé `jls42/leapmultix-voices`)
+## Dépôt privé des voix (GitHub privé `jls42/leapmultix-voices`)
+
+Les scripts le cherchent là où le dit la variable `LEAPMULTIX_VOICES`, sinon dans
+`../leapmultix-voices` ; `--out` passe avant les deux.
 
 | Chemin                                 | Contenu                                                                          |
 | -------------------------------------- | -------------------------------------------------------------------------------- |
