@@ -798,7 +798,7 @@ Vosotros elegís la cantidad, por pequeña que sea. Y hablar del juego a vuestro
 
 ## 📄 Licencia
 
-El código, los textos y las imágenes de LeapMultix están bajo la licencia AGPL v3: consulte el archivo `LICENSE`. Las fuentes (SIL OFL 1.1), los iconos procedentes de Lucide (ISC) y de Feather (MIT) y la herramienta de estadísticas Plausible (MIT) conservan su propia licencia libre. Estas licencias no cubren las voces grabadas, los efectos de sonido (`assets/sounds`), los vídeos de presentación de los personajes (`assets/videos`) ni las insignias de Google Play (`assets/google-play`).
+El código, los textos y las imágenes de LeapMultix están bajo la licencia AGPL v3: consulte el archivo `LICENSE`. Las fuentes (SIL OFL 1.1), los iconos procedentes de Lucide (ISC) y de Feather (MIT) y la herramienta de estadísticas Plausible (MIT) conservan su propia licencia libre. Las voces Marie, Jane y Sulafat se publican bajo la licencia AGPL v3 o posterior en un repositorio aparte: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). Estas licencias no cubren la voz francesa Lucie, los efectos de sonido (`assets/sounds`), los vídeos de presentación de los personajes (`assets/videos`) ni las insignias de Google Play (`assets/google-play`).
 
 ---
 

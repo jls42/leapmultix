@@ -797,7 +797,7 @@ Den Betrag bestimmen Sie selbst, auch ein ganz kleiner zählt. Und wenn Sie ande
 
 ## 📄 Lizenz
 
-Der Code, die Texte und die Bilder von LeapMultix stehen unter der Lizenz AGPL v3: siehe die Datei `LICENSE`. Die Schriftarten (SIL OFL 1.1), die Symbole aus Lucide (ISC) und Feather (MIT) sowie das Statistik-Tool Plausible (MIT) behalten ihre eigene freie Lizenz. Nicht von diesen Lizenzen abgedeckt sind die aufgenommenen Stimmen, die Soundeffekte (`assets/sounds`), die Vorstellungsvideos der Figuren (`assets/videos`) und die Google-Play-Badges (`assets/google-play`).
+Der Code, die Texte und die Bilder von LeapMultix stehen unter der Lizenz AGPL v3: siehe die Datei `LICENSE`. Die Schriftarten (SIL OFL 1.1), die Symbole aus Lucide (ISC) und Feather (MIT) sowie das Statistik-Tool Plausible (MIT) behalten ihre eigene freie Lizenz. Die Stimmen Marie, Jane und Sulafat sind unter der AGPL v3 oder später in einem eigenen Repository veröffentlicht: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). Nicht von diesen Lizenzen abgedeckt sind die französische Stimme Lucie, die Soundeffekte (`assets/sounds`), die Vorstellungsvideos der Figuren (`assets/videos`) und die Google-Play-Badges (`assets/google-play`).
 
 ---
 

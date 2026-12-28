@@ -764,7 +764,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 ライセンス
 
-LeapMultix のコード、テキスト、画像は AGPL v3 の下でライセンスされています。`LICENSE` ファイルを参照してください。フォント（SIL OFL 1.1）、Lucide（ISC）と Feather（MIT）に由来するアイコン、アクセス解析ツール Plausible（MIT）には、それぞれの自由なライセンスが引き続き適用されます。録音音声、効果音（`assets/sounds`）、キャラクターの紹介動画（`assets/videos`）、Google Play のバッジ（`assets/google-play`）は、これらのライセンスの対象外です。
+LeapMultix のコード、テキスト、画像は AGPL v3 の下でライセンスされています。`LICENSE` ファイルを参照してください。フォント（SIL OFL 1.1）、Lucide（ISC）と Feather（MIT）に由来するアイコン、アクセス解析ツール Plausible（MIT）には、それぞれの自由なライセンスが引き続き適用されます。音声 Marie、Jane、Sulafat は、別のリポジトリ [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres) で AGPL v3 以降の下で公開されています。フランス語の音声 Lucie、効果音（`assets/sounds`）、キャラクターの紹介動画（`assets/videos`）、Google Play のバッジ（`assets/google-play`）は、これらのライセンスの対象外です。
 
 ---
 

@@ -127,9 +127,10 @@ place et ce qui vient ensuite.
 - **Encodage** : 64 kb/s et 0,15 s de silence avant la phrase. À 48 kb/s avec 0,05 s, Whisper
   entendait mal le début du premier mot (« vingt », « huit ») : sur 17 clips qu'il entendait
   juste en brut et faux une fois traités, 0 redevenait juste ; à 64 kb/s avec 0,15 s, 11.
-- **Audio hors du dépôt public** : les clips vivent dans un dépôt privé et dans un
+- **Audio hors du dépôt du jeu** : les clips vivent dans un dépôt privé et dans un
   bucket S3 dédié, servi par CloudFront sur `/voice/*`. Les forks et le développement
-  local gardent la voix de l'appareil.
+  local gardent la voix de l'appareil, sauf à brancher les voix libres (Marie, Jane et
+  Sulafat), publiées à part dans `leapmultix-voix-libres`.
 - **Repli** : la voix de l'appareil reprend si un clip manque, est en erreur, est
   refusé par le navigateur, ne démarre pas en 1,5 s, ou n'est pas en cache hors ligne.
 - **Voix de l'appareil** (`getBestVoice` de `js/speech.js`) : une voix locale d'abord, rien
@@ -358,6 +359,19 @@ CI publique : les clés des fournisseurs et le dépôt privé des voix n'en sort
   empreinte (`--redo`, texte dit changé), pour la comparaison avant/après.
 - `bancs/<id>/` (hors git) : les bancs d'écoute (ci-dessous), avec leurs bruts payés et
   leur registre.
+
+**Dépôt public des voix libres** (`../leapmultix-voix-libres`, GitHub public
+`jls42/leapmultix-voix-libres`, AGPL-3.0-or-later) : les MP3 des voix dont le fournisseur permet
+la publication, Google (Sulafat) et Mistral (Marie, Jane). Jamais ElevenLabs (Lucie, bruitages).
+Après la mise en ligne d'une voix nouvelle ou d'une nouvelle version, depuis ce dépôt :
+
+```bash
+python3 outils/preparer.py --verifier          # code 1 si une voix publiable du jeu y manque
+python3 outils/preparer.py --release vX.Y.Z    # archives, index, catalogue et README
+```
+
+Le script lit `voices.json` et `alternatives.json` ; un fournisseur inconnu l'arrête : lire
+d'abord ses conditions d'utilisation. La PR et la release attendent l'accord du propriétaire.
 
 **Voix** : `scripts/voice/voices.json` fixe, par langue, le fournisseur, la voix, le
 modèle, les réglages et l'encodage, sous une version (`lucie-v4-2` en français,

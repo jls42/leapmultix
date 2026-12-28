@@ -802,7 +802,7 @@ You choose the amount, however small. And telling people around you about the ga
 
 ## 📄 License
 
-The code, text and images of LeapMultix are licensed under the AGPL v3: see the `LICENSE` file. The fonts (SIL OFL 1.1), the icons from Lucide (ISC) and Feather (MIT), and the Plausible analytics tool (MIT) keep their own free licenses. These licenses do not cover the recorded voices, the sound effects (`assets/sounds`), the character intro videos (`assets/videos`) or the Google Play badges (`assets/google-play`).
+The code, text and images of LeapMultix are licensed under the AGPL v3: see the `LICENSE` file. The fonts (SIL OFL 1.1), the icons from Lucide (ISC) and Feather (MIT), and the Plausible analytics tool (MIT) keep their own free licenses. The Marie, Jane and Sulafat voices are published under the AGPL v3 or later in a separate repository: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). These licenses do not cover the French voice Lucie, the sound effects (`assets/sounds`), the character intro videos (`assets/videos`) or the Google Play badges (`assets/google-play`).
 
 ---
 
