@@ -775,7 +775,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 许可证
 
-LeapMultix 的代码、文本和图片采用 AGPL v3 许可证，请参阅 `LICENSE` 文件。字体（SIL OFL 1.1）、源自 Lucide（ISC）和 Feather（MIT）的图标以及统计工具 Plausible（MIT）保留各自的自由许可证。这些许可证不涵盖录制的语音、音效（`assets/sounds`）、角色介绍视频（`assets/videos`）和 Google Play 徽章（`assets/google-play`）。
+LeapMultix 的代码、文本和图片采用 AGPL v3 许可证，请参阅 `LICENSE` 文件。字体（SIL OFL 1.1）、源自 Lucide（ISC）和 Feather（MIT）的图标以及统计工具 Plausible（MIT）保留各自的自由许可证。语音 Marie、Jane 和 Sulafat 以 AGPL v3 或更高版本发布在单独的仓库中：[leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres)。这些许可证不涵盖法语语音 Lucie、音效（`assets/sounds`）、角色介绍视频（`assets/videos`）和 Google Play 徽章（`assets/google-play`）。
 
 ---
 

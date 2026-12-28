@@ -797,7 +797,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 الترخيص
 
-شيفرة LeapMultix ونصوصه وصوره مرخّصة بموجب AGPL v3: راجع الملف `LICENSE`. وتحتفظ الخطوط (SIL OFL 1.1) والأيقونات المأخوذة من Lucide (ISC) ومن Feather (MIT) وأداة الإحصاءات Plausible (MIT) برخصها الحرة الخاصة. ولا تشمل هذه الرخص الأصوات المسجّلة، ولا المؤثرات الصوتية (`assets/sounds`)، ولا فيديوهات تقديم الشخصيات (`assets/videos`)، ولا شارات Google Play (`assets/google-play`).
+شيفرة LeapMultix ونصوصه وصوره مرخّصة بموجب AGPL v3: راجع الملف `LICENSE`. وتحتفظ الخطوط (SIL OFL 1.1) والأيقونات المأخوذة من Lucide (ISC) ومن Feather (MIT) وأداة الإحصاءات Plausible (MIT) برخصها الحرة الخاصة. أما الأصوات Marie وJane وSulafat فمنشورة بموجب AGPL v3 أو أي إصدار لاحق في مستودع منفصل: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). ولا تشمل هذه الرخص الصوت الفرنسي Lucie، ولا المؤثرات الصوتية (`assets/sounds`)، ولا فيديوهات تقديم الشخصيات (`assets/videos`)، ولا شارات Google Play (`assets/google-play`).
 
 ---
 

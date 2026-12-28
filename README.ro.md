@@ -797,7 +797,7 @@ Voi alegeți suma, oricât de mică. Iar dacă vorbiți despre joc celor din jur
 
 ## 📄 Licență
 
-Codul, textele și imaginile LeapMultix sunt licențiate sub AGPL v3: consultați fișierul `LICENSE`. Fonturile (SIL OFL 1.1), pictogramele provenite din Lucide (ISC) și Feather (MIT) și instrumentul de statistici Plausible (MIT) își păstrează propria licență liberă. Aceste licențe nu acoperă vocile înregistrate, efectele sonore (`assets/sounds`), videoclipurile de prezentare a personajelor (`assets/videos`) și nici insignele Google Play (`assets/google-play`).
+Codul, textele și imaginile LeapMultix sunt licențiate sub AGPL v3: consultați fișierul `LICENSE`. Fonturile (SIL OFL 1.1), pictogramele provenite din Lucide (ISC) și Feather (MIT) și instrumentul de statistici Plausible (MIT) își păstrează propria licență liberă. Vocile Marie, Jane și Sulafat sunt publicate sub licența AGPL v3 sau ulterioară într-un depozit separat: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). Aceste licențe nu acoperă vocea franceză Lucie, efectele sonore (`assets/sounds`), videoclipurile de prezentare a personajelor (`assets/videos`) și nici insignele Google Play (`assets/google-play`).
 
 ---
 
