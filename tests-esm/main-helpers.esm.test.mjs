@@ -33,7 +33,7 @@ describe('Fond illustré : un monde fixe par avatar, sans rotation', () => {
 
     helpers.startBackgroundRotation('dragon');
     const first = currentBackground();
-    expect(first).toMatch(/background_dragon_\d{3}\.png/);
+    expect(first).toMatch(/background_dragon_\d{3}\.webp/);
 
     jest.advanceTimersByTime(10 * 60 * 1000);
     expect(currentBackground()).toBe(first);
@@ -43,17 +43,34 @@ describe('Fond illustré : un monde fixe par avatar, sans rotation', () => {
   test('même avatar = même monde ; changer d’avatar change de monde ; revenir le retrouve', () => {
     helpers.updateBackgroundByAvatar('unicorn');
     const unicornWorld = currentBackground();
-    expect(unicornWorld).toMatch(/background_unicorn_\d{3}\.png/);
+    expect(unicornWorld).toMatch(/background_unicorn_\d{3}\.webp/);
 
     helpers.updateBackgroundByAvatar('unicorn');
     helpers.startBackgroundRotation('unicorn');
     expect(currentBackground()).toBe(unicornWorld);
 
     helpers.updateBackgroundByAvatar('panda');
-    expect(currentBackground()).toMatch(/background_panda_\d{3}\.png/);
+    expect(currentBackground()).toMatch(/background_panda_\d{3}\.webp/);
 
     helpers.updateBackgroundByAvatar('licorne');
     expect(currentBackground()).toBe(unicornWorld);
+  });
+
+  test('une seule adresse, en WebP, que toutes les feuilles de style lisent', () => {
+    helpers.updateBackgroundByAvatar('fox');
+    // Pas d'image-set() avec type() : Safari 14 à 16 ne le lit pas, et le fond restait vide
+    expect(currentBackground()).toMatch(/^url\(['"]?\.\.\/img\/background_fox_\d{3}\.webp['"]?\)$/);
+    const posed = Array.from(document.body.style).filter(name =>
+      name.startsWith('--current-bg-image')
+    );
+    expect(posed).toEqual(['--current-bg-image-url']);
+
+    const read = ['general', 'arcade'].flatMap(sheet =>
+      readFileSync(new URL(`../css/${sheet}.css`, import.meta.url), 'utf8').match(
+        /--current-bg-image-\w+/g
+      )
+    );
+    expect(new Set(read)).toEqual(new Set(posed));
   });
 });
 

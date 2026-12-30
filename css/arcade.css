@@ -1252,7 +1252,7 @@
   padding: calc(var(--space-2) + var(--safe-top)) calc(var(--space-2) + var(--safe-right))
     var(--safe-bottom) calc(var(--space-2) + var(--safe-left));
   background-color: var(--color-page);
-  background-image: var(--current-bg-image-webp, var(--current-bg-image-url, none));
+  background-image: var(--current-bg-image-url, none);
   background-position: center;
   background-size: cover;
 }

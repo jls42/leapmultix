@@ -241,11 +241,12 @@ export function updateBackgroundByAvatar(avatarId) {
 
   const imageNumber = String(chosen).padStart(3, '0');
   const basePath = `../img/background_${world}_${imageNumber}`;
-  const pngPath = `${basePath}.png`;
-  const webpPath = `${basePath}.webp`;
-  const imageSet = `image-set(url('${webpPath}') type('image/webp'), url('${pngPath}') type('image/png'))`;
-  document.body.style.setProperty('--current-bg-image-webp', imageSet);
-  document.body.style.setProperty('--current-bg-image-url', `url('${pngPath}')`);
+  // WebP seul, lu par tous les navigateurs pris en charge. Avec image-set() et type(), le fond
+  // restait vide sur Safari 14 à 16 et avant Chrome 113, et Chrome 113 demandait le PNG,
+  // que l'appli Android n'embarque pas.
+  // Extension à part : un chemin entier ferait garder hors ligne tous les mondes de l'avatar
+  // (scripts/precache-list.mjs), au lieu d'un seul.
+  document.body.style.setProperty('--current-bg-image-url', `url('${basePath}.webp')`);
 }
 
 /**
