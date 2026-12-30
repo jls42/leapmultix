@@ -212,6 +212,25 @@ withFfmpeg('Encodage (ffmpeg avec libopus)', () => {
 });
 
 describe('Ligne de commande', () => {
+  test('--version vise une autre voix de la langue, jamais sans --lang ni hors de la liste', async () => {
+    const out = fs.mkdtempSync(path.join(os.tmpdir(), 'opus-version-'));
+    const [marie] = JSON.parse(
+      fs.readFileSync(new URL('../../scripts/voice/alternatives.json', import.meta.url), 'utf8')
+    ).fr;
+    try {
+      await expect(main(['--out', out, '--version', marie.version])).rejects.toThrow(/--lang/);
+      await expect(main(['--out', out, '--lang', 'fr', '--version', 'nul-v1-1'])).rejects.toThrow(
+        /nul-v1-1/
+      );
+      // Le manifeste cherché est celui de la voix demandée, pas celui de la voix par défaut
+      await expect(
+        main(['--out', out, '--lang', 'fr', '--version', marie.version, '--check'])
+      ).rejects.toThrow(marie.version);
+    } finally {
+      fs.rmSync(out, { recursive: true, force: true });
+    }
+  });
+
   test('--out est requis, une option inconnue est refusée', async () => {
     await expect(main([], { log: () => {} })).rejects.toThrow('--out');
     await expect(main(['--out', '/tmp', '--debit', '16'], { log: () => {} })).rejects.toThrow();

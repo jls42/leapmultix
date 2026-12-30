@@ -259,6 +259,9 @@ setDeadline }) → { stop(), setVolume?() }, isAvailable?(), unlock?() }` ; la s
   `deploy.sh` y écrit `/voice/` (variable de dépôt `VOICE_BASE`, exigée par le job de
   déploiement), seule valeur acceptée. Sans elle (forks, développement), aucune requête.
   En local, `?voix=local` lit `/voice/` du serveur de développement.
+- **Voix de l'appareil** : balise `<meta name="leapmultix-device-voice">`, vide sur le site, où
+  la voix de l'appareil reste coupée tant que le joueur ne l'allume pas. « on », écrit par la
+  construction de l'appli F-Droid, l'allume d'office dans les langues sans voix enregistrée.
 - **Index** `/voice/index.json` (`js/core/voice-index.js`) : langue, voix, version,
   audience (`test` ou `all`), `defaultOn`. Deux champs facultatifs :
   - `provider`, le service qui a créé la voix, que nomme la mention des réglages ;
@@ -347,7 +350,8 @@ variable `LEAPMULTIX_VOICES`, sinon dans `../leapmultix-voices`) :
   clips en Opus pour l'appli Android, refaits sans appel payant par
   `node scripts/voice/opus.mjs --out <dépôt des voix>` depuis les bruts (même chaîne que
   le MP3, seul l'encodeur change ; depuis le MP3 quand le brut n'existe plus). `--check`
-  contrôle le dossier, `--site <www>` pose les Opus dans un site embarqué ;
+  contrôle le dossier, `--site <www>` pose les Opus dans un site embarqué, `--lang fr
+--version marie-v1-3` vise une autre voix de la langue (`alternatives.json`) ;
 - `manifests/<langue>/<version>.json` : pour chaque clip, la phrase, le texte dit, la
   durée, l'empreinte sha256, l'identifiant de requête et le coût en crédits (quand le
   fournisseur le dit). À côté :

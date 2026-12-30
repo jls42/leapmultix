@@ -5,6 +5,8 @@
  * - Adresse de base : balise <meta name="leapmultix-voice-base">, que deploy.sh remplit
  *   avec « /voice/ », seule valeur acceptée. Vide dans le dépôt : forks et développement
  *   local n'envoient aucune requête ; ?voix=local lit /voice/ d'un serveur local.
+ * - Voix de l'appareil : balise <meta name="leapmultix-device-voice">, vide sur le site. « on »
+ *   (variante F-Droid de l'appli) : dans une langue sans voix enregistrée, elle lit d'office.
  * - Index /voice/index.json (js/core/voice-index.js) : langues, versions, audience. La
  *   dernière copie reçue sert hors ligne. ?voix=test marque le navigateur comme testeur,
  *   ?voix=off retire les marques.
@@ -35,6 +37,7 @@ import {
 
 export const ACCEPTED_VOICE_BASE = '/voice/';
 const META_NAME = 'leapmultix-voice-base';
+const DEVICE_VOICE_META = 'leapmultix-device-voice';
 /** Un clip qui n'a pas démarré dans ce délai laisse la place à la synthèse */
 export const CLIP_START_TIMEOUT_MS = 1500;
 /** Première visite : attente maximale de l'index avant de décider si la parole est active */
@@ -499,11 +502,15 @@ export function getRecordedVoicePreference() {
 }
 
 /**
- * Parole active, d'après le choix du joueur ou la voix enregistrée activée par défaut ;
- * branché dans js/speech.js (isVoiceEnabled)
+ * Parole active, d'après le choix du joueur ou la voix activée par défaut (enregistrée, ou de
+ * l'appareil quand la page le demande) ; branché dans js/speech.js (isVoiceEnabled)
  */
 export function resolveVoiceEnabled() {
-  return isSpeechActive({ voicePreference: voicePreference(), entry: currentEntry() });
+  return isSpeechActive({
+    voicePreference: voicePreference(),
+    entry: currentEntry(),
+    deviceVoiceOn: state.deps?.deviceVoiceOn,
+  });
 }
 
 /** Branche le moteur qui convient (clips ou synthèse), sans couper s'il ne change pas */
@@ -590,23 +597,28 @@ function createSharedAudio() {
   return new Audio();
 }
 
-/** Ce que la page dit de la voix : paramètre ?voix=, hôte, balise de l'adresse de base */
+const metaContent = name =>
+  globalThis.document?.querySelector(`meta[name="${name}"]`)?.content ?? null;
+
+/** Ce que la page dit de la voix : paramètre ?voix=, hôte, balises */
 function pageVoiceContext() {
   const location = globalThis.location;
   return {
     param: new URLSearchParams(location?.search ?? '').get('voix'),
     hostname: location?.hostname ?? '',
-    meta: globalThis.document?.querySelector(`meta[name="${META_NAME}"]`)?.content ?? null,
+    meta: metaContent(META_NAME),
+    deviceVoiceOn: metaContent(DEVICE_VOICE_META) === 'on',
   };
 }
 
 function defaultDeps() {
-  const { param, hostname, meta } = pageVoiceContext();
+  const { param, hostname, meta, deviceVoiceOn } = pageVoiceContext();
   applyVoiceParam(param, { hostname });
   const localMark = Boolean(Storage.get(VOICE_STORAGE_KEYS.local, false));
   return {
     base: resolveVoiceBase({ meta, localMark, hostname }),
     localMark: localMark && LOCAL_HOSTS.has(hostname),
+    deviceVoiceOn,
     storage: Storage,
     eventBus,
     lang: getCurrentLanguage,

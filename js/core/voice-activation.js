@@ -56,13 +56,14 @@ export function recordedVoiceEntry(index, lang, browser = {}, choice = null) {
 
 /**
  * La parole est-elle active ?
- * @param {{voicePreference: boolean|null, entry: Object|null}} state
- *   voicePreference : choix du joueur, null s'il n'en a fait aucun
+ * @param {{voicePreference: boolean|null, entry: Object|null, deviceVoiceOn?: boolean}} state
+ *   voicePreference : choix du joueur, null s'il n'en a fait aucun ;
+ *   deviceVoiceOn : sans voix enregistrée, celle de l'appareil lit-elle d'office ?
  * @returns {boolean}
  */
-export function isSpeechActive({ voicePreference, entry }) {
+export function isSpeechActive({ voicePreference, entry, deviceVoiceOn = false }) {
   if (typeof voicePreference === 'boolean') return voicePreference;
-  return Boolean(entry?.defaultOn);
+  return Boolean(entry ? entry.defaultOn : deviceVoiceOn);
 }
 
 /**
