@@ -219,9 +219,10 @@ describe('Ligne de commande', () => {
     ).fr;
     try {
       await expect(main(['--out', out, '--version', marie.version])).rejects.toThrow(/--lang/);
-      await expect(main(['--out', out, '--lang', 'fr', '--version', 'nul-v1-1'])).rejects.toThrow(
-        /nul-v1-1/
-      );
+      // --check : aucun encodage, donc sans ffmpeg
+      await expect(
+        main(['--out', out, '--lang', 'fr', '--version', 'nul-v1-1', '--check'])
+      ).rejects.toThrow(/nul-v1-1/);
       // Le manifeste cherché est celui de la voix demandée, pas celui de la voix par défaut
       await expect(
         main(['--out', out, '--lang', 'fr', '--version', marie.version, '--check'])
