@@ -132,7 +132,7 @@ beforeEach(() => {
   setSpeechEngine(null);
   setVoiceEnabledResolver(null);
   localStorage.clear();
-  document.head.innerHTML = '';
+  document.head.replaceChildren();
   document.body.innerHTML = '';
 });
 
@@ -184,9 +184,12 @@ describe('Voix enregistrée dans le jeu', () => {
   ])(
     'balise leapmultix-device-voice « %s » lue dans la page : parole active %p',
     async (value, active) => {
-      document.head.innerHTML =
-        '<meta name="leapmultix-voice-base" content="/voice/" />' +
-        `<meta name="leapmultix-device-voice" content="${value}" />`;
+      const meta = (name, content) =>
+        Object.assign(document.createElement('meta'), { name, content });
+      document.head.append(
+        meta('leapmultix-voice-base', '/voice/'),
+        meta('leapmultix-device-voice', value)
+      );
       globalThis.fetch = async () => ({ ok: true, json: async () => indexWith({}) });
       await initRecordedVoice();
       expect(isVoiceEnabled()).toBe(active);
