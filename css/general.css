@@ -89,7 +89,7 @@ body {
   color: var(--color-ink);
   font-kerning: normal;
   background-color: var(--color-page);
-  background-image: var(--current-bg-image-webp, var(--current-bg-image-url, none));
+  background-image: var(--current-bg-image-url, none);
   background-size: cover;
   background-position: center center;
   background-repeat: no-repeat;
@@ -127,7 +127,7 @@ body:has(#slide4.active-slide)::before {
 
     background-image:
       linear-gradient(to bottom, transparent 60%, var(--color-page)),
-      var(--current-bg-image-webp, var(--current-bg-image-url, none));
+      var(--current-bg-image-url, none);
     background-position: top center;
     background-size:
       100% var(--phone-band-height),

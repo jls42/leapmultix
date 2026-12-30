@@ -2,7 +2,7 @@
 
 /**
  * Convertit les fonds animés (img/background_*.png) en WebP optimisés.
- * Cette étape permet de servir les backgrounds via image-set tout en gardant les PNG legacy.
+ * Le jeu n'affiche que ces WebP ; les PNG restent dans le dépôt comme originaux.
  */
 
 const fs = require('node:fs');

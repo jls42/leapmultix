@@ -228,11 +228,11 @@ describe('Fond de l’avatar et image des héros', () => {
   test('le fond passe à un monde costumé et revient, pour le même avatar', () => {
     updateBackgroundByAvatar('dragon');
     const classic = background();
-    expect(classic).toMatch(/background_dragon_\d{3}\.png/);
+    expect(classic).toMatch(/background_dragon_\d{3}\.webp/);
     wearSeason(HALLOWEEN);
     refreshBackground();
     // Un des mondes costumés, de 001 à `worlds`
-    const world = Number(/background_dragon_halloween_(\d{3})\.png/.exec(background())?.[1]);
+    const world = Number(/background_dragon_halloween_(\d{3})\.webp/.exec(background())?.[1]);
     expect(seasonWorlds(HALLOWEEN)).toContain(world);
     // Tiré une fois par session : le même monde costumé tant qu'on ne change pas d'avatar
     const festive = background();
