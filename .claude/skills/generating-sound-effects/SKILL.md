@@ -1,16 +1,47 @@
 ---
 name: generating-sound-effects
 description: >-
-  Génère des bruitages pour LeapMultix avec ElevenLabs (sound-generation), les fait écouter et
-  choisir au propriétaire sur une page publiée en artifact privé (le choix reste dans le stockage
-  de la page, que Claude relit), puis installe le son choisi dans le jeu. À utiliser quand on
+  Fabrique des bruitages pour LeapMultix par le code (synthese.py, sans service payant ni licence
+  tierce), les fait écouter et choisir au propriétaire sur une page publiée en artifact privé (le
+  choix reste dans le stockage de la page, que Claude relit), puis installe le son choisi dans le
+  jeu. ElevenLabs et Google Flow restent possibles pour un son que le code ne sait pas faire. À
+  utiliser quand on
   crée du contenu qui a besoin d'un son : un coup, un clic, une récompense, un effet de jeu
   d'Arcade (« un effet sonore », « un bruit quand… », « générer des sons »). Pas pour les
   phrases lues à voix haute : c'est le skill generating-voice-clips, et rien de neuf n'y est
   dit sans réenregistrement payant.
 ---
 
-# Bruitages ElevenLabs
+# Bruitages
+
+## D'abord par le code
+
+Depuis le 31/12/2026, les treize sons les plus courants du jeu sont fabriqués par `synthese.py` :
+sinus et bruit filtré, aucun fichier son en entrée. Le propriétaire les a choisis à l'écoute. Un
+bruitage de jeu est souvent une note qui glisse ou un petit choc, pas un bruit d'objet : une vraie
+carte ou un vrai ballon enregistrés ont été refusés 13 fois sur 15.
+
+```bash
+python3 -I .claude/skills/generating-sound-effects/synthese.py verifier
+python3 -I .claude/skills/generating-sound-effects/synthese.py ecrire <scratchpad>/sons [son…]
+```
+
+- **Partir du besoin** : ce que l'enfant fait, ce que le son doit lui dire, et le son qu'il
+  remplace. Quand un son plaît déjà, rester au plus près : onze choix sur treize ont été la prise
+  la plus proche de l'ancien son.
+- **Une recette par son**, avec trois ou quatre variantes nommées (« plus grave », « plus court »)
+  sur la page d'écoute, à côté du son actuel.
+- **Mesurer avant de montrer** : durée, courbe de hauteur, volume par bande et spectrogramme. Caler
+  sur le sommet du son et non sur son début, sinon un tic très court paraît faux.
+- **Après le choix**, ne garder que la recette choisie ; `verifier` doit dire « conforme » partout.
+- **Trois sons viennent de Google Flow** (`miam`, `tir-laser`, `etoile`), découpés dans des vidéos
+  de 8 s en 360p où le même bruit revient quatre fois.
+- **Pas d'ElevenLabs dans l'appli F-Droid** : ses conditions interdisent les fichiers isolés et la
+  sous-licence.
+
+La suite vaut pour un son généré par ElevenLabs.
+
+## Repères
 
 Premier lot : le maillet de MultiPop (16/11/2026), six sons de 0,5 s pour 36 crédits, « pop-2 »
 choisi. Le lot `lots/tir-aventure-2.json` sert de modèle (consignes selon le guide d'ElevenLabs,
