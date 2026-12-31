@@ -367,7 +367,7 @@ variable `LEAPMULTIX_VOICES`, sinon dans `../leapmultix-voices`) :
 
 **Dépôt public des voix libres** (`../leapmultix-voix-libres`, GitHub public
 `jls42/leapmultix-voix-libres`, AGPL-3.0-or-later) : les MP3 des voix dont le fournisseur permet
-la publication, Google (Sulafat) et Mistral (Marie, Jane). Jamais ElevenLabs (Lucie, bruitages).
+la publication, Google (Sulafat) et Mistral (Marie, Jane). Jamais ElevenLabs (Lucie).
 Après la mise en ligne d'une voix nouvelle ou d'une nouvelle version, depuis ce dépôt :
 
 ```bash

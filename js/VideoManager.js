@@ -513,12 +513,7 @@ export const VideoManager = {
       }
     }
 
-    sources.push({
-      src: `${basePath}${baseName}.mp4`,
-      type: 'video/mp4',
-      quality: 'original',
-    });
-
+    // Dernier recours sur ordinateur : la petite version
     if (!this._isMobile) {
       sources.push(mobileSource);
     }

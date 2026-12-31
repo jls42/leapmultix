@@ -73,9 +73,10 @@ Et autour d'eux :
   redonne au pixel près ceux de la licorne, sauf `spaceship_unicorn.png`, un peu différent.
 - **Fonds** : `img/background_<id>_NNN.png`, 1536 × 1024, image pleine, numérotés depuis 001.
   Les cinq personnages en ont 14 à 17 au tirage : le nombre se décide avec le propriétaire.
-- **Vidéo d'accueil** : `assets/videos/<base>.mp4`, `<base>_720.mp4`, `<base>_720.webm` et
-  `mobile/<base>_mobile.mp4` (licorne : 5 s, carrés, muets, 960, 720 et 480 px), qu'aucun
-  script du dépôt ne produit : la demander au propriétaire. Sans elle, la création du joueur
+- **Vidéo d'accueil** : `assets/videos/<base>_720.mp4`, `<base>_720.webm` et
+  `mobile/<base>_mobile.mp4` (5 s, carrés, muets, 720 et 480 px), qu'aucun script du dépôt ne
+  produit : la demander au propriétaire. Une petite scène en trois temps (élan, gag, regard vers
+  l'enfant) jouée par tout le corps : un simple salut de la main a été refusé. Sans elle, la création du joueur
   passe vidéo et phrase d'accueil, et le bouton qui la rejoue écrit une erreur en console.
 - **Par fête** de `SEASONS` (`js/core/seasons.js`, quatre aujourd'hui) : corps, tête, tête de
   serpent, kart, deux fusées et `worlds` fonds (8), plus les deux poses si la fête porte
