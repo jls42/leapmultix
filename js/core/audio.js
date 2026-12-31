@@ -11,7 +11,7 @@ import { eventBus } from './eventBus.js';
 
 /**
  * Part du volume général donnée au son de la bonne réponse. Son fichier est le plus fort du
- * catalogue (niveau moyen de -12,6 dB, les autres de -17 à -28) : joué à plein volume, il
+ * catalogue (niveau moyen de -13 dB, les autres de -16 à -28) : joué à plein volume, il
  * sortait 14 dB au-dessus du son d'erreur et couvrait tout sur un téléphone. À 0,4, il rejoint
  * le tir de l'Aventure (-20 dB en jeu) et reste le son le plus présent.
  */
@@ -24,18 +24,16 @@ const GOOD_SOUND_VOLUME = 0.4;
 const ERROR_SOUND_VOLUME = 0.5;
 // Le maillet sonne avec le son de la réponse : un peu en dessous, sans le couvrir
 const MALLET_SOUND_VOLUME = 0.7;
-// Les bruitages de l'Arcade (ElevenLabs, choisis par le propriétaire le 16/11/2026) : la
-// bouchée sonne avec la bonne réponse, comme le maillet ; la carte et le tir reviennent à
-// chaque geste, plus discrets
+// Les bruitages de l'Arcade : la bouchée sonne avec la bonne réponse, comme le maillet ; la
+// carte et le tir reviennent à chaque geste, plus discrets
 const MUNCH_SOUND_VOLUME = 0.7;
 const KICK_SOUND_VOLUME = 0.7;
 const CARD_SOUND_VOLUME = 0.5;
 const SHOT_SOUND_VOLUME = 0.5;
-// Le turbo de MultiTurbo (ElevenLabs, choisi par le propriétaire le 30/11/2026) : il part à
-// chaque turbo, juste avant le son de la réponse, au niveau du tir
+// Le turbo de MultiTurbo part à chaque turbo, juste avant le son de la réponse, au niveau du tir
 const TURBO_SOUND_VOLUME = 0.5;
-// Les moments qui n'avaient pas leur son (ElevenLabs, choisis par le propriétaire le 19/11/2026) :
-// le tic-tac revient chaque seconde, il reste le plus discret
+// Les moments plus rares (record, étoile, vie perdue) ; le tic-tac revient chaque seconde, il
+// reste le plus discret
 const MOMENT_SOUND_VOLUME = 0.6;
 const TICK_SOUND_VOLUME = 0.35;
 
@@ -53,21 +51,22 @@ function readEffectsChoice() {
  * API audio centralisée
  */
 const AudioManager = {
-  // Catalogue des sons disponibles
+  // Catalogue des sons disponibles, tous choisis à l'écoute par le propriétaire (31/12/2026).
+  // Treize sont fabriqués par le code (.claude/skills/generating-sound-effects/synthese.py) ;
+  // miam, tir-laser et etoile viennent de Google Flow
   sounds: new Map([
     // La bonne réponse, partout : deux notes de kalimba, la seconde une quinte plus haut
     // (réglé à l'oreille par le propriétaire le 19/11/2026), au niveau de l'ancien son
     ['good', 'assets/sounds/bonne-reponse.wav'],
-    // La mauvaise réponse, partout : un « bloup » doux qui dit « essaie encore » (ElevenLabs,
-    // choisi par le propriétaire le 17/11/2026), au niveau de l'ancienne alerte d'arcade
+    // La mauvaise réponse, partout : un « bloup » doux qui dit « essaie encore », au niveau de
+    // l'ancienne alerte d'arcade
     ['bad', 'assets/sounds/erreur.wav'],
-    // Aventure : le tir du héros à chaque réponse donnée (ElevenLabs, choisi par le
-    // propriétaire le 19/11/2026), sous la bonne réponse
+    // Aventure : le tir du héros à chaque réponse donnée, sous la bonne réponse
     ['shoot', 'assets/sounds/tir-laser.wav'],
-    // Le maillet de MultiPop qui touche un monstre (ElevenLabs, choisi par le propriétaire)
+    // Le maillet de MultiPop qui touche un monstre
     ['mallet', 'assets/sounds/maillet.wav'],
     // La bonne réponse croquée : le renard de MultiMiam et la pomme du serpent de MultiSnake,
-    // le même bonbon (choisi par le propriétaire le 18/11/2026, plus doux qu'un croc)
+    // le même bonbon, plus doux qu'un croc
     ['munch', 'assets/sounds/miam.wav'],
     // MultiGoal : le ballon frappé
     ['kick', 'assets/sounds/ballon.wav'],
