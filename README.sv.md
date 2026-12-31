@@ -797,7 +797,7 @@ Ni väljer beloppet, hur litet det än är. Och att berätta om spelet för andr
 
 ## 📄 Licens
 
-Koden, texterna och bilderna i LeapMultix är licensierade under AGPL v3: se filen `LICENSE`. Typsnitten (SIL OFL 1.1), ikonerna från Lucide (ISC) och Feather (MIT) och statistikverktyget Plausible (MIT) behåller sina egna fria licenser. Rösterna Marie, Jane och Sulafat är publicerade under AGPL v3 eller senare i ett separat repository: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). Dessa licenser omfattar inte den franska rösten Lucie, ljudeffekterna (`assets/sounds`), figurernas introduktionsvideor (`assets/videos`) eller Google Play-märkena (`assets/google-play`).
+Koden, texterna, bilderna, ljudeffekterna och figurernas introduktionsvideor i LeapMultix är licensierade under AGPL v3: se filen `LICENSE`. Typsnitten (SIL OFL 1.1), ikonerna från Lucide (ISC) och Feather (MIT) och statistikverktyget Plausible (MIT) behåller sina egna fria licenser. Rösterna Marie, Jane och Sulafat är publicerade under AGPL v3 eller senare i ett separat repository: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres). Dessa licenser omfattar inte den franska rösten Lucie eller Google Play-märkena (`assets/google-play`).
 
 ---
 

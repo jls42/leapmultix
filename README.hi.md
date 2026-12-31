@@ -773,7 +773,7 @@ npm run voice:publish -- index --lang fr --bucket <bucket> --distribution <id> -
 
 ## 📄 License
 
-LeapMultix का code, टेक्स्ट और चित्र AGPL v3 के अंतर्गत licensed हैं: `LICENSE` file देखें। Fonts (SIL OFL 1.1), Lucide (ISC) और Feather (MIT) से लिए गए icons और आँकड़ों का tool Plausible (MIT) अपने-अपने मुक्त license के अंतर्गत ही रहते हैं। Marie, Jane और Sulafat आवाज़ें AGPL v3 या उसके बाद के version के अंतर्गत एक अलग repository में प्रकाशित हैं: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres)। ये licenses इन पर लागू नहीं होते: फ़्रेंच आवाज़ Lucie, ध्वनि प्रभाव (`assets/sounds`), पात्रों के परिचय वीडियो (`assets/videos`) और Google Play के badges (`assets/google-play`)।
+LeapMultix का code, टेक्स्ट, चित्र, ध्वनि प्रभाव और पात्रों के परिचय वीडियो AGPL v3 के अंतर्गत licensed हैं: `LICENSE` file देखें। Fonts (SIL OFL 1.1), Lucide (ISC) और Feather (MIT) से लिए गए icons और आँकड़ों का tool Plausible (MIT) अपने-अपने मुक्त license के अंतर्गत ही रहते हैं। Marie, Jane और Sulafat आवाज़ें AGPL v3 या उसके बाद के version के अंतर्गत एक अलग repository में प्रकाशित हैं: [leapmultix-voix-libres](https://github.com/jls42/leapmultix-voix-libres)। ये licenses इन पर लागू नहीं होते: फ़्रेंच आवाज़ Lucie और Google Play के badges (`assets/google-play`)।
 
 ---
 
