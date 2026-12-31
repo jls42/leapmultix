@@ -4,6 +4,7 @@
  * d'après l'index et les choix du joueur, moteur branché sur la vraie file de parole
  * (js/speech.js), coupe-circuit, langue, case « Voix enregistrée ».
  */
+import { readFileSync } from 'node:fs';
 import { describe, test, expect, beforeEach, jest } from '@jest/globals';
 import {
   FIRST_DECISION_TIMEOUT_MS,
@@ -131,6 +132,7 @@ beforeEach(() => {
   setSpeechEngine(null);
   setVoiceEnabledResolver(null);
   localStorage.clear();
+  document.head.replaceChildren();
   document.body.innerHTML = '';
 });
 
@@ -156,6 +158,47 @@ describe('Voix enregistrée dans le jeu', () => {
       event: 'voice:changed',
       detail: { available: true, active: true, engine: 'clips' },
     });
+  });
+
+  test('deviceVoiceOn (variante F-Droid) : une langue sans clips est lue d’office par l’appareil', async () => {
+    const ctx = setup({ index: indexWith({ fr: ENTRY }), lang: 'es' });
+    await initRecordedVoice({ ...ctx.deps, deviceVoiceOn: true });
+    expect(isVoiceEnabled()).toBe(true);
+    expect(ctx.engines).toEqual([]);
+    expect(ctx.bus.emitted.at(-1).detail).toEqual({
+      available: false,
+      active: true,
+      engine: 'synthesis',
+    });
+  });
+
+  test('sans deviceVoiceOn (le site) : une langue sans clips reste muette', async () => {
+    const ctx = setup({ index: indexWith({ fr: ENTRY }), lang: 'es' });
+    await initRecordedVoice(ctx.deps);
+    expect(isVoiceEnabled()).toBe(false);
+  });
+
+  test.each([
+    ['', false],
+    ['on', true],
+  ])(
+    'balise leapmultix-device-voice « %s » lue dans la page : parole active %p',
+    async (value, active) => {
+      const meta = (name, content) =>
+        Object.assign(document.createElement('meta'), { name, content });
+      document.head.append(
+        meta('leapmultix-voice-base', '/voice/'),
+        meta('leapmultix-device-voice', value)
+      );
+      globalThis.fetch = async () => ({ ok: true, json: async () => indexWith({}) });
+      await initRecordedVoice();
+      expect(isVoiceEnabled()).toBe(active);
+    }
+  );
+
+  test('le site livre la balise vide, une seule fois', () => {
+    const page = readFileSync(new URL('../../index.html', import.meta.url), 'utf8');
+    expect(page.split('<meta name="leapmultix-device-voice" content="" />')).toHaveLength(2);
   });
 
   test('clips chargés d’avance : les annonces de mode, puis les « Bravo »', async () => {

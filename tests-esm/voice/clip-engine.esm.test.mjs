@@ -91,6 +91,15 @@ describe('Activation : table de vérité', () => {
     expect(isSpeechActive({ voicePreference, entry })).toBe(active);
   });
 
+  test('voix de l’appareil allumée d’office : seulement sans voix enregistrée ni choix du joueur', () => {
+    const active = (voicePreference, entry) =>
+      isSpeechActive({ voicePreference, entry, deviceVoiceOn: true });
+    expect(active(null, null)).toBe(true);
+    expect(active(false, null)).toBe(false);
+    // Une voix enregistrée garde sa propre règle (defaultOn)
+    expect(active(null, { ...ENTRY, defaultOn: false })).toBe(false);
+  });
+
   test.each([
     [true, ENTRY, null, 'clips'],
     [true, ENTRY, true, 'clips'],

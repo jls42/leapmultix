@@ -8,6 +8,7 @@
 //   node scripts/voice/opus.mjs --out <dépôt des voix> [--lang fr] [--concurrency 8]
 //   node scripts/voice/opus.mjs --out <dépôt des voix> --check          (rien n'est écrit)
 //   node scripts/voice/opus.mjs --out <dépôt des voix> --site <www>     (pose l'Opus dans un site)
+//   --version <version> : une autre voix de --lang (alternatives.json), au lieu de sa voix par défaut
 //
 // Rangement, dans le dépôt des voix :
 //   opus/<langue>/<version>/<empreinte>.ogg   un clip
@@ -48,8 +49,7 @@ import {
   synthesisHash,
   writeFileAtomic,
 } from './clip-store.mjs';
-
-const HERE = path.dirname(fileURLToPath(import.meta.url));
+import { loadVoiceVersion } from './generate.mjs';
 
 /** Débit des clips de l'appli, choisi à l'écoute le 23/11/2026 (32, 24 et 16 kb/s comparés) */
 export const OPUS_BITRATE_KBPS = 24;
@@ -59,6 +59,7 @@ export const DURATION_TOLERANCE_SECONDS = 0.15;
 const OPTIONS = {
   '--out': pathOption('out'),
   '--lang': valueOption('lang'),
+  '--version': valueOption('version'),
   '--site': pathOption('site'),
   '--concurrency': integerOption('concurrency', 1),
   '--check': flagOption('check'),
@@ -132,11 +133,9 @@ async function encodeOne(voice, key, clip) {
   }
 }
 
-/** Voix par défaut d'une langue : ses réglages, ses chemins et son manifeste des MP3 */
-function loadVoice(outDir, lang) {
-  const voices = JSON.parse(fs.readFileSync(path.join(HERE, 'voices.json'), 'utf8'));
-  const voice = new Map(Object.entries(voices)).get(lang);
-  if (!voice) throw new Error(`Aucune voix par défaut pour la langue ${lang} (voices.json)`);
+/** Voix d'une langue (celle par défaut sans version) : réglages, chemins et manifeste des MP3 */
+function loadVoice(outDir, lang, version) {
+  const voice = loadVoiceVersion(lang, version);
   const paths = storePaths(
     outDir,
     lang,
@@ -257,7 +256,7 @@ export async function placeInSite(site, voice) {
 
 async function runLanguage(lang, options, log) {
   assertLangCode(lang);
-  const voice = loadVoice(options.out, lang);
+  const voice = loadVoice(options.out, lang, options.version);
   const manifest = options.check
     ? readOpusManifest(voice.opus)
     : await buildVoice(voice, { ...options, log });
@@ -275,6 +274,7 @@ async function runLanguage(lang, options, log) {
 export async function main(argv, { log = console.log } = {}) {
   const options = parseOptions(argv, OPTIONS, { concurrency: 8 });
   if (!options.out) throw new Error('--out <dépôt des voix> est requis');
+  if (options.version && !options.lang) throw new Error('--version : --lang requis');
   if (!options.check) await checkAudioTools({ opus: true });
   const langs = options.lang
     ? [options.lang]
