@@ -501,13 +501,19 @@ def verifier():
     return conformes
 
 
+def commande_ecrire(arguments):
+    dossier, *noms = arguments
+    inconnus = [nom for nom in noms if nom not in SONS]
+    if inconnus:
+        sys.exit(f"Son inconnu : {', '.join(inconnus)}")
+    ecrire(pathlib.Path(dossier), noms or list(SONS))
+
+
 def main(arguments):
-    if arguments[:1] == ["ecrire"] and len(arguments) > 1:
-        inconnus = [nom for nom in arguments[2:] if nom not in SONS]
-        if inconnus:
-            sys.exit(f"Son inconnu : {', '.join(inconnus)}")
-        ecrire(pathlib.Path(arguments[1]), arguments[2:] or list(SONS))
-    elif arguments == ["verifier"]:
+    commande, *reste = arguments or [""]
+    if commande == "ecrire" and reste:
+        commande_ecrire(reste)
+    elif commande == "verifier" and not reste:
         sys.exit(0 if verifier() else 1)
     else:
         sys.exit(__doc__)
